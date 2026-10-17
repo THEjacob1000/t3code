@@ -78,6 +78,7 @@ import { releaseIndexLock } from "./gitIndexLock.ts";
 import { indexRefreshCreatedAt } from "./gitIndexRefreshCopy.ts";
 import { EXCLUDE_NUL_FILES, isNulFileFailure } from "./gitNulFiles.ts";
 import * as VcsDriver from "./VcsDriver.ts";
+import { chunkPathsForCheckIgnore } from "./VcsPathCodecs.ts";
 import * as VcsProcess from "./VcsProcess.ts";
 import type { PreparedCheckout } from "./worktreeCheckoutCache.ts";
 
@@ -719,7 +720,6 @@ const parseCheckpointIndexCreatedAt = (name: string): number | null => {
   const ms = Number(raw);
   return Number.isSafeInteger(ms) ? ms : null;
 };
-const GIT_CHECK_IGNORE_MAX_STDIN_BYTES = 256 * 1024;
 const isTransientRemovalError = (error: PlatformError.PlatformError) =>
   error.reason._tag === "Busy" ||
   error.reason._tag === "PermissionDenied" ||
@@ -750,36 +750,6 @@ const nowFreshness = Effect.fn("GitVcsDriver.nowFreshness")(function* () {
     expiresAt: Option.none(),
   };
 });
-
-function chunkPathsForGitCheckIgnore(relativePaths: ReadonlyArray<string>): string[][] {
-  const chunks: string[][] = [];
-  let chunk: string[] = [];
-  let chunkBytes = 0;
-
-  for (const relativePath of relativePaths) {
-    const relativePathBytes = Buffer.byteLength(relativePath) + 1;
-    if (chunk.length > 0 && chunkBytes + relativePathBytes > GIT_CHECK_IGNORE_MAX_STDIN_BYTES) {
-      chunks.push(chunk);
-      chunk = [];
-      chunkBytes = 0;
-    }
-
-    chunk.push(relativePath);
-    chunkBytes += relativePathBytes;
-
-    if (chunkBytes >= GIT_CHECK_IGNORE_MAX_STDIN_BYTES) {
-      chunks.push(chunk);
-      chunk = [];
-      chunkBytes = 0;
-    }
-  }
-
-  if (chunk.length > 0) {
-    chunks.push(chunk);
-  }
-
-  return chunks;
-}
 
 function parseGitRemoteVerboseOutput(
   output: string,
@@ -1118,7 +1088,7 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
 
     const ignoredPaths = new Set<string>();
     // ./ avoids leading : pathspec magic; check-ignore rejects --literal-pathspecs.
-    const chunks = chunkPathsForGitCheckIgnore(
+    const chunks = chunkPathsForCheckIgnore(
       relativePaths.map((relativePath) => `./${relativePath}`),
     );
 

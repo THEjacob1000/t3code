@@ -25,6 +25,8 @@ const DETECTION_CACHE_TTL = Duration.minutes(5);
 export interface VcsDriverResolveInput {
   readonly cwd: string;
   readonly requestedKind?: VcsDriverKind | "auto";
+  /** Only detect jj candidates; callers retain their original Git path otherwise. */
+  readonly jjOnly?: boolean;
 }
 
 export interface VcsDriverHandle {
@@ -178,6 +180,7 @@ const make = Effect.gen(function* () {
 
   const detect: VcsDriverRegistry["Service"]["detect"] = Effect.fn("VcsDriverRegistry.detect")(
     function* (input) {
+      if (input.jjOnly) return null;
       const requestedKind = yield* projectConfig.resolveKind(input);
       const kind = normalizeDetectionKind(requestedKind);
       // Submit must never join a speculative probe, which can be cancelled at any time.

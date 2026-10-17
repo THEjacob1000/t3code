@@ -335,6 +335,10 @@ jobs:
           key: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ needs.preflight.outputs.ref }}
           restore-keys: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
+      # A ref older than jj support has no such action.
+      - uses: ./.github/actions/setup-jj
+        if: hashFiles('.github/actions/setup-jj/action.yml') != ''
+
       # A ref older than test:cached runs its files one at a time.
       - name: Test
         env:
