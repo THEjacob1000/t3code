@@ -912,6 +912,38 @@ function toPullRequestHeadRemoteInfo(pr: {
   };
 }
 
+export const readProjectSettings = Effect.fnUntraced(function* (input: {
+  readonly cwd: string;
+  readonly threadId?: ThreadId | undefined;
+  readonly projectId?: ProjectId | undefined;
+}) {
+  const serverSettingsService = yield* ServerSettings.ServerSettingsService;
+  const settings = yield* serverSettingsService.getSettings;
+  if (!hasProjectSettingsOverrides(settings)) {
+    return { settings, projectId: null };
+  }
+  // Source-control helpers also run without orchestration in the CLI and focused tests.
+  const threads = yield* Effect.serviceOption(ProjectionStore.ProjectionStoreV2);
+  const projects = yield* Effect.serviceOption(ProjectStore.ProjectStoreV2);
+  const threadProjectId =
+    input.threadId !== undefined && Option.isSome(threads)
+      ? yield* threads.value.getThreadShell(input.threadId).pipe(
+          Effect.map((thread) => thread?.projectId ?? null),
+          Effect.orElseSucceed(() => null),
+        )
+      : null;
+  const projectId =
+    threadProjectId ??
+    input.projectId ??
+    (Option.isSome(projects)
+      ? yield* projects.value.findActiveByWorkspaceRoot(input.cwd).pipe(
+          Effect.map((project) => Option.getOrNull(project)?.projectId ?? null),
+          Effect.orElseSucceed(() => null),
+        )
+      : null);
+  return { settings: resolveProjectSettings(settings, projectId).settings, projectId };
+});
+
 export const make = Effect.gen(function* () {
   const gitCore = yield* GitVcsDriver.GitVcsDriver;
   const sourceControlProviders = yield* SourceControlProviderRegistry.SourceControlProviderRegistry;
@@ -979,30 +1011,12 @@ export const make = Effect.gen(function* () {
   const pullRequests = yield* PullRequestService.PullRequestService;
   const threads = yield* ProjectionStore.ProjectionStoreV2;
   const projects = yield* ProjectStore.ProjectStoreV2;
-  const projectSettingsFor = Effect.fnUntraced(function* (input: {
-    readonly cwd: string;
-    readonly threadId?: ThreadId | undefined;
-    readonly projectId?: ProjectId | undefined;
-  }) {
-    const settings = yield* serverSettingsService.getSettings;
-    if (!hasProjectSettingsOverrides(settings))
-      return { settings, projectId: null as ProjectId | null };
-    const threadProjectId =
-      input.threadId === undefined
-        ? null
-        : yield* threads.getThreadShell(input.threadId).pipe(
-            Effect.map((thread) => thread?.projectId ?? null),
-            Effect.orElseSucceed(() => null),
-          );
-    const projectId =
-      threadProjectId ??
-      input.projectId ??
-      (yield* projects.findActiveByWorkspaceRoot(input.cwd).pipe(
-        Effect.map((project) => Option.getOrNull(project)?.projectId ?? null),
-        Effect.orElseSucceed(() => null),
-      ));
-    return { settings: resolveProjectSettings(settings, projectId).settings, projectId };
-  });
+  const projectSettingsFor = (input: Parameters<typeof readProjectSettings>[0]) =>
+    readProjectSettings(input).pipe(
+      Effect.provideService(ServerSettings.ServerSettingsService, serverSettingsService),
+      Effect.provideService(ProjectionStore.ProjectionStoreV2, threads),
+      Effect.provideService(ProjectStore.ProjectStoreV2, projects),
+    );
   const readThreadContext = Effect.fnUntraced(
     function* (threadId: ThreadId | undefined) {
       if (threadId === undefined) return NO_THREAD_CONTEXT;

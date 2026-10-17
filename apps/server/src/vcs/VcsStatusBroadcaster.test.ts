@@ -40,6 +40,7 @@ import * as VcsDriverRegistry from "./VcsDriverRegistry.ts";
 import * as VcsProcess from "./VcsProcess.ts";
 import * as ServerConfig from "../config.ts";
 import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
+import { makeTestGitManager, makeTestWorkflowService } from "./testing/WorkflowTestSupport.ts";
 
 const TEST_EPOCH = DateTime.makeUnsafe("1970-01-01T00:00:00.000Z");
 
@@ -75,82 +76,6 @@ const remoteStatusWithPr: VcsStatusRemoteResult = {
     state: "open",
   },
 };
-
-function makeTestWorkflowService(
-  overrides: Partial<GitWorkflowService.GitWorkflowService["Service"]>,
-): GitWorkflowService.GitWorkflowService["Service"] {
-  const unimplemented = (method: string) => Effect.die(`unexpected GitWorkflowService.${method}`);
-  return GitWorkflowService.GitWorkflowService.of({
-    repositoryRoot: () => Effect.succeed("/repo"),
-    hasCommit: () => unimplemented("hasCommit"),
-    hasRefNamed: () => unimplemented("hasRefNamed"),
-    status: () => unimplemented("status"),
-    localStatus: () => unimplemented("localStatus"),
-    currentBranch: () => Effect.succeed(null),
-    upstreamDivergence: () => Effect.succeed(null),
-    remoteStatus: () => Effect.succeed(null),
-    invalidateLocalStatus: () => Effect.void,
-    invalidateRemoteStatus: () => Effect.void,
-    readStatusRefreshRefs: () => Effect.succeed(null),
-    readStatusPoll: () => Effect.succeed(null),
-    readRefSnapshot: () => Effect.succeed(null),
-    invalidateStatus: () => Effect.void,
-    headPath: () => Effect.succeed(null),
-    pullCurrentBranch: () => unimplemented("pullCurrentBranch"),
-    autoPullDefaultBranch: () => unimplemented("autoPullDefaultBranch"),
-    runStackedAction: () => unimplemented("runStackedAction"),
-    resolvePullRequest: () => unimplemented("resolvePullRequest"),
-    preparePullRequestThread: () => unimplemented("preparePullRequestThread"),
-    listRefs: () => unimplemented("listRefs"),
-    createWorktree: () => unimplemented("createWorktree"),
-    updateWorktreeSubmodules: () => unimplemented("updateWorktreeSubmodules"),
-    listLocalBranchNames: () => unimplemented("listLocalBranchNames"),
-    fetchRemote: () => unimplemented("fetchRemote"),
-    remoteExists: () => unimplemented("remoteExists"),
-    remoteBranchExists: () => unimplemented("remoteBranchExists"),
-    resolvePrimaryRemoteName: () => unimplemented("resolvePrimaryRemoteName"),
-    resolvePublishedBranchRef: () => unimplemented("resolvePublishedBranchRef"),
-    resolveRemoteTrackingCommit: () => unimplemented("resolveRemoteTrackingCommit"),
-    resolveWorktreeBaseRemote: () => unimplemented("resolveWorktreeBaseRemote"),
-    fetchWorktreeBaseCommit: () => unimplemented("fetchWorktreeBaseCommit"),
-    resolveDefaultBranchName: () => unimplemented("resolveDefaultBranchName"),
-    removeWorktree: () => unimplemented("removeWorktree"),
-    pruneWorktrees: () => unimplemented("pruneWorktrees"),
-    deleteLocalBranch: () => unimplemented("deleteLocalBranch"),
-    createRef: () => unimplemented("createRef"),
-    switchRef: () => unimplemented("switchRef"),
-    renameBranch: () => unimplemented("renameBranch"),
-    ...overrides,
-  });
-}
-
-function makeTestGitManager(
-  overrides: Partial<GitManager.GitManager["Service"]>,
-): GitManager.GitManager["Service"] {
-  const unimplemented = (method: string) => Effect.die(`unexpected GitManager.${method}`);
-  return GitManager.GitManager.of({
-    createWorktree: () => unimplemented("createWorktree"),
-    updateWorktreeSubmodules: () => unimplemented("updateWorktreeSubmodules"),
-    status: () => unimplemented("status"),
-    localStatus: () => unimplemented("localStatus"),
-    remoteStatus: () => unimplemented("remoteStatus"),
-    readNonDefaultBranch: () => unimplemented("readNonDefaultBranch"),
-    branchPullRequest: () => unimplemented("branchPullRequest"),
-    commitPullRequest: () => unimplemented("commitPullRequest"),
-    checkedOutPullRequest: () => unimplemented("checkedOutPullRequest"),
-    pullRequestDetail: () => unimplemented("pullRequestDetail"),
-    pullRequestRead: () => unimplemented("pullRequestRead"),
-    invalidateLocalStatus: () => Effect.void,
-    invalidateRemoteStatus: () => Effect.void,
-    invalidateStatus: () => Effect.void,
-    resolvePullRequest: () => unimplemented("resolvePullRequest"),
-    preparePullRequestThread: () => unimplemented("preparePullRequestThread"),
-    runStackedAction: () => unimplemented("runStackedAction"),
-    createPullRequest: () => unimplemented("createPullRequest"),
-    subscribePullRequestStateChanges: Effect.succeed(Stream.empty),
-    ...overrides,
-  });
-}
 
 function layerTestFor(state: {
   currentLocalStatus: VcsStatusLocalResult;
@@ -358,6 +283,38 @@ function layerBackgroundPolicy(shouldRunScopeWork: (scope: BackgroundScope) => b
 }
 
 describe("VcsStatusBroadcaster", () => {
+  it.effect("does not auto-pull a jj bookmark behind its upstream", () => {
+    const state = {
+      currentLocalStatus: {
+        ...baseLocalStatus,
+        vcs: { kind: "jj" as const },
+        isDefaultRef: true,
+        refName: "main",
+      },
+      currentRemoteStatus: { ...baseRemoteStatus, behindCount: 1 },
+      localStatusCalls: 0,
+      remoteStatusCalls: 0,
+      localInvalidationCalls: 0,
+      remoteInvalidationCalls: 0,
+    };
+    return Effect.gen(function* () {
+      const broadcaster = yield* VcsStatusBroadcaster.VcsStatusBroadcaster;
+      const status = yield* broadcaster.refreshStatus("/repo");
+      assert.equal(status.vcs?.kind, "jj");
+      assert.equal(status.behindCount, 1);
+    }).pipe(
+      Effect.provide(
+        layerTestFor(state).pipe(
+          Layer.provide(
+            Layer.succeed(VcsStatusBroadcaster.VcsAutoPullPolicy, {
+              isEnabled: () => Effect.succeed(true),
+            }),
+          ),
+        ),
+      ),
+    );
+  });
+
   it.effect("does not replay an older status over the initial snapshot while connecting", () => {
     const state: Parameters<typeof layerTestFor>[0] = {
       currentLocalStatus: baseLocalStatus,
@@ -947,7 +904,12 @@ describe("VcsStatusBroadcaster", () => {
           repository: repositories.get(cwd)!,
           driver: vcsDriver,
         });
-      const layerWorkflow = GitWorkflowService.layer.pipe(
+      const layerWorkflow = Layer.effect(
+        GitWorkflowService.GitWorkflowService,
+        Effect.gen(function* () {
+          return yield* GitWorkflowService.makeWithGitManager(yield* GitManager.GitManager);
+        }),
+      ).pipe(
         Layer.provide(driverLayerGated),
         Layer.provide(
           Layer.succeed(

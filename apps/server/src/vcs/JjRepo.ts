@@ -1,4 +1,4 @@
-// oxlint-disable-next-line effecttsgo/node-builtin-import -- Synchronous identity discovery resolves jj pointer files before services start.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Synchronous path and fixture helpers.
 import * as NodePath from "node:path";
 
 import * as Effect from "effect/Effect";
@@ -10,9 +10,9 @@ import { type VcsError, VcsRepositoryDetectionError } from "@t3tools/contracts";
 export type VcsMarker = "jj" | "git";
 
 export interface VcsMarkerRoot {
-  /** Nearest ancestor of `cwd` (inclusive) holding `.jj` or `.git`. Realpath-normalised. */
+  /** Nearest ancestor of `cwd` (inclusive) holding a jj or Git marker. Realpath-normalised. */
   readonly root: string;
-  /** `"jj"` when that directory holds `.jj` (colocated or not); `"git"` when it holds only `.git`. */
+  /** `"jj"` when that directory holds `.jj`; `"git"` for `.git` or a bare Git directory. */
   readonly marker: VcsMarker;
 }
 
@@ -36,7 +36,41 @@ const isDirectory = (fileSystem: FileSystem.FileSystem, candidate: string) =>
 const exists = (fileSystem: FileSystem.FileSystem, candidate: string) =>
   fileSystem.exists(candidate).pipe(Effect.orElseSucceed(() => false));
 
-/** A nearer Git checkout wins. A missing directory must not inherit an ancestor repository. */
+/** Bare Git directories are ancestry boundaries even though they have no `.git` entry. */
+export const isBareGitRepository = Effect.fn("JjRepo.isBareGitRepository")(function* (
+  fileSystem: FileSystem.FileSystem,
+  path: Path.Path,
+  root: string,
+): Effect.fn.Return<boolean, never> {
+  return (
+    (yield* fileSystem.stat(path.join(root, "HEAD")).pipe(
+      Effect.map((info) => info.type === "File"),
+      Effect.orElseSucceed(() => false),
+    )) &&
+    (yield* isDirectory(fileSystem, path.join(root, "objects"))) &&
+    (yield* isDirectory(fileSystem, path.join(root, "refs")))
+  );
+});
+
+/** A gitdir file alone can also be a submodule or separate Git directory, not a linked worktree. */
+export const isGitLinkedWorktree = Effect.fn("JjRepo.isGitLinkedWorktree")(function* (
+  fileSystem: FileSystem.FileSystem,
+  path: Path.Path,
+  workspaceRoot: string,
+): Effect.fn.Return<boolean, never> {
+  const pointer = yield* fileSystem
+    .readFileString(path.join(workspaceRoot, ".git"))
+    .pipe(Effect.orElseSucceed(() => ""));
+  const gitDir = /^gitdir:\s*(.+)$/m.exec(pointer)?.[1]?.trim();
+  if (!gitDir) return false;
+  return yield* fileSystem.stat(path.join(path.resolve(workspaceRoot, gitDir), "commondir")).pipe(
+    Effect.map((info) => info.type === "File"),
+    Effect.orElseSucceed(() => false),
+  );
+});
+
+// Stop at the nearest marker: inner Git repositories outrank outer jj workspaces.
+// Missing directories must never walk up into an unrelated repository.
 export const findVcsMarkerRoot = Effect.fn("JjRepo.findVcsMarkerRoot")(function* (
   fileSystem: FileSystem.FileSystem,
   path: Path.Path,
@@ -53,6 +87,9 @@ export const findVcsMarkerRoot = Effect.fn("JjRepo.findVcsMarkerRoot")(function*
       return { root: current, marker: "jj" };
     }
     if (yield* exists(fileSystem, path.join(current, ".git"))) {
+      return { root: current, marker: "git" };
+    }
+    if (yield* isBareGitRepository(fileSystem, path, current)) {
       return { root: current, marker: "git" };
     }
 

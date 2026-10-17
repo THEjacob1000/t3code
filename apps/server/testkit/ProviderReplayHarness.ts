@@ -52,6 +52,7 @@ import type * as ProviderAdapterRegistry from "../src/orchestration-v2/ProviderA
 import * as ProviderRuntimeRecoveryService from "../src/orchestration-v2/ProviderRuntimeRecoveryService.ts";
 import type * as ProviderSessionManager from "../src/orchestration-v2/ProviderSessionManager.ts";
 import * as ProviderTurnStartServiceTestkit from "./ProviderTurnStartFixtures.ts";
+import * as GitWorkflowService from "../src/git/GitWorkflowService.ts";
 import * as RuntimeLayer from "../src/orchestration-v2/runtimeLayer.ts";
 import * as RuntimePolicy from "../src/orchestration-v2/RuntimePolicy.ts";
 import * as ThreadCommandExecutor from "../src/orchestration-v2/ThreadCommandExecutor.ts";
@@ -282,6 +283,17 @@ export function layerProviderReplay<Transcript extends ProviderReplayTranscript,
   return layerWithRegistry(scenario, layerRegistry, options);
 }
 
+export const gitWorkflowTestLayer = (
+  overrides: Partial<GitWorkflowService.GitWorkflowService["Service"]>,
+) =>
+  Layer.effect(
+    GitWorkflowService.GitWorkflowService,
+    Effect.map(GitWorkflowService.GitWorkflowService, (workflow) => ({
+      ...workflow,
+      ...overrides,
+    })),
+  ).pipe(Layer.provide(ProviderTurnStartServiceTestkit.layerRealGit));
+
 export function layerWithRegistry<Error>(
   scenario: Pick<OrchestratorV2ProviderReplayScenario, "name" | "runtimePolicyOverride">,
   registryLayer: Layer.Layer<
@@ -410,6 +422,7 @@ export function layerWithRegistry<Error>(
           ),
         ).pipe(Layer.provide(layerThreadWorktreeRestore)),
   );
+  const layerVcsDriverRegistry = VcsDriverRegistry.layer.pipe(Layer.provide(VcsProcess.layer));
   const layerReplayRuntime = Layer.mergeAll(
     RuntimeLayer.layerCore,
     RuntimeLayer.layerEventSink,
@@ -420,12 +433,8 @@ export function layerWithRegistry<Error>(
     WorktreeSetupTracker.layer,
   ).pipe(
     Layer.provideMerge(layerLeaves),
-    Layer.provide(
-      CheckpointStore.layer.pipe(
-        Layer.provide(VcsDriverRegistry.layer),
-        Layer.provide(VcsProcess.layer),
-      ),
-    ),
+    Layer.provide(CheckpointStore.layer),
+    Layer.provide(layerVcsDriverRegistry),
     Layer.provide(
       Layer.succeed(
         ProjectSetupScriptRunner.ProjectSetupScriptRunner,

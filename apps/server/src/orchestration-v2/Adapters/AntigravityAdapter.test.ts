@@ -62,12 +62,11 @@ import * as TestClock from "effect/testing/TestClock";
 import type * as EffectAcpSchema from "effect-acp/compat";
 import * as EffectAcpErrors from "effect-acp/errors";
 
-import * as ServerConfig from "../../config.ts";
+import { layerRealGit } from "../../../testkit/ProviderTurnStartFixtures.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import { normalizeAntigravitySessionUpdate } from "../../provider/acp/AntigravityProtocol.ts";
 import { ANTIGRAVITY_SIGN_IN_REQUIRED_MESSAGE } from "../../provider/antigravityAuthSupport.ts";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
-import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import * as EventSink from "../EventSink.ts";
 import * as EventStore from "../EventStore.ts";
 import * as ProjectionStore from "../ProjectionStore.ts";
@@ -2251,17 +2250,12 @@ describe("AntigravityAdapter work after the prompt ends", () => {
         ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layer)),
       ).pipe(Layer.provide(database));
       const eventSink = EventSink.layer.pipe(Layer.provide(Layer.mergeAll(stores, database)));
-      const git = GitVcsDriver.layer.pipe(
-        Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "agy-steer-ingest-" })),
-        Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-      );
       const instances = ProviderInstanceRegistry.layerEmpty;
       return Layer.mergeAll(
         database,
         stores,
         eventSink,
         ThreadCommandExecutor.layer,
-        git,
         instances,
         ProviderEventIngestor.layer.pipe(
           Layer.provide(
@@ -2271,7 +2265,7 @@ describe("AntigravityAdapter work after the prompt ends", () => {
               eventSink,
               IdAllocator.layer,
               ThreadCommandExecutor.layer,
-            ).pipe(Layer.provideMerge(git)),
+            ).pipe(Layer.provideMerge(layerRealGit)),
           ),
         ),
       ).pipe(Layer.provideMerge(layerSession));

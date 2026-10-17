@@ -1,18 +1,24 @@
-// oxlint-disable effecttsgo/node-builtin-import -- The jj CLI fixtures set up isolated repositories outside the Effect runtime.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Synchronous path and fixture helpers.
 import * as NodeChildProcess from "node:child_process";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Synchronous path and fixture helpers.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Synchronous path and fixture helpers.
 import * as NodePath from "node:path";
 import * as NodeUtil from "node:util";
 
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { beforeAll, describe } from "@effect/vitest";
+import { SourceControlProviderKind } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
+import * as SourceControlProvider from "@t3tools/source-control-core/server/SourceControlProvider";
+import * as SourceControlProviderRegistry from "../../sourceControl/SourceControlProviderRegistry.ts";
 import { isJjVersionSupported, parseJjVersion } from "../JjAvailability.ts";
 import * as JjVcsDriver from "../JjVcsDriver.ts";
 import * as VcsProcess from "../VcsProcess.ts";
@@ -79,29 +85,42 @@ export class JjTestCommandError extends Schema.TaggedError<JjTestCommandError>()
 export const runJj = (
   cwd: string,
   args: ReadonlyArray<string>,
+  options: { readonly env?: NodeJS.ProcessEnv } = {},
 ): Effect.Effect<string, JjTestCommandError> =>
   Effect.tryPromise({
-    try: () => execFileAsync("jj", ["--no-pager", "--color=never", ...args], { cwd }),
+    try: () =>
+      execFileAsync("jj", ["--no-pager", "--color=never", ...args], {
+        cwd,
+        ...(options.env ? { env: { ...process.env, ...options.env } } : {}),
+      }),
     catch: (cause) => new JjTestCommandError({ command: args.join(" "), cwd, cause }),
   }).pipe(Effect.map((result) => result.stdout));
 
-export const createJjRepo = (cwd: string): Effect.Effect<void, JjTestCommandError> =>
-  runJj(cwd, ["git", "init", "--colocate"]).pipe(Effect.asVoid);
+export const createJjRepo = (
+  cwd: string,
+  options: { readonly env?: NodeJS.ProcessEnv } = {},
+): Effect.Effect<void, JjTestCommandError> =>
+  runJj(cwd, ["git", "init", "--colocate"], options).pipe(Effect.asVoid);
 
 /** For fixtures a jj repository needs but jj cannot build, such as an external (non-colocated) store. */
 export const runGit = (
   cwd: string,
   args: ReadonlyArray<string>,
+  options: { readonly env?: NodeJS.ProcessEnv } = {},
 ): Effect.Effect<string, JjTestCommandError> =>
   Effect.tryPromise({
-    try: () => execFileAsync("git", [...args], { cwd }),
+    try: () =>
+      execFileAsync("git", [...args], {
+        cwd,
+        ...(options.env ? { env: { ...process.env, ...options.env } } : {}),
+      }),
     catch: (cause) => new JjTestCommandError({ command: `git ${args.join(" ")}`, cwd, cause }),
   }).pipe(Effect.map((result) => result.stdout));
 
 /** The driver over a real subprocess runner, which is what every jj fixture below runs against. */
 export const JjDriverLayer = JjVcsDriver.layer.pipe(
   Layer.provideMerge(VcsProcess.layer),
-  Layer.provideMerge(NodeServices.layer),
+  Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 
 export interface SeedJjRepoInput {
@@ -112,6 +131,8 @@ export interface SeedJjRepoInput {
   readonly withRemote?: boolean;
   /** `false` builds an external-store repository, the shape T3 refuses to operate on. */
   readonly colocated?: boolean;
+  /** Overrides inherited environment only for this fixture's commands and driver. */
+  readonly env?: NodeJS.ProcessEnv;
 }
 
 export interface SeededJjRepo {
@@ -133,22 +154,22 @@ export const seedJjRepo = Effect.fnUntraced(function* (input: SeedJjRepoInput) {
   if (input.colocated === false) {
     const store = path.join(base, "store.git");
     yield* fileSystem.makeDirectory(store, { recursive: true });
-    yield* runGit(store, ["init", "--bare", "--initial-branch=main", store]);
-    yield* runJj(root, ["git", "init", "--git-repo", store]);
+    yield* runGit(store, ["init", "--bare", "--initial-branch=main", store], input);
+    yield* runJj(root, ["git", "init", "--git-repo", store], input);
     return { base, root, remotePath } satisfies SeededJjRepo;
   }
 
-  yield* createJjRepo(root);
+  yield* createJjRepo(root, input);
   if (input.seed === true || input.withRemote === true) {
     yield* fileSystem.writeFileString(path.join(root, "seed.txt"), "seed\n");
-    yield* runJj(root, ["commit", "-m", "seed"]);
-    yield* runJj(root, ["bookmark", "create", "main", "-r", "@-"]);
+    yield* runJj(root, ["commit", "-m", "seed"], input);
+    yield* runJj(root, ["bookmark", "create", "main", "-r", "@-"], input);
   }
   if (input.withRemote === true) {
     yield* fileSystem.makeDirectory(remotePath, { recursive: true });
-    yield* runGit(remotePath, ["init", "--bare", "--initial-branch=main", remotePath]);
-    yield* runJj(root, ["git", "remote", "add", "origin", remotePath]);
-    yield* runJj(root, ["git", "push", "--bookmark", "main", "--remote", "origin"]);
+    yield* runGit(remotePath, ["init", "--bare", "--initial-branch=main", remotePath], input);
+    yield* runJj(root, ["git", "remote", "add", "origin", remotePath], input);
+    yield* runJj(root, ["git", "push", "--bookmark", "main", "--remote", "origin"], input);
   }
   return { base, root, remotePath } satisfies SeededJjRepo;
 });
@@ -167,10 +188,23 @@ export const withJjRepo = <A, E>(
 ) =>
   Effect.gen(function* () {
     const seeded = yield* seedJjRepo(input);
+    const inheritedProcess = yield* VcsProcess.VcsProcess;
+    const process = input.env
+      ? {
+          ...inheritedProcess,
+          run: (command: Parameters<typeof inheritedProcess.run>[0]) =>
+            inheritedProcess.run({ ...command, env: { ...command.env, ...input.env } }),
+        }
+      : inheritedProcess;
+    const driver = input.env
+      ? yield* JjVcsDriver.makeJjVcsDriver.pipe(
+          Effect.provideService(VcsProcess.VcsProcess, process),
+        )
+      : yield* JjVcsDriver.JjVcsDriver;
     return yield* use({
       ...seeded,
-      driver: yield* JjVcsDriver.JjVcsDriver,
-      process: yield* VcsProcess.VcsProcess,
+      driver,
+      process,
       fileSystem: yield* FileSystem.FileSystem,
       path: yield* Path.Path,
     });
@@ -196,3 +230,36 @@ export const commitId = (cwd: string, revset: string) =>
 
 export const changeId = (cwd: string, revset: string) =>
   jjOut(cwd, ["log", "-r", revset, "--no-graph", "-T", "change_id"]);
+
+export const makeSourceControlProviderStub = (
+  overrides: Partial<SourceControlProvider.SourceControlProvider["Service"]> = {},
+) => {
+  const unexpected = (method: string) =>
+    Effect.die(`Unexpected source control provider call: ${method}`);
+  return SourceControlProvider.SourceControlProvider.of({
+    kind: SourceControlProviderKind.make("unknown"),
+    listChangeRequests: () => unexpected("listChangeRequests"),
+    getChangeRequest: () => unexpected("getChangeRequest"),
+    createChangeRequest: () => unexpected("createChangeRequest"),
+    getRepositoryCloneUrls: () => unexpected("getRepositoryCloneUrls"),
+    createRepository: () => unexpected("createRepository"),
+    getDefaultBranch: () => unexpected("getDefaultBranch"),
+    checkoutChangeRequest: () => unexpected("checkoutChangeRequest"),
+    ...overrides,
+  });
+};
+
+export const makeSourceControlProvidersStub = (
+  resolve: SourceControlProviderRegistry.SourceControlProviderRegistry["Service"]["resolve"] = () =>
+    Effect.succeed(makeSourceControlProviderStub()),
+) =>
+  SourceControlProviderRegistry.SourceControlProviderRegistry.of({
+    resolveLink: () => Effect.undefined,
+    get: () => Effect.die("Unexpected source control provider lookup by kind"),
+    resolve,
+    resolveHandle: ({ cwd }) =>
+      resolve({ cwd }).pipe(Effect.map((provider) => ({ provider, context: null }))),
+    discover: Effect.succeed([]),
+  });
+
+export const stubSourceControlProviders = Effect.sync(() => makeSourceControlProvidersStub());

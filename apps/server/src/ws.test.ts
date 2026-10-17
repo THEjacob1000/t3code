@@ -1,3 +1,5 @@
+import { ThreadLaunchError } from "./orchestration-v2/ThreadLaunchService.ts";
+import { jjFailure } from "./jj/JjFailure.ts";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import { WebSocket } from "@effect/platform-node/NodeWS";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Bind an isolated WebSocket negotiation fixture.
@@ -12,6 +14,10 @@ import { fromRunner } from "@t3tools/provider-core/server/textGenerationOperatio
 import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import { assert, it } from "@effect/vitest";
 import {
+  CommandId,
+  GitCommandError,
+  OrchestrationV2ThreadLaunchError,
+  VcsUnsupportedOperationError,
   AuthAccessReadScope,
   AuthEnvironmentScope,
   AuthOrchestrationReadScope,
@@ -5284,4 +5290,47 @@ it.effect(
         assert.strictEqual(omittedVisibleCheckpointItem.filesOmitted, true);
       }
     }).pipe(Effect.provide(Layer.fresh(ReplayTestLayer)), Effect.scoped),
+);
+
+it.effect("preserves unsupported launch detail through the real error codec", () =>
+  Effect.gen(function* () {
+    const detail = "T3 Code requires colocated Jujutsu repositories. Run jj git colocation enable.";
+    const commandId = CommandId.make("unsupported-launch");
+    const projectId = ProjectId.make("unsupported-project");
+    const cause = new ThreadLaunchError({
+      operation: "provision-worktree",
+      commandId,
+      projectId,
+      cause: jjFailure(
+        "createWorktree",
+        "/repo",
+        "Could not create workspace.",
+        new VcsUnsupportedOperationError({ operation: "createWorktree", kind: "jj", detail }),
+      ),
+    });
+    const codec = Schema.toCodecJson(OrchestrationV2ThreadLaunchError);
+    const wire = yield* Schema.encodeEffect(codec)(Ws.threadLaunchErrorForWire(cause));
+    const decoded = yield* Schema.decodeUnknownEffect(codec)(JSON.parse(JSON.stringify(wire)));
+    assert.equal(decoded.message, detail);
+  }),
+);
+
+it.effect("keeps ordinary Git launch failures generic through the real error codec", () =>
+  Effect.gen(function* () {
+    const cause = new ThreadLaunchError({
+      operation: "provision-worktree",
+      commandId: CommandId.make("git-launch"),
+      projectId: ProjectId.make("git-project"),
+      cause: new GitCommandError({
+        operation: "createWorktree",
+        command: "git",
+        cwd: "/repo",
+        detail: "Could not create worktree.",
+      }),
+    });
+    const codec = Schema.toCodecJson(OrchestrationV2ThreadLaunchError);
+    const wire = yield* Schema.encodeEffect(codec)(Ws.threadLaunchErrorForWire(cause));
+    const decoded = yield* Schema.decodeUnknownEffect(codec)(JSON.parse(JSON.stringify(wire)));
+    assert.equal(decoded.message, "Failed to launch thread");
+  }),
 );

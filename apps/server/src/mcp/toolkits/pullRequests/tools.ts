@@ -208,6 +208,7 @@ const LOCAL_FAILURE_CODES = {
   ref_not_found: "PullRequestGitRefNotFound",
   remote_unreachable: "PullRequestGitRemoteUnreachable",
   tag_would_be_clobbered: "PullRequestGitTagWouldBeClobbered",
+  unsupported_repository: "PullRequestGitUnsupportedRepository",
 } as const satisfies Record<PullRequestLocalFailure, string>;
 
 export class PullRequestForgeError extends Schema.TaggedError<PullRequestForgeError>()(

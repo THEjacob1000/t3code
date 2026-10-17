@@ -5,6 +5,7 @@ import {
   MessageId,
   NodeId,
   OrchestrationV2DomainEventJson,
+  GitManagerError,
   PlanId,
   ProjectId,
   ProviderDriverKind,
@@ -26,10 +27,10 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import * as ServerConfig from "../config.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
-import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import { gitWorkflowTestLayer } from "../../testkit/ProviderReplayHarness.ts";
+import type * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import * as EventSink from "./EventSink.ts";
 import * as EventStore from "./EventStore.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
@@ -51,16 +52,14 @@ const plan: OrchestrationV2PlanArtifact = {
   steps: [{ id: "1", text: "Count to three", status: "running" }],
 };
 
-const layer = (() => {
+const makeLayer = (
+  currentRefName: GitWorkflowService.GitWorkflowService["Service"]["currentRefName"],
+) => {
   const database = SqlitePersistence.layerMemory;
   const stores = Layer.merge(
     EventStore.layer,
     ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layer)),
   ).pipe(Layer.provide(database));
-  const git = GitVcsDriver.layer.pipe(
-    Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "ingest-plan-" })),
-    Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-  );
   return ProviderEventIngestor.layer.pipe(
     Layer.provideMerge(
       Layer.mergeAll(
@@ -70,10 +69,11 @@ const layer = (() => {
         IdAllocator.layer,
         ThreadCommandExecutor.layer,
         ProviderInstanceRegistry.layerEmpty,
-      ).pipe(Layer.provideMerge(git)),
+        gitWorkflowTestLayer({ currentRefName }),
+      ).pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
     ),
   );
-})();
+};
 
 const reportedBy = (runId: RunId) =>
   Effect.gen(function* () {
@@ -131,13 +131,72 @@ const createThread = Effect.gen(function* () {
   });
 });
 
+describe("ProviderEventIngestor native checkout reconciliation", () => {
+  it.effect.each(["renamed", "unchanged", "unreadable"] as const)(
+    "records a native child exactly once when its workspace ref is %s",
+    (scenario) => {
+      const cwd = "/jj/secondary";
+      const probeCwds: string[] = [];
+      const original = "t3/old";
+      const renamed = "renamed";
+      const layer = makeLayer((workspace) => {
+        probeCwds.push(workspace);
+        return scenario === "unreadable"
+          ? new GitManagerError({ operation: "read-ref", cwd: workspace, detail: "Read failed" })
+          : Effect.succeed(scenario === "renamed" ? renamed : original);
+      });
+      return Effect.gen(function* () {
+        yield* createThread;
+        const ingestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
+        const projections = yield* ProjectionStore.ProjectionStoreV2;
+        const root = yield* projections.getThread(threadId);
+        const childId = ThreadId.make("thread:native-child");
+        const input: ProviderEventIngestor.ProviderEventIngestInput = {
+          providerSessionId: ProviderSessionId.make("provider-session:ingest-plan"),
+          providerInstanceId: instanceId,
+          threadId,
+          event: {
+            type: "app_thread.created",
+            driver: ProviderDriverKind.make("acp"),
+            createOnly: true,
+            appThread: {
+              ...root,
+              id: childId,
+              branch: original,
+              worktreePath: cwd,
+              lineage: {
+                rootThreadId: threadId,
+                parentThreadId: threadId,
+                relationshipToParent: "subagent",
+              },
+            },
+          },
+        };
+        const events = yield* ingestor.ingestNormalized(input);
+        assert.deepEqual(
+          events.map(({ event }) => event.type),
+          scenario === "renamed"
+            ? ["thread.created", "thread.metadata-updated"]
+            : ["thread.created"],
+        );
+        assert.equal(
+          (yield* projections.getThread(childId)).branch,
+          scenario === "renamed" ? renamed : original,
+        );
+        assert.deepEqual(yield* ingestor.ingestNormalized(input), []);
+        assert.deepEqual(probeCwds, [cwd]);
+      }).pipe(Effect.provide(layer));
+    },
+  );
+});
+
 describe("ProviderEventIngestor plan updates", () => {
   it.effect("records the run that reported each todo list update", () =>
     Effect.gen(function* () {
       yield* createThread;
       assert.equal(yield* reportedBy(laterRunId), laterRunId);
       assert.equal(yield* reportedBy(originRunId), originRunId);
-    }).pipe(Effect.provide(layer)),
+    }).pipe(Effect.provide(makeLayer(() => Effect.succeed(null)))),
   );
 });
 
@@ -245,6 +304,6 @@ describe("ProviderEventIngestor progress writes", () => {
           .read({ threadId, afterSequence: stored[0]!.sequence - 1 })
           .pipe(Stream.runCollect);
         assert.deepEqual(replayed, stored);
-      }).pipe(Effect.provide(layer)),
+      }).pipe(Effect.provide(makeLayer(() => Effect.succeed(null)))),
   );
 });

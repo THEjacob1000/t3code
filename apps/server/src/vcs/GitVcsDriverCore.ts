@@ -590,7 +590,7 @@ function partitionRemoteRefs(
 
 // Pages the concatenated segments after the optional query filter, counting every match but
 // collecting only the requested window.
-function pageRefSegments(input: {
+export function pageRefSegments(input: {
   segments: ReadonlyArray<ReadonlyArray<VcsRef>>;
   query?: string | undefined;
   cursor?: number | undefined;

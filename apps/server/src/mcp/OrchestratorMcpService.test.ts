@@ -2750,9 +2750,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
 
   // docs/user/multi-repo-projects.md: each repository starts from the thread's base branch
   // where it has one, so the child's launch has to carry the parent's branch, not only its commit.
-  it.effect(
-    "names the parent's branch as a worktree child's base so other repositories can match it",
-    () =>
+  it.effect.each(["project", "unrelated checkout"] as const)(
+    "uses the parent's branch only when the project contains the parent commit: %s",
+    (location) =>
       Effect.scoped(
         Effect.gen(function* () {
           const fileSystem = yield* FileSystem.FileSystem;
@@ -2770,6 +2770,27 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           ]) {
             yield* git.execute({ operation: "delegate-base-test", cwd: workspaceRoot, args });
           }
+          const worktreePath =
+            location === "project"
+              ? null
+              : yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-mcp-unrelated-" });
+          if (worktreePath !== null) {
+            for (const args of [
+              ["init", "-b", "release"],
+              [
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "user.name=t",
+                "commit",
+                "--allow-empty",
+                "-m",
+                "other",
+              ],
+            ]) {
+              yield* git.execute({ operation: "delegate-base-test", cwd: worktreePath, args });
+            }
+          }
           const commands: Array<OrchestrationV2ServerCommand> = [];
           const task = makeSubagent({
             id: taskId,
@@ -2781,12 +2802,20 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           });
           yield* Effect.gen(function* () {
             const service = yield* OrchestratorMcpService.OrchestratorMcpService;
-            yield* service.delegateTask(scope, {
+            const delegation = service.delegateTask(scope, {
               task: "Change a and b together.",
               isolation: "worktree",
               mode: "async",
               clientRequestId: "worktree-parent-branch",
             });
+            if (worktreePath !== null) {
+              const error = yield* Effect.flip(delegation);
+              assert.equal(error.code, "invalid_request");
+              assert.include(error.message, "does not contain the parent checkout's commit");
+              assert.deepEqual(commands, []);
+              return;
+            }
+            yield* delegation;
             const workspaceStrategy = (commands[0] as { workspaceStrategy?: unknown })
               .workspaceStrategy;
             assert.include(
@@ -2816,7 +2845,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
                               const parent = parentProjection(commands.length > 0 ? [task] : []);
                               return {
                                 ...parent,
-                                thread: { ...parent.thread, worktreePath: null, branch: "release" },
+                                thread: { ...parent.thread, worktreePath, branch: "release" },
                               };
                             })()
                           : childProjection,

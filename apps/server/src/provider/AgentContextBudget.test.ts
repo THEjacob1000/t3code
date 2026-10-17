@@ -280,7 +280,12 @@ const layerGit = Layer.mergeAll(GitManager.layer, PullRequestReviewGuideService.
   Layer.provideMerge(layerPullRequestsAndIssues),
 );
 
-const layerGitWorkflow = GitWorkflowService.layer.pipe(Layer.provideMerge(layerGit));
+const layerGitWorkflow = Layer.effect(
+  GitWorkflowService.GitWorkflowService,
+  Effect.gen(function* () {
+    return yield* GitWorkflowService.makeWithGitManager(yield* GitManager.GitManager);
+  }),
+).pipe(Layer.provideMerge(layerGit));
 
 const layerVcsStatusAndTasks = Layer.mergeAll(
   VcsStatusBroadcaster.layer.pipe(Layer.provide(VcsStatusBroadcaster.layerAutoPullPolicy)),

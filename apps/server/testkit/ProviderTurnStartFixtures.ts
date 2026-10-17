@@ -11,6 +11,7 @@ import * as Layer from "effect/Layer";
 import * as ServerConfig from "../src/config.ts";
 import * as GitManager from "../src/git/GitManager.ts";
 import * as GitWorkflow from "../src/git/GitWorkflowService.ts";
+import * as JjWorkflow from "../src/jj/JjWorkflow.ts";
 import * as BackgroundCompactionService from "../src/orchestration-v2/BackgroundCompactionService.ts";
 import * as CommandReceiptStore from "../src/orchestration-v2/CommandReceiptStore.ts";
 import * as EffectOutbox from "../src/orchestration-v2/EffectOutbox.ts";
@@ -41,6 +42,7 @@ import * as ServerSettings from "../src/serverSettings.ts";
 import * as SourceControlProviderRegistry from "../src/sourceControl/SourceControlProviderRegistry.ts";
 import * as TextGeneration from "../src/textGeneration/TextGeneration.ts";
 import * as GitVcsDriver from "../src/vcs/GitVcsDriver.ts";
+import * as JjVcsDriver from "../src/vcs/JjVcsDriver.ts";
 import * as VcsDriverRegistry from "../src/vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../src/vcs/VcsProcess.ts";
 import * as VcsProjectConfig from "../src/vcs/VcsProjectConfig.ts";
@@ -164,20 +166,19 @@ const makeIsolatedSupport = (prefix: string) => {
     ),
     Layer.provide(layerBase),
   );
+  // JjVcsDriver.layer is shared with the registry so both use one repository cache.
   const layerGitWorkflow = GitWorkflow.layer.pipe(
+    Layer.provide(JjWorkflow.layer),
+    Layer.provide(Layer.merge(GitManager.layer, JjVcsDriver.layer)),
     Layer.provide(
-      GitManager.layer.pipe(
-        Layer.provide(
-          Layer.mergeAll(
-            layerSourceControlRegistry,
-            layerTextGeneration,
-            ProviderRegistry.layerEmpty,
-            layerNoScriptRunner,
-            layerProjectionStore,
-            layerProjectStore,
-            layerPullRequestService,
-          ),
-        ),
+      Layer.mergeAll(
+        layerSourceControlRegistry,
+        layerTextGeneration,
+        ProviderRegistry.layerEmpty,
+        layerNoScriptRunner,
+        layerProjectionStore,
+        layerProjectStore,
+        layerPullRequestService,
       ),
     ),
     Layer.provide(Layer.mergeAll(layerVcsRegistry, layerGitVcsDriver, layerVcsProcess)),

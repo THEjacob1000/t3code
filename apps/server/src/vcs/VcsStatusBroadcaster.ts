@@ -39,6 +39,7 @@ import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
+import { withStatusRefreshReads } from "../jj/JjStatus.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import type * as GitVcsDriver from "./GitVcsDriver.ts";
 import { VcsAutomaticFetchInterval } from "./VcsAutomaticFetchInterval.ts";
@@ -664,26 +665,31 @@ export const make = Effect.gen(function* () {
 
   const getStatus: VcsStatusBroadcaster["Service"]["getStatus"] = Effect.fn(
     "VcsStatusBroadcaster.getStatus",
-  )(function* (input) {
-    const cwd = yield* withFileSystem(normalizeCwd(input.cwd));
-    yield* acquireBranchChangesDemand(cwd);
-    yield* getOrLoadLocalStatus(cwd);
-    const cached = yield* getCachedStatus(cwd);
-    if (cached?.local && cached.remote) {
-      return mergeGitStatusParts(cached.local.value, cached.remote.value);
-    }
-    return yield* withRemoteWriteLock(
-      cwd,
-      Effect.gen(function* () {
-        const latest = yield* getCachedStatus(cwd);
-        const refreshUpstream = !Duration.isZero(yield* automaticFetchInterval);
-        const remote = latest?.remote ?? (yield* readRemoteStatus(cwd, { refreshUpstream })).remote;
-        yield* updateCachedRemoteStatus(cwd, remote);
-        const parts = yield* getStatusParts(cwd);
-        return mergeGitStatusParts(parts.local, parts.remote);
-      }),
-    );
-  }, Effect.scoped);
+  )(
+    function* (input) {
+      const cwd = yield* withFileSystem(normalizeCwd(input.cwd));
+      yield* acquireBranchChangesDemand(cwd);
+      yield* getOrLoadLocalStatus(cwd);
+      const cached = yield* getCachedStatus(cwd);
+      if (cached?.local && cached.remote) {
+        return mergeGitStatusParts(cached.local.value, cached.remote.value);
+      }
+      return yield* withRemoteWriteLock(
+        cwd,
+        Effect.gen(function* () {
+          const latest = yield* getCachedStatus(cwd);
+          const refreshUpstream = !Duration.isZero(yield* automaticFetchInterval);
+          const remote =
+            latest?.remote ?? (yield* readRemoteStatus(cwd, { refreshUpstream })).remote;
+          yield* updateCachedRemoteStatus(cwd, remote);
+          const parts = yield* getStatusParts(cwd);
+          return mergeGitStatusParts(parts.local, parts.remote);
+        }),
+      );
+    },
+    withStatusRefreshReads,
+    Effect.scoped,
+  );
 
   const refreshLocalStatusCore = Effect.fn("VcsStatusBroadcaster.refreshLocalStatusCore")(
     function* (cwd: string) {
@@ -819,7 +825,7 @@ export const make = Effect.gen(function* () {
     const enabled = (yield* Effect.forEach(policyCwds, autoPullPolicy.isEnabled, {
       concurrency: "unbounded",
     })).some(Boolean);
-    if (!enabled) return null;
+    if (!enabled || (yield* getCachedStatus(cwd))?.local?.value.vcs?.kind === "jj") return null;
 
     const expectedBranch = remoteRead.branch;
     return yield* Effect.gen(function* () {
@@ -884,7 +890,7 @@ export const make = Effect.gen(function* () {
           yield* Ref.set(inputsAtLocalRead, inputStamp);
         }
         return yield* updateCachedRemoteStatus(cwd, remoteRead, { publish: true });
-      }),
+      }).pipe(withStatusRefreshReads),
     );
   });
 
@@ -916,41 +922,45 @@ export const make = Effect.gen(function* () {
           }
           const parts = yield* getStatusParts(cwd);
           return { status: mergeGitStatusParts(parts.local, parts.remote), refs };
-        }),
+        }).pipe(withStatusRefreshReads),
       );
     },
   );
 
   const refreshStatus: VcsStatusBroadcaster["Service"]["refreshStatus"] = Effect.fn(
     "VcsStatusBroadcaster.refreshStatus",
-  )(function* (rawCwd, options) {
-    const cwd = yield* withFileSystem(normalizeCwd(rawCwd));
-    yield* acquireBranchChangesDemand(cwd);
-    // Lets the client keep its cached branch list when refs and worktree paths match its last refresh.
-    const withRefsDigest = (status: VcsStatusResult, refs: string | null) =>
-      refs === null
-        ? status
-        : {
-            ...status,
-            refsDigest: NodeCrypto.createHash("sha256").update(refs).digest("hex").slice(0, 32),
-          };
-    if (options?.localOnly) {
-      const [refs] = yield* Effect.all(
-        [workflow.readRefSnapshot(cwd), refreshLocalStatusCore(cwd)],
-        { concurrency: "unbounded" },
+  )(
+    function* (rawCwd, options) {
+      const cwd = yield* withFileSystem(normalizeCwd(rawCwd));
+      yield* acquireBranchChangesDemand(cwd);
+      // Lets the client keep its cached branch list when refs and worktree paths match its last refresh.
+      const withRefsDigest = (status: VcsStatusResult, refs: string | null) =>
+        refs === null
+          ? status
+          : {
+              ...status,
+              refsDigest: NodeCrypto.createHash("sha256").update(refs).digest("hex").slice(0, 32),
+            };
+      if (options?.localOnly) {
+        const [refs] = yield* Effect.all(
+          [workflow.readRefSnapshot(cwd), refreshLocalStatusCore(cwd)],
+          { concurrency: "unbounded" },
+        );
+        // Never cache a remote here: readers take `value: null` as "read and found no PR".
+        const parts = yield* getStatusParts(cwd);
+        return withRefsDigest(mergeGitStatusParts(parts.local, parts.remote), refs);
+      }
+      const refsBeforeLocalRead = yield* workflow.readStatusRefreshRefs(cwd);
+      yield* refreshLocalStatusCore(cwd);
+      const { status, refs } = yield* refreshRemoteAndLocalTotals(cwd, rawCwd, refsBeforeLocalRead);
+      return withRefsDigest(
+        status,
+        refs === null ? null : yield* workflow.readRefSnapshot(cwd, refs),
       );
-      // Never cache a remote here: readers take `value: null` as "read and found no PR".
-      const parts = yield* getStatusParts(cwd);
-      return withRefsDigest(mergeGitStatusParts(parts.local, parts.remote), refs);
-    }
-    const refsBeforeLocalRead = yield* workflow.readStatusRefreshRefs(cwd);
-    yield* refreshLocalStatusCore(cwd);
-    const { status, refs } = yield* refreshRemoteAndLocalTotals(cwd, rawCwd, refsBeforeLocalRead);
-    return withRefsDigest(
-      status,
-      refs === null ? null : yield* workflow.readRefSnapshot(cwd, refs),
-    );
-  }, Effect.scoped);
+    },
+    withStatusRefreshReads,
+    Effect.scoped,
+  );
 
   const refreshAfterCheckout: VcsStatusBroadcaster["Service"]["refreshAfterCheckout"] = Effect.fn(
     "VcsStatusBroadcaster.refreshAfterCheckout",
@@ -961,6 +971,7 @@ export const make = Effect.gen(function* () {
     yield* refreshLocalStatusCore(cwd).pipe(
       Effect.ensuring(Deferred.succeed(localDone, undefined)),
       Effect.andThen(refreshRemoteAndLocalTotals(cwd, rawCwd, null)),
+      withStatusRefreshReads,
       Effect.ignoreCause({ log: true }),
       Effect.forkIn(broadcasterScope),
     );
@@ -984,7 +995,7 @@ export const make = Effect.gen(function* () {
             ...(statusDetails ? { statusDetails } : {}),
           });
           return yield* updateCachedRemoteStatus(cwd, remoteRead, { publish: true });
-        }),
+        }).pipe(withStatusRefreshReads),
       );
     });
 

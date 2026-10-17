@@ -2,6 +2,7 @@ import { assert, it } from "@effect/vitest";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import {
   CommandId,
+  GitManagerError,
   MessageId,
   ProjectId,
   ProviderDriverKind,
@@ -21,6 +22,8 @@ import * as Result from "effect/Result";
 import * as Stream from "effect/Stream";
 
 import * as McpToolkitSupport from "../../testkit/McpToolkitSupport.ts";
+import { gitWorkflowTestLayer } from "../../testkit/ProviderReplayHarness.ts";
+import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as ServerConfig from "../config.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -61,6 +64,7 @@ interface LaunchFixtureOptions {
   readonly workspaceRoot: string;
   readonly runSetup?: ProjectSetupScriptRunner.ProjectSetupScriptRunner["Service"]["runForThread"];
   readonly taskFolders?: Layer.Layer<TaskFolders.TaskFolders>;
+  readonly workflow?: Layer.Layer<GitWorkflow.GitWorkflowService>;
   readonly generateBranchName?: TextGeneration.TextGeneration["Service"]["generateBranchName"];
   readonly serverSettings?: Parameters<typeof ServerSettings.layerTest>[0];
 }
@@ -142,7 +146,10 @@ const makeLaunchFixture = (options: LaunchFixtureOptions) => {
       ),
     ),
   ).pipe(Layer.provideMerge(base));
-  const layerLaunch = Layer.fresh(ThreadLaunch.layer).pipe(Layer.provideMerge(overrides));
+  const layerLaunch = Layer.fresh(ThreadLaunch.layer).pipe(
+    Layer.provide(options.workflow ?? Layer.empty),
+    Layer.provideMerge(overrides),
+  );
   return {
     setupCalls,
     layer: Layer.merge(layerLaunch, EffectOutbox.layer.pipe(Layer.provide(overrides))),
@@ -240,6 +247,67 @@ const preparationSettled = (threadId: ThreadId) =>
     );
     return yield* threads.getThreadProjection(threadId);
   });
+
+it.live.each(["unverified", "probe-failed", "validated"] as const)(
+  "only sets up a validated workspace and only removes a claimed one (%s)",
+  (scenario) =>
+    withGitRepo("launch-workspace-validation-", ({ repo }) =>
+      Effect.gen(function* () {
+        const validated: Array<{ readonly project: string; readonly workspace: string | null }> =
+          [];
+        const removed: string[] = [];
+        const fixture = makeLaunchFixture({
+          workspaceRoot: repo,
+          runSetup: (input) => {
+            // Setup must only see a workspace that was validated first.
+            assert.deepEqual(validated, [{ project: repo, workspace: input.worktreePath }]);
+            return Effect.succeed({ status: "no-script" as const });
+          },
+          workflow: gitWorkflowTestLayer({
+            validateWorkspace: (project, workspace) => {
+              validated.push({ project, workspace });
+              return scenario === "probe-failed"
+                ? new GitManagerError({
+                    cwd: project,
+                    operation: "validate-workspace",
+                    detail: "Read failed",
+                  })
+                : Effect.succeed(scenario === "validated");
+            },
+            removeWorktree: ({ path }) => Effect.sync(() => void removed.push(path)),
+            deleteLocalBranch: () => Effect.void,
+          }),
+        });
+        yield* Effect.gen(function* () {
+          const launches = yield* ThreadLaunch.ThreadLaunchService;
+          const launched = yield* launches.launch(
+            launchInput({
+              command: `command:launch:workspace:${scenario}`,
+              message: "Validate workspace",
+              workspace: { type: "worktree", baseRef: "main", branch: "isolated" },
+            }),
+          );
+          const projection = yield* preparationSettled(launched.threadId);
+          assert.equal(validated.length, 1);
+          assert.equal(validated[0]?.project, repo);
+          const claim = validated[0]?.workspace;
+          assert.isString(claim);
+          assert.notEqual(claim, repo);
+          if (scenario === "validated") {
+            assert.equal(projection.runs[0]?.status, "starting");
+            assert.equal(projection.thread.worktreePath, claim);
+            assert.equal(fixture.setupCalls[0]?.worktreePath, claim);
+            assert.equal(fixture.setupCalls[0]?.projectCwd, repo);
+          } else {
+            assert.equal(projection.runs[0]?.status, "failed");
+            assert.equal(projection.thread.worktreePath, null);
+            assert.deepEqual(fixture.setupCalls, []);
+          }
+          assert.deepEqual(removed, scenario === "probe-failed" ? [claim] : []);
+        }).pipe(Effect.provide(fixture.layer));
+      }),
+    ),
+);
 
 it.live("bounds concurrent first launches to one thread per command and replays idempotently", () =>
   withGitRepo("launch-concurrent-", ({ repo }) =>

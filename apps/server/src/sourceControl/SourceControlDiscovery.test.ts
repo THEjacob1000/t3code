@@ -1,4 +1,9 @@
-import { SourceControlProviderKind, type VcsError, VcsProcessSpawnError } from "@t3tools/contracts";
+import {
+  SourceControlProviderKind,
+  type VcsError,
+  VcsProcessSpawnError,
+  VcsUnsupportedOperationError,
+} from "@t3tools/contracts";
 import { assert, it } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -81,7 +86,27 @@ const layerDiscovery = Layer.effect(
 ).pipe(
   Layer.provideMerge(TestSourceControlHost.layer({ process: { run } })),
   Layer.provideMerge(ServerSettings.ServerSettingsService.layerTest()),
-  Layer.provideMerge(VcsDriverRegistry.layer),
+  Layer.provideMerge(
+    Layer.succeed(VcsDriverRegistry.VcsDriverRegistry, {
+      get: (kind) =>
+        Effect.fail(
+          new VcsUnsupportedOperationError({
+            operation: "VcsDriverRegistry.get",
+            kind,
+            detail: "No driver is registered in this test.",
+          }),
+        ),
+      detect: () => Effect.succeed(null),
+      resolve: ({ cwd }) =>
+        Effect.fail(
+          new VcsUnsupportedOperationError({
+            operation: "VcsDriverRegistry.resolve",
+            kind: "unknown",
+            detail: `No repository at ${cwd}.`,
+          }),
+        ),
+    }),
+  ),
   Layer.provideMerge(Layer.succeed(VcsProcess.VcsProcess, VcsProcess.VcsProcess.of({ run }))),
   Layer.provideMerge(
     ServerConfig.layerTest(process.cwd(), { prefix: "t3-source-control-discovery-" }),
