@@ -1556,6 +1556,8 @@ const make = Effect.gen(function* () {
         return "worktree is a symbolic link";
       if (!roots.some((root) => inside(root, realPath)))
         return "outside the managed worktree folder";
+      if (yield* fs.exists(path.join(worktreePath, ".jj")))
+        return "Jujutsu metadata is present; automatic Jujutsu cleanup is disabled";
       const linked = yield* isLinkedWorktree(worktreePath).pipe(
         Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(false)),
       );

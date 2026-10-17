@@ -322,7 +322,7 @@ export const make = Effect.gen(function* () {
         : yield* toHostPath(requestedPath);
     if (
       isNetworkPath(hostPath) &&
-      !KnownWorkspaces.isWithinRoot(path, path.resolve(hostPath), path.resolve(input.cwd))
+      !WorkspacePaths.isWithinRoot(path, path.resolve(hostPath), path.resolve(input.cwd))
     ) {
       return yield* new WorkspacePaths.WorkspacePathOutsideRootError({
         workspaceRoot: input.cwd,

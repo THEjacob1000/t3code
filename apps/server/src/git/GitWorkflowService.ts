@@ -576,7 +576,9 @@ export const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManag
       if (!handle || handle.kind === "unknown") return nonRepositoryStatus();
       if (handle.kind === "jj" && jjServices) return yield* jjServices.workflow.status(input);
       const result = yield* gitManager.status(input);
-      return result;
+      return handle.notice
+        ? { ...result, vcs: { kind: "git" as const, notice: handle.notice } }
+        : result;
     }),
     localStatus: Effect.fn("GitWorkflowService.localStatus")(function* (input, options) {
       const handle = yield* detect("GitWorkflowService.localStatus", input.cwd);
@@ -584,7 +586,9 @@ export const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManag
       if (handle.kind === "jj" && jjServices)
         return yield* jjServices.workflow.localStatus(input, options);
       const result = yield* gitManager.localStatus(input, options);
-      return result;
+      return handle.notice
+        ? { ...result, vcs: { kind: "git" as const, notice: handle.notice } }
+        : result;
     }),
     currentBranch: Effect.fn("GitWorkflowService.currentBranch")(function* (cwd) {
       const handle = yield* detect("GitWorkflowService.currentBranch", cwd);

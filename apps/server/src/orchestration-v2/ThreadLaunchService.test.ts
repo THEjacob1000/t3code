@@ -23,7 +23,11 @@ import * as Stream from "effect/Stream";
 
 import * as McpToolkitSupport from "../../testkit/McpToolkitSupport.ts";
 import { gitWorkflowTestLayer } from "../../testkit/ProviderReplayHarness.ts";
+import { layerNoTaskFolders, layerRealGit } from "../../testkit/ProviderTurnStartFixtures.ts";
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
+import * as CommandReceiptStore from "./CommandReceiptStore.ts";
+import { describeJj, runGit, runJj, withJjRepo } from "../vcs/testing/JjTestSupport.ts";
+import { threadLaunchErrorForWire } from "../ws.ts";
 import * as ServerConfig from "../config.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -247,6 +251,75 @@ const preparationSettled = (threadId: ThreadId) =>
     );
     return yield* threads.getThreadProjection(threadId);
   });
+
+describeJj("Jujutsu draft launches", () => {
+  it.live.each(["root", "worktree", "broken"] as const)(
+    "refuses unsupported Jujutsu before recording a %s launch",
+    (mode) =>
+      withJjRepo(
+        { prefix: "t3-jj-draft-refusal-", colocated: mode === "broken", seed: true },
+        ({ root, base, path, fileSystem }) =>
+          Effect.gen(function* () {
+            const before = yield* fileSystem.readDirectory(base);
+            const workspaces = yield* runJj(root, ["workspace", "list"]);
+            const store = path.join(base, "store.git");
+            const gitWorktrees =
+              mode === "broken" ? null : yield* runGit(store, ["worktree", "list", "--porcelain"]);
+            if (mode === "broken") {
+              const config = path.join(root, ".t3code");
+              yield* fileSystem.makeDirectory(config);
+              yield* fileSystem.writeFileString(
+                path.join(config, "vcs.json"),
+                '{"vcs":{"kind":"jj"}}',
+              );
+              yield* fileSystem.writeFileString(
+                path.join(root, ".jj", "repo", "config.toml"),
+                "[ui\n",
+              );
+            }
+            const fixture = makeLaunchFixture({
+              workspaceRoot: root,
+              workflow: layerRealGit,
+              taskFolders: layerNoTaskFolders,
+            });
+            const input = launchInput({
+              command: "command:launch:unsupported-jj",
+              message: "Do not launch",
+              workspace:
+                mode === "worktree" ? { type: "worktree", baseRef: "root()" } : { type: "root" },
+            });
+            yield* Effect.gen(function* () {
+              const launches = yield* ThreadLaunch.ThreadLaunchService;
+              const threads = yield* ThreadManagement.ThreadManagementService;
+              const receipts = yield* CommandReceiptStore.CommandReceiptStoreV2;
+              const result = yield* launches.launch(input).pipe(Effect.flip);
+              if (result._tag !== "ThreadLaunchError") {
+                assert.fail(`Expected a launch refusal: ${result._tag}`);
+              }
+              const message = threadLaunchErrorForWire(result).message;
+              assert.include(
+                message,
+                mode === "broken"
+                  ? "Jujutsu could not run: Config error:"
+                  : "colocated Jujutsu repositories",
+              );
+              assert.notInclude(message, "\n");
+              assert.isTrue(Option.isNone(yield* receipts.getByCommandId(input.commandId)));
+              assert.deepEqual(
+                yield* threads.listProjectThreads({ projectId, includeSubagents: false }),
+                [],
+              );
+              assert.deepEqual(fixture.setupCalls, []);
+            }).pipe(Effect.provide(fixture.layer));
+            assert.deepEqual(yield* fileSystem.readDirectory(base), before);
+            if (mode !== "broken") {
+              assert.equal(yield* runJj(root, ["workspace", "list"]), workspaces);
+              assert.equal(yield* runGit(store, ["worktree", "list", "--porcelain"]), gitWorktrees);
+            }
+          }),
+      ),
+  );
+});
 
 it.live.each(["unverified", "probe-failed", "validated"] as const)(
   "only sets up a validated workspace and only removes a claimed one (%s)",

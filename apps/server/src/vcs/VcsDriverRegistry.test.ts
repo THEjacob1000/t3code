@@ -9,6 +9,7 @@ import { ChildProcessSpawner } from "effect/process";
 
 import * as VcsProcess from "./VcsProcess.ts";
 import * as VcsDriverRegistry from "./VcsDriverRegistry.ts";
+import { describeJj, seedJjRepo } from "./testing/JjTestSupport.ts";
 
 const processOutput = (stdout: string): VcsProcess.VcsProcessOutput => ({
   exitCode: ChildProcessSpawner.ExitCode(0),
@@ -24,27 +25,6 @@ const normalizeGitArgs = (args: ReadonlyArray<string>): ReadonlyArray<string> =>
 const DETECT_COMMAND = "rev-parse --is-inside-work-tree --show-toplevel --git-common-dir";
 
 describe("VcsDriverRegistry", () => {
-  it.effect("returns no jj facade handle without filesystem or process work", () => {
-    const unexpected = () => Effect.die("Dormant jj detection must not perform I/O.");
-    const layer = VcsDriverRegistry.layer.pipe(
-      Layer.provide(
-        FileSystem.layerNoop({
-          stat: unexpected,
-          exists: unexpected,
-          realPath: unexpected,
-        }),
-      ),
-      Layer.provide(Layer.succeed(VcsProcess.VcsProcess, { run: unexpected })),
-      Layer.provide(Layer.merge(NodeServices.layer, NodeCrypto.layer)),
-    );
-    return Effect.gen(function* () {
-      const registry = yield* VcsDriverRegistry.VcsDriverRegistry;
-      assert.isNull(yield* registry.detect({ cwd: "/unused", jjOnly: true }));
-      const unavailable = yield* registry.get("jj").pipe(Effect.flip);
-      assert.strictEqual(unavailable._tag, "VcsUnsupportedOperationError");
-    }).pipe(Effect.provide(layer));
-  });
-
   const makeDiskBackedLayer = (rootDir: string, calls: string[]) =>
     VcsDriverRegistry.layer.pipe(
       Layer.provide(
@@ -82,6 +62,33 @@ describe("VcsDriverRegistry", () => {
       ),
       Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
     );
+
+  it.effect("skips plain Git facade detection without spawning processes", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-vcs-facade-" });
+      yield* fs.makeDirectory(path.join(root, ".git"));
+      const calls: string[] = [];
+      yield* Effect.gen(function* () {
+        const registry = yield* VcsDriverRegistry.VcsDriverRegistry;
+        assert.isNull(yield* registry.detect({ cwd: root, jjOnly: true }));
+        assert.isEmpty(calls);
+      }).pipe(Effect.provide(makeDiskBackedLayer(root, calls)));
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  describeJj("facade jj detection", () => {
+    it.effect("selects a real jj repository", () =>
+      Effect.gen(function* () {
+        const { root } = yield* seedJjRepo({ prefix: "t3-vcs-facade-jj-" });
+        yield* Effect.gen(function* () {
+          const registry = yield* VcsDriverRegistry.VcsDriverRegistry;
+          assert.equal((yield* registry.detect({ cwd: root, jjOnly: true }))?.kind, "jj");
+        }).pipe(Effect.provide(VcsDriverRegistry.layer.pipe(Layer.provide(VcsProcess.layer))));
+      }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+    );
+  });
 
   it.effect("detects a repository created after a negative lookup", () =>
     Effect.gen(function* () {

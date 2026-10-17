@@ -513,7 +513,11 @@ const layerRepositoryIdentityResolver = Layer.effect(
       }),
     });
   }),
-).pipe(Layer.provide(layerSourceControlProviderRegistry), Layer.provide(ProcessRunner.layer));
+).pipe(
+  Layer.provide(layerSourceControlProviderRegistry),
+  Layer.provide(layerVcsDriverRegistry),
+  Layer.provide(ProcessRunner.layer),
+);
 
 const layerPullRequestService = PullRequestService.layer.pipe(
   Layer.provide(PullRequestProviderRegistry.layer),
@@ -572,6 +576,8 @@ const layerProjectCloneTracker = ProjectCloneTracker.layer.pipe(
 const layerKnownWorkspaces = KnownWorkspaces.layer.pipe(
   Layer.provide(ProjectStore.layer),
   Layer.provide(GitVcsDriver.layer),
+  Layer.provide(layerVcsDriverRegistry),
+  Layer.provide(JjVcsDriver.layer),
 );
 
 const layerReview = ReviewService.layer.pipe(

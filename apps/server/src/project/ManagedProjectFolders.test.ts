@@ -31,6 +31,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
+import { describeJj, seedJjRepo } from "../vcs/testing/JjTestSupport.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 import * as ProjectEnrichmentService from "./ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "./ProjectFaviconResolver.ts";
@@ -38,9 +39,14 @@ import * as ProjectService from "./ProjectService.ts";
 import * as RepositoryIdentityResolver from "./RepositoryIdentityResolver.ts";
 import * as ManagedProjectFolders from "./ManagedProjectFolders.ts";
 
-const layerGitWorkflow = (vcsProcess?: Layer.Layer<VcsProcess.VcsProcess>) =>
+const layerGitWorkflow = (
+  vcsProcess?: Layer.Layer<VcsProcess.VcsProcess>,
+  registry?: Layer.Layer<VcsDriverRegistry.VcsDriverRegistry>,
+) =>
   GitWorkflow.layerGitOnly.pipe(
-    Layer.provide(VcsDriverRegistry.layer.pipe(Layer.provide(vcsProcess ?? VcsProcess.layer))),
+    Layer.provide(
+      registry ?? VcsDriverRegistry.layer.pipe(Layer.provide(vcsProcess ?? VcsProcess.layer)),
+    ),
   );
 
 const layerEnrichment = ProjectEnrichmentService.layer.pipe(
@@ -61,6 +67,7 @@ const layerRealGit = GitVcsDriver.layer.pipe(Layer.provide(VcsProcess.layer));
 
 interface HarnessOptions {
   readonly vcsProcess?: Layer.Layer<VcsProcess.VcsProcess>;
+  readonly registry?: Layer.Layer<VcsDriverRegistry.VcsDriverRegistry>;
   readonly projects?: (
     real: ProjectService.ProjectService["Service"],
   ) => ProjectService.ProjectService["Service"];
@@ -79,7 +86,7 @@ const layer = (baseDir: string, options?: HarnessOptions) =>
     Layer.provideMerge(RuntimeLayer.layerProjectService),
     Layer.provideMerge(layerEnrichment),
     Layer.provideMerge(WorkspacePaths.layer),
-    Layer.provideMerge(layerGitWorkflow(options?.vcsProcess)),
+    Layer.provideMerge(layerGitWorkflow(options?.vcsProcess, options?.registry)),
     Layer.provideMerge(layerRealGit),
     Layer.provideMerge(SqlitePersistence.layerMemory),
     Layer.provideMerge(ServerSettings.layerTest()),
@@ -116,6 +123,85 @@ const git = (cwd: string, args: ReadonlyArray<string>) =>
 const requireRoot = Effect.gen(function* () {
   const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
   return Option.getOrThrow(yield* scratch.scratchRoot);
+});
+
+it.effect("probes a non-repository Scratch base only once with jj detection enabled", () =>
+  Effect.gen(function* () {
+    const commands: string[] = [];
+    const countedProcess = Layer.effect(
+      VcsProcess.VcsProcess,
+      VcsProcess.VcsProcess.pipe(
+        Effect.map((process) => ({
+          run: (input) => {
+            commands.push(`${input.command} ${input.args.join(" ")}`);
+            return process.run(input);
+          },
+        })),
+      ),
+    ).pipe(Layer.provide(VcsProcess.layer), Layer.provide(NodeServices.layer));
+    yield* withScratch(
+      ({ baseDir }) =>
+        Effect.gen(function* () {
+          const path = yield* Path.Path;
+          assert.equal(yield* requireRoot, path.resolve(baseDir, "scratch"));
+        }),
+      { vcsProcess: countedProcess },
+    );
+    assert.lengthOf(commands, 1);
+    assert.match(commands[0]!, /^git .*rev-parse/);
+  }),
+);
+
+it.effect("offers nothing when the data dir sits inside a jj checkout", () =>
+  Effect.gen(function* () {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const checkout = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-scratch-jj-" });
+    yield* fileSystem.makeDirectory(path.join(checkout, ".jj"));
+    const baseDir = path.join(checkout, ".t3");
+    yield* fileSystem.makeDirectory(baseDir);
+    yield* Effect.gen(function* () {
+      const scratch = yield* ManagedProjectFolders.ManagedProjectFolders;
+      assert.isTrue(Option.isNone(yield* scratch.scratchRoot));
+      assert.equal(
+        (yield* Effect.flip(scratch.ensureScratchProject))._tag,
+        "ScratchUnavailableError",
+      );
+    }).pipe(Effect.provide(layer(baseDir)));
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+describeJj("dormant jj Scratch detection", () => {
+  it.effect(
+    "keeps Scratch available inside a non-colocated jj repo when detection returns no jj",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const { root } = yield* seedJjRepo({ prefix: "t3-scratch-dormant-", colocated: false });
+        const baseDir = path.join(root, ".t3");
+        yield* fileSystem.makeDirectory(baseDir);
+        assert.equal(
+          yield* requireRoot.pipe(
+            Effect.provide(
+              layer(baseDir, {
+                registry: Layer.effect(
+                  VcsDriverRegistry.VcsDriverRegistry,
+                  VcsDriverRegistry.VcsDriverRegistry.pipe(
+                    Effect.map((registry) => ({ ...registry, detect: () => Effect.succeed(null) })),
+                  ),
+                ).pipe(
+                  Layer.provide(VcsDriverRegistry.layer),
+                  Layer.provide(VcsProcess.layer),
+                  Layer.provide(NodeServices.layer),
+                ),
+              }),
+            ),
+          ),
+          path.join(baseDir, "scratch"),
+        );
+      }).pipe(Effect.provide(NodeServices.layer)),
+  );
 });
 
 it.effect("offers a Scratch folder when Git is not installed", () =>

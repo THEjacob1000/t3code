@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -10,6 +11,9 @@ import * as Path from "effect/Path";
 import type { VcsDriverKind, VcsError, VcsRepositoryIdentity } from "@t3tools/contracts";
 import { VcsUnsupportedOperationError } from "@t3tools/contracts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";
+import * as JjVcsDriver from "./JjVcsDriver.ts";
+import { jjBrokenReason, JJ_LINKED_GIT_WORKTREE_UNSUPPORTED_REASON } from "./JjAvailability.ts";
+import { findVcsMarkerRoot, isBareGitRepository, isGitLinkedWorktree } from "./JjRepo.ts";
 import * as VcsProjectConfig from "./VcsProjectConfig.ts";
 import * as VcsDriver from "./VcsDriver.ts";
 import * as VcsProcess from "./VcsProcess.ts";
@@ -29,6 +33,7 @@ export interface VcsDriverHandle {
   readonly kind: VcsDriverKind;
   readonly repository: VcsRepositoryIdentity;
   readonly driver: VcsDriver.VcsDriver["Service"];
+  readonly notice?: string;
 }
 
 export class VcsDriverRegistry extends Context.Service<
@@ -41,10 +46,6 @@ export class VcsDriverRegistry extends Context.Service<
     readonly resolve: (input: VcsDriverResolveInput) => Effect.Effect<VcsDriverHandle, VcsError>;
   }
 >()("t3/vcs/VcsDriverRegistry") {}
-
-function normalizeDetectionKind(requestedKind: VcsDriverKind | "auto"): VcsDriverKind {
-  return requestedKind === "auto" || requestedKind === "unknown" ? "git" : requestedKind;
-}
 
 function detectionCacheKey(cwd: string, kind: VcsDriverKind): string {
   return `${kind}\0${cwd}`;
@@ -61,13 +62,15 @@ function parseDetectionCacheKey(key: string): {
   };
 }
 
-const make = Effect.gen(function* () {
+export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const projectConfig = yield* VcsProjectConfig.VcsProjectConfig;
   const git = yield* GitVcsDriver.makeVcsDriver;
+  const jj = yield* JjVcsDriver.JjVcsDriver;
   const drivers: Partial<Record<VcsDriverKind, VcsDriver.VcsDriver["Service"]>> = {
     git,
+    jj,
   };
 
   const get: VcsDriverRegistry["Service"]["get"] = (kind) => {
@@ -109,22 +112,81 @@ const make = Effect.gen(function* () {
     } satisfies VcsDriverHandle;
   });
 
+  const selectAvailableDriver = Effect.fn("VcsDriverRegistry.selectAvailableDriver")(function* (
+    handle: VcsDriverHandle | null,
+    input: VcsDriverResolveInput,
+  ) {
+    if (
+      !handle ||
+      handle.kind !== "jj" ||
+      (input.requestedKind && input.requestedKind !== "auto" && input.requestedKind !== "unknown")
+    ) {
+      return handle;
+    }
+    const paths = yield* jj
+      .repoPaths(handle.repository.rootPath)
+      .pipe(Effect.orElseSucceed(() => null));
+    // Keep the detected jj handle so status can expose its unsupported reason.
+    if (paths === null) return handle;
+    const linkedGitWorktree =
+      !paths.isSecondaryWorkspace &&
+      paths.gitDir === null &&
+      (yield* isGitLinkedWorktree(fileSystem, path, paths.workspaceRoot));
+    let notice: string;
+    if (linkedGitWorktree) {
+      notice = `${JJ_LINKED_GIT_WORKTREE_UNSUPPORTED_REASON} Using Git for this repository.`;
+    } else {
+      const installation = yield* jj.availability(handle.repository.rootPath);
+      if (installation._tag === "available") return handle;
+      notice =
+        installation._tag === "missing"
+          ? "Jujutsu was not found on the server’s PATH. Using Git for this colocated repository."
+          : installation._tag === "broken"
+            ? `${jjBrokenReason(installation.detail)} Using Git for this colocated repository.`
+            : `Jujutsu ${installation.version} is too old. Using Git for this colocated repository.`;
+    }
+    if (linkedGitWorktree || paths.gitDir !== null) {
+      const fallback = yield* detect({ cwd: paths.workspaceRoot, requestedKind: "git" });
+      const gitRoot = fallback
+        ? yield* fileSystem
+            .realPath(fallback.repository.rootPath)
+            .pipe(Effect.orElseSucceed(() => null))
+        : null;
+      if (fallback && gitRoot === paths.workspaceRoot) {
+        return {
+          ...fallback,
+          notice:
+            notice +
+            (linkedGitWorktree
+              ? ""
+              : " Git HEAD may be detached: commits won't be on a branch; push needs a branch."),
+        };
+      }
+    }
+    return handle;
+  });
+
   // Symlinks can put cwd outside root; then inspect cwd alone.
   const foldersBelowRoot = (cwd: string, rootPath: string) => {
     const relative = path.relative(path.resolve(rootPath), path.resolve(cwd));
     if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
       return [cwd];
     }
-    return Array.from({ length: relative.split(path.sep).length }, (_, levelsUp) =>
-      path.resolve(cwd, ...Array<string>(levelsUp).fill("..")),
+    return Array.from(
+      { length: relative === "" ? 1 : relative.split(path.sep).length + 1 },
+      (_, levelsUp) => path.resolve(cwd, ...Array<string>(levelsUp).fill("..")),
     );
   };
 
   const readDiskState = (cwd: string, repository: VcsRepositoryIdentity) =>
     Effect.all({
-      gitEntries: Effect.forEach(foldersBelowRoot(cwd, repository.rootPath), (folder) =>
-        fileSystem.exists(path.join(folder, ".git")),
-      ),
+      markerEntries: Effect.forEach(foldersBelowRoot(cwd, repository.rootPath), (folder) =>
+        Effect.all([
+          fileSystem.exists(path.join(folder, ".git")),
+          fileSystem.exists(path.join(folder, ".jj")),
+          isBareGitRepository(fileSystem, path, folder),
+        ]),
+      ).pipe(Effect.map((entries) => entries.flat())),
       repositoryOnDisk: Effect.forEach(
         repository.metadataPath === null
           ? [cwd]
@@ -135,7 +197,7 @@ const make = Effect.gen(function* () {
 
   const detectionCache = yield* Cache.makeWith<
     string,
-    { readonly handle: VcsDriverHandle; readonly gitEntries: ReadonlyArray<boolean> } | null,
+    { readonly handle: VcsDriverHandle; readonly markerEntries: ReadonlyArray<boolean> } | null,
     VcsError
   >(
     (key) =>
@@ -145,7 +207,7 @@ const make = Effect.gen(function* () {
         const handle = yield* detectWithDriver(kind, driver, cwd);
         if (handle === null) return null;
         const disk = yield* readDiskState(cwd, handle.repository);
-        return { handle, gitEntries: disk?.gitEntries ?? [] };
+        return { handle, markerEntries: disk?.markerEntries ?? [] };
       }),
     {
       capacity: DETECTION_CACHE_CAPACITY,
@@ -156,29 +218,43 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const lookup = Effect.fn("VcsDriverRegistry.lookup")(function* (
+    cwd: string,
+    kind: VcsDriverKind,
+  ) {
+    // Submit must never join a speculative probe, which can be cancelled at any time.
+    if (yield* VcsProcess.CheckpointPreparation) {
+      return yield* detectWithDriver(kind, yield* get(kind), cwd);
+    }
+    const key = detectionCacheKey(cwd, kind);
+    const cached = yield* Cache.get(detectionCache, key);
+    if (cached === null) return null;
+    const disk = yield* readDiskState(cwd, cached.handle.repository);
+    if (
+      disk?.repositoryOnDisk &&
+      disk.markerEntries.length === cached.markerEntries.length &&
+      disk.markerEntries.every((exists, index) => exists === cached.markerEntries[index])
+    ) {
+      return cached.handle;
+    }
+    yield* Cache.invalidate(detectionCache, key);
+    return (yield* Cache.get(detectionCache, key))?.handle ?? null;
+  });
+
   const detect: VcsDriverRegistry["Service"]["detect"] = Effect.fn("VcsDriverRegistry.detect")(
     function* (input) {
-      if (input.jjOnly) return null;
       const requestedKind = yield* projectConfig.resolveKind(input);
-      const kind = normalizeDetectionKind(requestedKind);
-      // Submit must never join a speculative probe, which can be cancelled at any time.
-      if (yield* VcsProcess.CheckpointPreparation) {
-        return yield* detectWithDriver(kind, yield* get(kind), input.cwd);
+      const automatic = requestedKind === "auto" || requestedKind === "unknown";
+      const marker =
+        input.jjOnly || automatic ? yield* findVcsMarkerRoot(fileSystem, path, input.cwd) : null;
+      if (input.jjOnly && (requestedKind === "git" || marker?.marker !== "jj")) return null;
+      if (!automatic) return yield* lookup(input.cwd, requestedKind);
+
+      if (marker?.marker === "jj") {
+        const handle = yield* lookup(input.cwd, "jj").pipe(Effect.orElseSucceed(() => null));
+        if (handle) return yield* selectAvailableDriver(handle, { ...input, requestedKind });
       }
-      // Share cached Git probes across explicit checkpoint checks ("git") and project auto-detection.
-      const key = detectionCacheKey(input.cwd, kind);
-      const cached = yield* Cache.get(detectionCache, key);
-      if (cached === null) return null;
-      const disk = yield* readDiskState(input.cwd, cached.handle.repository);
-      if (
-        disk?.repositoryOnDisk &&
-        disk.gitEntries.length === cached.gitEntries.length &&
-        disk.gitEntries.every((exists, index) => exists === cached.gitEntries[index])
-      ) {
-        return cached.handle;
-      }
-      yield* Cache.invalidate(detectionCache, key);
-      return (yield* Cache.get(detectionCache, key))?.handle ?? null;
+      return input.jjOnly ? null : yield* lookup(input.cwd, "git");
     },
   );
 
@@ -215,5 +291,7 @@ const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(VcsDriverRegistry, make).pipe(
+  Layer.provide(JjVcsDriver.layer),
   Layer.provide(VcsProjectConfig.layer),
+  Layer.provide(NodeCrypto.layerSecureRandom),
 );

@@ -48,6 +48,9 @@ import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import { piHome, resolvePiSessionsDir } from "@t3tools/provider-pi/server/usage";
 import * as ServerSettings from "../serverSettings.ts";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
+import { resolveJjRepoPaths, type JjRepoPaths } from "../vcs/JjRepo.ts";
+import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
+import * as VcsProcess from "../vcs/VcsProcess.ts";
 import { parseGitfileTarget } from "./worktreeContainer.ts";
 import {
   createTranscriptJsonReader,
@@ -1090,6 +1093,7 @@ function sameTranscriptIdentity(left: TranscriptIdentity, right: TranscriptIdent
 export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const processRunner = yield* ProcessRunner.ProcessRunner;
+  const vcsRegistry = yield* VcsDriverRegistry.VcsDriverRegistry;
   // Concurrent client imports must not hold multiple selected-history budgets.
   const importReadLock = yield* Semaphore.make(1);
   const path = yield* Path.Path;
@@ -1346,18 +1350,45 @@ export const make = Effect.gen(function* () {
 
   /** Maps each directory to the project it counts toward: a linked worktree counts toward its main checkout. */
   const resolveDirectoryProjects = Effect.fn("AgentSessionScanner.resolveDirectoryProjects")(
-    function* (resolvedDirectories: ReadonlyArray<string>) {
+    function* (
+      resolvedDirectories: ReadonlyArray<string>,
+      importedRoots: { readonly has: (key: string) => boolean },
+    ) {
       // Stat every directory first so one batch reads all git identities.
       const directories = new Map<string, Option.Option<FileSystem.File.Info>>();
+      const jjDirectories = new Map<string, { paths: JjRepoPaths; key: string }>();
+      const gitDirectories = new Set<string>();
       for (const resolved of resolvedDirectories) {
         if (directories.has(resolved)) continue;
-        directories.set(resolved, yield* projectDirectoryStats(resolved));
+        const stats = yield* projectDirectoryStats(resolved);
+        directories.set(resolved, stats);
+        if (Option.isNone(stats)) continue;
+        const detected = yield* vcsRegistry
+          .detect({ cwd: resolved, jjOnly: true })
+          .pipe(Effect.orElseSucceed(() => null));
+        const jjPaths =
+          detected?.kind === "jj"
+            ? yield* resolveJjRepoPaths(fileSystem, path, detected.repository.rootPath).pipe(
+                Effect.orElseSucceed(() => null),
+              )
+            : null;
+        if (jjPaths?.isSecondaryWorkspace) {
+          const key = yield* directoryIdentity(jjPaths.workspaceRoot);
+          if (importedRoots.has(key)) {
+            jjDirectories.set(resolved, { paths: jjPaths, key });
+            gitDirectories.add(jjPaths.mainWorkspaceRoot);
+          }
+          continue;
+        }
+        if (jjPaths !== null && (yield* realPathOf(resolved)) === jjPaths.workspaceRoot) {
+          jjDirectories.set(resolved, {
+            paths: jjPaths,
+            key: yield* directoryIdentity(resolved, stats.value),
+          });
+        }
+        gitDirectories.add(resolved);
       }
-      const directoryGitIdentities = yield* readGitIdentities(
-        Array.from(directories).flatMap(([directory, stats]) =>
-          Option.isSome(stats) ? [directory] : [],
-        ),
-      );
+      const directoryGitIdentities = yield* readGitIdentities([...gitDirectories]);
       const projects = new Map<
         string,
         {
@@ -1369,7 +1400,20 @@ export const make = Effect.gen(function* () {
       >();
       for (const [resolved, stats] of directories) {
         const gitIdentity = directoryGitIdentities.get(resolved);
-        if (Option.isNone(stats) || gitIdentity === undefined) {
+        const jj = jjDirectories.get(resolved);
+        if (jj !== undefined) {
+          const mainIdentity =
+            directoryGitIdentities.get(jj.paths.mainWorkspaceRoot) ?? gitIdentity;
+          projects.set(resolved, {
+            key: jj.key,
+            path: jj.paths.workspaceRoot,
+            git:
+              mainIdentity && mainIdentity._tag !== "NotGit"
+                ? mainIdentity.git
+                : { remoteKey: null, repository: null },
+            worktreeGitDir: null,
+          });
+        } else if (Option.isNone(stats) || gitIdentity === undefined) {
           projects.set(resolved, null);
         } else if (gitIdentity._tag === "Worktree") {
           const { mainCheckout } = gitIdentity;
@@ -2259,6 +2303,21 @@ export const make = Effect.gen(function* () {
     cachedCandidates = yield* collectCandidates();
     const { candidates: raw, truncated } = cachedCandidates;
 
+    // Resolve persisted roots too; transcripts may use different symlinks to the same directory.
+    const importedProjects = yield* projectStore
+      .listShells()
+      .pipe(
+        Effect.mapError(
+          (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
+        ),
+      );
+    const importedProjectsByRoot = new Map<string, (typeof importedProjects)[number]>();
+    for (const project of importedProjects) {
+      const projectRoot = path.resolve(expandHomePath(project.workspaceRoot, homeDir));
+      importedProjectsByRoot.set(normalizeProjectPathForComparison(projectRoot), project);
+      importedProjectsByRoot.set(yield* directoryIdentity(projectRoot), project);
+    }
+
     const merged = new Map<
       string,
       {
@@ -2274,6 +2333,7 @@ export const make = Effect.gen(function* () {
         const expanded = expandHomePath(candidate.cwd, homeDir);
         return path.isAbsolute(expanded) ? [path.resolve(expanded)] : [];
       }),
+      importedProjectsByRoot,
     );
 
     for (const candidate of raw) {
@@ -2302,21 +2362,6 @@ export const make = Effect.gen(function* () {
         existing.lastActiveAtMs === null || candidate.lastActiveAtMs === null
           ? (existing.lastActiveAtMs ?? candidate.lastActiveAtMs)
           : Math.max(existing.lastActiveAtMs, candidate.lastActiveAtMs);
-    }
-
-    // Resolve persisted roots too; transcripts may use different symlinks to the same directory.
-    const importedProjects = yield* projectStore
-      .listShells()
-      .pipe(
-        Effect.mapError(
-          (cause) => new AgentSessionScanError({ operation: "read-projects", cause }),
-        ),
-      );
-    const importedProjectsByRoot = new Map<string, (typeof importedProjects)[number]>();
-    for (const project of importedProjects) {
-      const projectRoot = path.resolve(expandHomePath(project.workspaceRoot, homeDir));
-      importedProjectsByRoot.set(normalizeProjectPathForComparison(projectRoot), project);
-      importedProjectsByRoot.set(yield* directoryIdentity(projectRoot), project);
     }
 
     const candidates: Array<AgentSessionProjectCandidate> = [];
@@ -2396,13 +2441,15 @@ export const make = Effect.gen(function* () {
       const expanded = expandHomePath(candidate.cwd, homeDir);
       return path.isAbsolute(expanded) ? [path.resolve(expanded)] : [];
     });
-    const directoryProjects = yield* resolveDirectoryProjects(candidateDirectories);
+    const importedRoots = new Set([rootIdentity]);
+    const directoryProjects = yield* resolveDirectoryProjects(candidateDirectories, importedRoots);
     const belongsToRoot = Effect.fn("AgentSessionScanner.belongsToRoot")(function* (
       resolved: string,
     ) {
       if ((yield* directoryIdentity(resolved)) === rootIdentity) return true;
       if (!directoryProjects.has(resolved)) {
-        const project = (yield* resolveDirectoryProjects([resolved])).get(resolved) ?? null;
+        const project =
+          (yield* resolveDirectoryProjects([resolved], importedRoots)).get(resolved) ?? null;
         directoryProjects.set(resolved, project);
       }
       return directoryProjects.get(resolved)?.key === rootIdentity;
@@ -2715,4 +2762,5 @@ export const make = Effect.gen(function* () {
 
 export const layer = Layer.effect(AgentSessionScanner, make).pipe(
   Layer.provide(ProcessRunner.layer),
+  Layer.provide(VcsDriverRegistry.layer.pipe(Layer.provide(VcsProcess.layer))),
 );

@@ -21,7 +21,9 @@ import * as Semaphore from "effect/Semaphore";
 import * as ProcessRunner from "../processRunner.ts";
 import { sourceControlDefinitions } from "../sourceControl/sourceControlDefinitions.ts";
 import { gitVersionAtLeast } from "../vcs/GitVcsDriverCore.ts";
-import { explicitBareRepositoryEnv, unsetInheritedRepositoryEnv } from "../vcs/VcsProcess.ts";
+import { resolveJjRepoPaths } from "../vcs/JjRepo.ts";
+import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
+import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 const DEFAULT_REPOSITORY_IDENTITY_CACHE_CAPACITY = 512;
@@ -296,9 +298,9 @@ class RepositoryIdentityCacheKey extends Data.Class<{
   readonly isBare: boolean;
 }> {}
 
-const gitEnv = (platform: NodeJS.Platform): NodeJS.ProcessEnv => ({
-  ...unsetInheritedRepositoryEnv(process.env, platform),
-  ...explicitBareRepositoryEnv(process.env, platform),
+const gitEnv = (environment: NodeJS.ProcessEnv, platform: NodeJS.Platform): NodeJS.ProcessEnv => ({
+  ...VcsProcess.unsetInheritedRepositoryEnv(environment, platform),
+  ...VcsProcess.explicitBareRepositoryEnv(environment, platform),
 });
 
 const runGitProbe = (
@@ -328,11 +330,11 @@ const statStamp = (fileSystem: FileSystem.FileSystem, target: string) =>
   );
 
 const resolveRepositoryIdentityCacheKey = Effect.fn("RepositoryIdentityResolver.resolveCacheKey")(
-  function* (cwd: string) {
+  function* (cwd: string, vcsRegistry: VcsDriverRegistry.VcsDriverRegistry["Service"] | undefined) {
     const processRunner = yield* ProcessRunner.ProcessRunner;
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const env = gitEnv(yield* HostProcess.Platform);
+    const env = gitEnv(yield* HostProcess.Environment, yield* HostProcess.Platform);
 
     // `git -C` cannot enter a missing folder or a file, so every probe below would fail.
     const isFolder = yield* fileSystem.stat(cwd).pipe(
@@ -341,6 +343,23 @@ const resolveRepositoryIdentityCacheKey = Effect.fn("RepositoryIdentityResolver.
       Effect.orElseSucceed(() => true),
     );
     if (!isFolder) return null;
+
+    const jjRepository = yield* (
+      vcsRegistry?.detect({ cwd, jjOnly: true }) ?? Effect.succeed(null)
+    ).pipe(Effect.orElseSucceed(() => null));
+    if (jjRepository?.kind === "jj") {
+      const jjPaths = yield* resolveJjRepoPaths(
+        fileSystem,
+        path,
+        jjRepository.repository.rootPath,
+      ).pipe(Effect.orElseSucceed(() => null));
+      if (jjPaths !== null) {
+        return new RepositoryIdentityCacheKey({
+          rootPath: jjPaths.mainWorkspaceRoot,
+          isBare: false,
+        });
+      }
+    }
 
     // git is always a real executable; cmd shell mode would split spaced paths on re-tokenization.
     const topLevelResult = yield* runGitProbe(processRunner, cwd, {
@@ -412,7 +431,7 @@ const resolveRepositoryIdentityFromCacheKey = Effect.fn(
   ProcessRunner.ProcessRunner
 > {
   const processRunner = yield* ProcessRunner.ProcessRunner;
-  const env = gitEnv(yield* HostProcess.Platform);
+  const env = gitEnv(yield* HostProcess.Environment, yield* HostProcess.Platform);
   const gitInput = (args: ReadonlyArray<string>) => ({
     command: "git",
     args: ["-C", cacheKey.rootPath, ...(cacheKey.isBare ? ["--git-dir=."] : []), ...args],
@@ -476,6 +495,7 @@ export const make = Effect.fn("RepositoryIdentityResolver.make")(function* (
   });
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const vcsRegistry = yield* Effect.serviceOption(VcsDriverRegistry.VcsDriverRegistry);
   const cacheCapacity = options.cacheCapacity ?? DEFAULT_REPOSITORY_IDENTITY_CACHE_CAPACITY;
   const refine = options.refine ?? Effect.succeed;
   const timeToLive = (exit: Exit.Exit<unknown, unknown>) =>
@@ -493,7 +513,7 @@ export const make = Effect.fn("RepositoryIdentityResolver.make")(function* (
     RepositoryIdentityUnavailableError
   >(
     (cwd) =>
-      resolveRepositoryIdentityCacheKey(cwd).pipe(
+      resolveRepositoryIdentityCacheKey(cwd, Option.getOrUndefined(vcsRegistry)).pipe(
         Effect.provideService(ProcessRunner.ProcessRunner, processRunner),
         Effect.provideService(FileSystem.FileSystem, fileSystem),
         Effect.provideService(Path.Path, path),
@@ -505,7 +525,7 @@ export const make = Effect.fn("RepositoryIdentityResolver.make")(function* (
   // those files whether or not they exist yet; when it cannot, misses keep the short TTL.
   const sharedConfigFiles = yield* Effect.cached(
     Effect.gen(function* () {
-      const env = gitEnv(yield* HostProcess.Platform);
+      const env = gitEnv(yield* HostProcess.Environment, yield* HostProcess.Platform);
       const [global, system] = yield* Effect.forEach(
         ["GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM"],
         (name) =>
@@ -584,4 +604,5 @@ export const make = Effect.fn("RepositoryIdentityResolver.make")(function* (
 
 export const layer = Layer.effect(RepositoryIdentityResolver, make()).pipe(
   Layer.provide(ProcessRunner.layer),
+  Layer.provide(VcsDriverRegistry.layer.pipe(Layer.provide(VcsProcess.layer))),
 );
