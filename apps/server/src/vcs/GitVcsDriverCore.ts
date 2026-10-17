@@ -433,6 +433,10 @@ function parseReviewNumstatWithMeta(stdout: string): ParsedReviewNumstat {
   return { files, rawByPath, binaryPaths };
 }
 
+export function parseReviewNumstat(stdout: string): ReviewDiffFileStat[] {
+  return parseReviewNumstatWithMeta(stdout).files;
+}
+
 // The patch of each file. Git prints a type change, such as a file that became a symlink, as a
 // deletion and a creation under the same header line.
 function splitReviewPatch(patch: string): string[] {

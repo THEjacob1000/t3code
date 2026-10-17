@@ -546,7 +546,9 @@ const make = Effect.gen(function* () {
     );
     if (repositoryRoot === null) {
       // The registry reports a repository Git cannot read as none; ask Git whether it is one.
-      const unusable = yield* checkpointStore.isGitRepository(cwd).pipe(Effect.flip, Effect.option);
+      const unusable = yield* checkpointStore
+        .supportsCheckpoints(cwd)
+        .pipe(Effect.flip, Effect.option);
       const attributes = { projectId: project.id, projectTitle: project.title, workspaceRoot: cwd };
       return yield* Option.isSome(unusable)
         ? new ThreadLaunchRepositoryUnusableError({ ...attributes, cause: unusable.value })
@@ -617,7 +619,7 @@ const make = Effect.gen(function* () {
       .pipe(Effect.orElseSucceed(() => Option.none()));
     if (Option.isNone(project)) return false;
     // Unlike `git.repositoryRoot`, this fails on a repository Git cannot read, which is not "no repository".
-    return yield* checkpointStore.isGitRepository(project.value.workspaceRoot).pipe(
+    return yield* checkpointStore.supportsCheckpoints(project.value.workspaceRoot).pipe(
       Effect.map((isRepository) => !isRepository),
       Effect.orElseSucceed(() => false),
     );

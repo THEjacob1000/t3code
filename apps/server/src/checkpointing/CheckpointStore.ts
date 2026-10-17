@@ -72,7 +72,7 @@ export interface DeleteCheckpointRefsInput {
 export class CheckpointStore extends Context.Service<
   CheckpointStore,
   {
-    readonly isGitRepository: (cwd: string) => Effect.Effect<boolean, CheckpointStoreError>;
+    readonly supportsCheckpoints: (cwd: string) => Effect.Effect<boolean, CheckpointStoreError>;
 
     readonly prepareProjectCheckpoint: (
       cwd: string,
@@ -152,11 +152,15 @@ export const make = Effect.gen(function* () {
     return handle.driver.checkpoints satisfies VcsCheckpointOps;
   });
 
-  // The registry reads an unreadable repository as none; ask Git again so that fails here.
-  const isGitRepository: CheckpointStore["Service"]["isGitRepository"] = Effect.fn(
-    "CheckpointStore.isGitRepository",
+  const supportsCheckpoints: CheckpointStore["Service"]["supportsCheckpoints"] = Effect.fn(
+    "CheckpointStore.supportsCheckpoints",
   )(function* (cwd) {
+    const jj = yield* vcsRegistry.detect({ cwd, jjOnly: true });
+    if (jj?.kind === "jj") {
+      return yield* jj.driver.checkpointsUsable?.(cwd) ?? Effect.succeed(true);
+    }
     if ((yield* vcsRegistry.detect({ cwd, requestedKind: "git" })) !== null) return true;
+    // The registry reads an unreadable repository as none; ask Git again so that fails here.
     const git = yield* vcsRegistry.get("git");
     return (yield* git.detectRepository(cwd)) !== null;
   });
@@ -231,7 +235,7 @@ export const make = Effect.gen(function* () {
   });
 
   return CheckpointStore.of({
-    isGitRepository,
+    supportsCheckpoints,
     prepareProjectCheckpoint,
     captureCheckpoint,
     resolveCleanHead,

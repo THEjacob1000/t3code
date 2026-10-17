@@ -1,9 +1,12 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
+import type { ReviewDiffFileContentsResult } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as SqlClient from "effect/sql/SqlClient";
 import { EventId, ProjectId } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -28,6 +31,11 @@ function layer(input: {
   /** Tracked by the first project. */
   readonly trackedFolders?: ReadonlyArray<string>;
   readonly threadWorktrees?: ReadonlyArray<{ worktreePath: string; deleted?: boolean }>;
+  readonly expansion?: {
+    readonly kind: "git" | "jj" | "unknown";
+    readonly driverContents: ReviewDiffFileContentsResult | null;
+    readonly gitContents: ReviewDiffFileContentsResult | null;
+  };
 }) {
   const projectRoots = input.projectRoots ?? [];
   const sqlite = SqlitePersistence.layerMemory;
@@ -83,10 +91,22 @@ function layer(input: {
           }),
         ).pipe(Layer.provideMerge(ProjectStore.layer), Layer.provide(sqlite));
   const serverConfig = ServerConfig.layerTest(input.workspaceRoot, input.baseDir);
-  const gitDriver = GitVcsDriver.layer.pipe(
+  const baseGitDriver = GitVcsDriver.layer.pipe(
     Layer.provide(serverConfig),
     Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
+  const gitDriver = Layer.effect(
+    GitVcsDriver.GitVcsDriver,
+    Effect.map(GitVcsDriver.GitVcsDriver, (git) => ({
+      ...git,
+      getReviewDiffFileContents: (request) =>
+        input.expansion === undefined
+          ? git.getReviewDiffFileContents(request)
+          : input.expansion.gitContents === null
+            ? Effect.die("unexpected Git review diff file contents")
+            : Effect.succeed(input.expansion.gitContents),
+    })),
+  ).pipe(Layer.provide(baseGitDriver));
   return ReviewService.layer.pipe(
     Layer.provide(KnownWorkspaces.layer),
     Layer.provide(
@@ -117,9 +137,32 @@ function layer(input: {
           VcsDriverRegistry.VcsDriverRegistry.of({
             ...registry,
             detect: (request) =>
-              Effect.suspend(() => {
+              Effect.gen(function* () {
                 input.detectCalls?.push({ cwd: request.cwd });
-                return registry.detect(request);
+                const expansion = input.expansion;
+                if (expansion === undefined) return yield* registry.detect(request);
+                if (expansion.kind === "unknown") return null;
+                const { kind, driverContents } = expansion;
+                const driver = yield* registry.get("git");
+                return {
+                  kind,
+                  repository: {
+                    kind,
+                    rootPath: request.cwd,
+                    metadataPath: null,
+                    freshness: {
+                      source: "live-local",
+                      observedAt: yield* DateTime.now,
+                      expiresAt: Option.none(),
+                    },
+                  },
+                  driver: {
+                    ...driver,
+                    ...(driverContents === null
+                      ? {}
+                      : { getDiffFileContents: () => Effect.succeed(driverContents) }),
+                  },
+                } satisfies VcsDriverRegistry.VcsDriverHandle;
               }),
           }),
         ),
@@ -350,6 +393,68 @@ describe("ReviewService", () => {
         const error = yield* review(cwd).pipe(Effect.flip);
         assert.strictEqual(error._tag, "VcsRepositoryDetectionError");
       }
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
+  it.effect.each([
+    {
+      name: "expands unchanged lines through a driver that implements it",
+      kind: "jj" as const,
+      driverContents: { oldContents: "from the driver\n", newContents: "driver\n" },
+      gitContents: null,
+      expected: { oldContents: "from the driver\n", newContents: "driver\n" },
+    },
+    {
+      name: "still reaches the Git implementation when the driver has no expansion",
+      kind: "git" as const,
+      driverContents: null,
+      gitContents: { oldContents: "from git\n", newContents: "git\n" },
+      expected: { oldContents: "from git\n", newContents: "git\n" },
+    },
+    {
+      name: "refuses expansion when neither the driver nor Git can serve it",
+      kind: "jj" as const,
+      driverContents: null,
+      gitContents: null,
+      expected: null,
+    },
+    {
+      name: "preserves the upstream Git expansion error for unknown repositories",
+      kind: "unknown" as const,
+      driverContents: null,
+      gitContents: null,
+      expected: null,
+    },
+  ])("$name", (scenario) =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const workspaceRoot = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-workspace-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-review-base-" });
+
+      const run = Effect.gen(function* () {
+        const review = yield* ReviewService.ReviewService;
+        return yield* review.getDiffFileContents({
+          cwd: workspaceRoot,
+          sourceKind: "working-tree",
+          changeType: "change",
+          baseRef: "@-",
+          headRef: "@",
+          oldPath: "file.ts",
+          newPath: "file.ts",
+        });
+      }).pipe(Effect.provide(layer({ workspaceRoot, baseDir, expansion: scenario })));
+
+      if (scenario.expected === null) {
+        const error = yield* Effect.flip(run);
+        assert.strictEqual(error._tag, "VcsUnsupportedOperationError");
+        assert.strictEqual(
+          "detail" in error ? error.detail : "",
+          scenario.kind === "jj"
+            ? "Unchanged diff expansion is not available for this version control system."
+            : "Unchanged diff expansion currently requires a Git repository.",
+        );
+        return;
+      }
+      assert.deepStrictEqual(yield* run, scenario.expected);
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 });
