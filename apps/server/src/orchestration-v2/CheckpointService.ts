@@ -40,7 +40,7 @@ import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { CHECKPOINT_REFS_PREFIX } from "../vcs/VcsDriver.ts";
 import { GIT_INDEX_LOCKED_DETAIL } from "../vcs/VcsProcess.ts";
-import { isWithinRoot } from "../workspace/KnownWorkspaces.ts";
+import { isWithinRoot } from "../workspace/WorkspacePaths.ts";
 import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
 
 const ROOT_CHECKPOINT_SCOPE_NAME = "root";

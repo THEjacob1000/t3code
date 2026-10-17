@@ -1,10 +1,11 @@
-// Client-supplied worktrees count only under managed folders or when Git lists them for the project.
+// Client-supplied workspaces must be managed or registered by their project’s Git/jj repository.
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -13,7 +14,10 @@ import * as ServerConfig from "../config.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import * as JjVcsDriver from "../vcs/JjVcsDriver.ts";
+import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import { isFilesystemRoot, managedWorktreesDirectories } from "../worktreesDirectory.ts";
+import { isWithinRoot } from "./WorkspacePaths.ts";
 
 export class UnknownWorkspaceError extends Schema.TaggedError<UnknownWorkspaceError>()(
   "UnknownWorkspaceError",
@@ -28,14 +32,6 @@ export class UnknownWorkspaceError extends Schema.TaggedError<UnknownWorkspaceEr
 }
 
 /** Resolve candidate and root consistently before checking containment. */
-export const isWithinRoot = (path: Path.Path, candidate: string, root: string) => {
-  const relative = path.relative(root, candidate);
-  return (
-    relative === "" ||
-    (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
-  );
-};
-
 export class KnownWorkspaces extends Context.Service<
   KnownWorkspaces,
   {
@@ -55,6 +51,8 @@ export const make = Effect.gen(function* () {
   const projectStore = yield* ProjectStore.ProjectStoreV2;
   const sql = yield* SqlClient.SqlClient;
   const git = yield* GitVcsDriver.GitVcsDriver;
+  const registry = yield* Effect.serviceOption(VcsDriverRegistry.VcsDriverRegistry);
+  const jj = yield* Effect.serviceOption(JjVcsDriver.JjVcsDriver);
 
   // Registered roots may be missing. Worktree entries must still resolve to grant access.
   const resolveRoot = (value: string, allowMissing = true) => {
@@ -108,14 +106,48 @@ export const make = Effect.gen(function* () {
         NodeSqliteClient.readOnly,
         Effect.orElseSucceed(() => []),
       );
-      const isProjectWorktree = (projectId: string, worktreePath: string) => {
+      const projectJjWorkspaces = new Map<string, ReadonlyArray<string>>();
+      const isProjectWorktree = Effect.fnUntraced(function* (
+        projectId: string,
+        realWorktreePath: string,
+      ) {
         const project = projects.find((candidate) => candidate.id === projectId);
-        if (project === undefined) return Effect.succeed(false);
-        return git.findWorktreePath(project.workspaceRoot, worktreePath).pipe(
-          Effect.map((registered) => registered !== null),
-          Effect.orElseSucceed(() => false),
-        );
-      };
+        if (project === undefined) return false;
+        const registered = yield* git
+          .findWorktreePath(project.workspaceRoot, realWorktreePath)
+          .pipe(Effect.orElseSucceed(() => null));
+        // Git remains authoritative even when jj detection or listing fails.
+        if (registered !== null) return true;
+        let listed = projectJjWorkspaces.get(projectId);
+        if (listed === undefined) {
+          listed = yield* Effect.gen(function* () {
+            if (Option.isNone(registry) || Option.isNone(jj)) return [];
+            const handle = yield* registry.value.detect({
+              cwd: project.workspaceRoot,
+              jjOnly: true,
+            });
+            if (handle?.kind !== "jj") return [];
+            const driver = jj.value;
+            const projectPaths = yield* driver.repoPaths(project.workspaceRoot);
+            const workspaces = yield* driver.listWorkspaces(project.workspaceRoot);
+            const roots = yield* Effect.forEach(workspaces, (workspace) =>
+              Effect.gen(function* () {
+                // jj also lists deleted workspaces. Never authorize a missing
+                // root, a replacement checkout, or an ancestor's workspace.
+                const root = yield* fileSystem.realPath(workspace.root);
+                const workspacePaths = yield* driver.repoPaths(root);
+                return workspacePaths.workspaceRoot === root &&
+                  workspacePaths.mainWorkspaceRoot === projectPaths.mainWorkspaceRoot
+                  ? root
+                  : null;
+              }).pipe(Effect.orElseSucceed(() => null)),
+            );
+            return roots.filter((root) => root !== null);
+          }).pipe(Effect.orElseSucceed((): ReadonlyArray<string> => []));
+          projectJjWorkspaces.set(projectId, listed);
+        }
+        return listed.includes(realWorktreePath);
+      });
       for (const { worktreePath, projectId } of threads) {
         // Relative paths use server cwd; managed paths still need resolution to reject symlinks elsewhere.
         if (!path.isAbsolute(worktreePath)) continue;

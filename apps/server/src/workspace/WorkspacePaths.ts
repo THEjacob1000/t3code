@@ -21,6 +21,14 @@ import { routineSpan } from "@t3tools/shared/observability";
 export const isUnreachableFolder = (error: PlatformError.PlatformError) =>
   error.reason._tag === "NotFound" || error.reason._tag === "Unknown";
 
+export const isWithinRoot = (path: Path.Path, candidate: string, root: string) => {
+  const relative = path.relative(root, candidate);
+  return (
+    relative === "" ||
+    (relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative))
+  );
+};
+
 export class WorkspaceRootNotExistsError extends Schema.TaggedError<WorkspaceRootNotExistsError>()(
   "WorkspaceRootNotExistsError",
   {

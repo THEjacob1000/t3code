@@ -33,7 +33,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import { parseGitfileTarget } from "../project/worktreeContainer.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
-import { isWithinRoot } from "./KnownWorkspaces.ts";
+import { isWithinRoot } from "./WorkspacePaths.ts";
 import * as TaskFolderStore from "./TaskFolderStore.ts";
 
 /** A tracked folder a thread works in, besides its own cwd. */

@@ -33,6 +33,14 @@ import * as McpToolkitSupport from "../../../../testkit/McpToolkitSupport.ts";
 import { ClaudeProviderCapabilities } from "../../../orchestration-v2/Adapters/ClaudeAdapter.ts";
 import * as EventSink from "../../../orchestration-v2/EventSink.ts";
 import * as Orchestrator from "../../../orchestration-v2/Orchestrator.ts";
+import {
+  makeTestGitManager,
+  makeTestJjWorkflow,
+} from "../../../vcs/testing/WorkflowTestSupport.ts";
+import * as GitManager from "../../../git/GitManager.ts";
+import * as GitWorkflow from "../../../git/GitWorkflowService.ts";
+import * as JjWorkflow from "../../../jj/JjWorkflow.ts";
+import * as JjVcsDriver from "../../../vcs/JjVcsDriver.ts";
 import * as ProjectStore from "../../../orchestration-v2/ProjectStore.ts";
 import * as ProviderAdapterRegistry from "../../../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ProviderRuntimeRecoveryService from "../../../orchestration-v2/ProviderRuntimeRecoveryService.ts";
@@ -45,6 +53,7 @@ import * as Project from "../../../project/ProjectService.ts";
 import * as DocumentText from "../../../provider/DocumentText.ts";
 import * as ProviderRegistryMock from "../../../provider/testUtils/providerRegistryMock.ts";
 import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
+import { createJjRepo, describeJj, runJj } from "../../../vcs/testing/JjTestSupport.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { idleThreadProjection, liveThreadShell } from "../../McpToolAccess.testkit.ts";
@@ -301,6 +310,12 @@ const clientLaunchHarness = (input: {
 
   const layerDependencies = Layer.mergeAll(
     layerSupport,
+    Layer.effect(GitWorkflow.GitWorkflowService, GitWorkflow.make).pipe(
+      Layer.provide(Layer.succeed(GitManager.GitManager, makeTestGitManager({}))),
+      Layer.provide(Layer.succeed(JjWorkflow.JjWorkflow, makeTestJjWorkflow({}))),
+      Layer.provide(JjVcsDriver.layer),
+      Layer.provide(layerSupport),
+    ),
     ProviderRegistryMock.layer(input.providers ?? []),
     layerWrappedThreads,
     layerWrappedLaunch,
@@ -974,6 +989,41 @@ it.effect("a launch binds only an existing checkout that is one of the project's
     });
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
+
+describeJj("existing Jujutsu workspaces", () => {
+  it.effect("accepts a registered workspace but not an unrelated checkout", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
+      const repo = path.join(root, "repo");
+      const workspace = path.join(root, "feature");
+      const outside = path.join(root, "other");
+      yield* fs.makeDirectory(repo);
+      yield* fs.makeDirectory(outside);
+      yield* createJjRepo(repo);
+      yield* createJjRepo(outside);
+      yield* runJj(repo, ["workspace", "add", workspace]);
+      const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
+      const { projectId, call } = yield* clientLaunchHarness({
+        runtimeModeCeiling: "auto",
+        launched,
+        workspaceRoot: repo,
+      });
+      const launch = (worktreePath: string) =>
+        call("t3_thread_launch", {
+          title: "Fix",
+          projectId,
+          workspaceStrategy: { type: "existing_worktree", worktreePath },
+        });
+      expect((yield* launch(outside)).at(-1)?.result).toMatchObject({ code: "invalid_request" });
+      expect((yield* launch(workspace)).at(-1)?.result).toMatchObject({ projectId });
+      expect(launched.map((input) => input.workspaceStrategy)).toEqual([
+        { type: "existing_worktree", worktreePath: workspace },
+      ]);
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+});
 
 it.effect("a launch into a new worktree creates nothing when its base ref has no commit", () =>
   Effect.scoped(

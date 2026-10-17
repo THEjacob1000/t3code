@@ -18,6 +18,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
+import { describeJj, withJjRepo } from "../vcs/testing/JjTestSupport.ts";
 import * as KnownWorkspaces from "../workspace/KnownWorkspaces.ts";
 import * as ReviewService from "./ReviewService.ts";
 
@@ -184,6 +185,25 @@ function layer(input: {
     Layer.provideMerge(NodeServices.layer),
   );
 }
+
+describeJj("Jujutsu review preview", () => {
+  it.effect("uses working-copy revisions and shows files added to the working copy", () =>
+    withJjRepo({ prefix: "t3-review-jj-", seed: true }, ({ root, base, fileSystem, path }) =>
+      Effect.gen(function* () {
+        yield* fileSystem.writeFileString(path.join(root, "work.txt"), "working copy\n");
+        const result = yield* ReviewService.ReviewService.use((review) =>
+          review.getDiffPreview({ cwd: root }),
+        ).pipe(Effect.provide(layer({ workspaceRoot: root, baseDir: base })));
+        const workingTree = result.sources.find((source) => source.kind === "working-tree");
+        assert.strictEqual(workingTree?.headRef, "@");
+        assert.deepEqual(
+          workingTree?.files?.map((file) => file.path),
+          ["work.txt"],
+        );
+      }),
+    ),
+  );
+});
 
 describe("ReviewService", () => {
   it.effect("rejects diff preview cwd outside the configured workspace roots", () =>

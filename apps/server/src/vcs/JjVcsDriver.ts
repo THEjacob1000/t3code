@@ -1,8 +1,8 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
-import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -87,9 +87,10 @@ type VcsDriverService = VcsDriver.VcsDriver["Service"];
 export interface JjVcsDriverShape extends VcsDriverService {
   readonly capabilities: VcsDriverCapabilities & { readonly kind: "jj" };
   readonly repoPaths: (cwd: string) => Effect.Effect<JjRepo.JjRepoPaths, VcsError>;
+  readonly availability: (cwd: string) => Effect.Effect<JjAvailability.JjAvailability>;
   /** Always implemented here: `false` for a repository jj detects but cannot operate on. */
   readonly checkpointsUsable: (cwd: string) => Effect.Effect<boolean, never>;
-  /** Fails with `VcsUnsupportedOperationError` when jj is missing, old, or non-colocated. */
+  /** Fails with `VcsUnsupportedOperationError` when jj is missing, old, broken, or non-colocated. */
   readonly ensureUsable: (
     operation: string,
     cwd: string,
@@ -305,7 +306,7 @@ const makeRepoCache = <A>(
     timeToLive: Exit.match({ onSuccess: () => timeToLive, onFailure: () => Duration.zero }),
   });
 
-export const makeVcsDriverShape = Effect.gen(function* () {
+const makeVcsDriverShape = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const vcsProcess = yield* VcsProcess.VcsProcess;
@@ -443,11 +444,26 @@ export const makeVcsDriverShape = Effect.gen(function* () {
 
   const ensureUsable: JjVcsDriverShape["ensureUsable"] = Effect.fn("JjVcsDriver.ensureUsable")(
     function* (operation: string, cwd: string) {
-      const paths = yield* repoPaths(cwd);
-      const reason = JjAvailability.jjUnsupportedReason({
-        availability: yield* availability(paths.workspaceRoot),
-        colocated: paths.gitDir !== null,
-      });
+      const paths = yield* repoPaths(cwd).pipe(
+        Effect.mapError(
+          (cause) =>
+            new VcsUnsupportedOperationError({
+              operation,
+              kind: "jj",
+              detail: "detail" in cause ? cause.detail : "This Jujutsu repository cannot be read.",
+            }),
+        ),
+      );
+      const linkedGitWorktree =
+        paths.gitDir === null &&
+        !paths.isSecondaryWorkspace &&
+        (yield* JjRepo.isGitLinkedWorktree(fileSystem, path, paths.workspaceRoot));
+      const reason = linkedGitWorktree
+        ? JjAvailability.JJ_LINKED_GIT_WORKTREE_UNSUPPORTED_REASON
+        : JjAvailability.jjUnsupportedReason({
+            availability: yield* availability(paths.workspaceRoot),
+            colocated: paths.gitDir !== null,
+          });
       if (reason !== null || paths.gitDir === null) {
         return yield* new VcsUnsupportedOperationError({
           operation,
@@ -865,7 +881,7 @@ export const makeVcsDriverShape = Effect.gen(function* () {
     }
 
     const ignoredPaths = new Set<string>();
-    for (const chunk of chunkPathsForCheckIgnore(relativePaths.map((name) => `./${name}`))) {
+    for (const chunk of chunkPathsForCheckIgnore(relativePaths.map((path) => `./${path}`))) {
       const result = yield* JjProcess.colocatedGitCommand(
         vcsProcess,
         operation,
@@ -916,8 +932,6 @@ export const makeVcsDriverShape = Effect.gen(function* () {
     ensureUsable(operation, cwd).pipe(Effect.map((paths) => paths.gitDir));
 
   const reviewDiff = makeJjReviewDiff({
-    listBookmarks,
-    countRevset,
     digest,
     process: vcsProcess,
     ensureGitDir,
@@ -925,6 +939,8 @@ export const makeVcsDriverShape = Effect.gen(function* () {
     currentSegment,
     repoPaths,
     listWorkspaces,
+    listBookmarks,
+    countRevset,
     changeAt,
     listRemoteNames,
     resolveDefaultBookmark,
@@ -947,6 +963,7 @@ export const makeVcsDriverShape = Effect.gen(function* () {
     getDiffFileContents: reviewDiff.getDiffFileContents,
     readBranchChangeTotals: reviewDiff.readBranchChangeTotals,
     repoPaths,
+    availability,
     ensureUsable,
     currentChange,
     changeAt,
