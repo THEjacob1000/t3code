@@ -39,6 +39,7 @@ import {
 } from "../threads/thread-settings-options";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { useSettingsEnvironmentMenu } from "./components/SettingsEnvironmentFilterHeader";
+import { useVcsTerminology } from "../../state/vcs";
 import { DatabaseStorageNotice } from "./components/DatabaseStorageNotice";
 import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
 import { type AppSymbolName, SymbolView } from "../../components/ui/AppSymbol";
@@ -60,7 +61,7 @@ import { SettingsProjectOverridesSection } from "./components/SettingsProjectOve
 import { ModelSettingRow } from "./ModelSetting";
 import { SaveTextsOnLeave, useWorktreeTexts } from "./useWorktreeTexts";
 import {
-  BRANCH_NAMING_CHOICES,
+  branchNamingChoices,
   BranchNamesSection,
   WorktreeCleanupSection,
   WorktreeLocationRow,
@@ -230,6 +231,15 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
     writableEnvironments,
     canWriteSettings,
   } = settingsPage;
+  const terminologyProjects = selectedProject?.members.filter((member) =>
+    selectedTargets.some((target) => target.environmentId === member.project.environmentId),
+  );
+  const terminologyProject =
+    terminologyProjects?.length === 1 ? terminologyProjects[0]?.project : undefined;
+  const vcsTerminology = useVcsTerminology(
+    terminologyProject?.environmentId ?? null,
+    terminologyProject?.workspaceRoot ?? null,
+  );
   const [pendingWrites, setPendingWrites] = useState(0);
   const writeInFlight = useRef(false);
   // Closing views can save after controls disable; queue those patches behind the pending write.
@@ -836,12 +846,13 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                     prefix: disabledFor("branchNamePrefix"),
                     instructions: disabledFor("branchNameInstructions"),
                   }}
+                  terminology={vcsTerminology}
                 >
                   {choiceRow(
                     "branchNamingMode",
                     undefined,
                     gt({ context: "how branch names are made" })`Naming`,
-                    BRANCH_NAMING_CHOICES,
+                    branchNamingChoices(vcsTerminology),
                   )}
                 </BranchNamesSection>
                 <WorktreeCleanupSection

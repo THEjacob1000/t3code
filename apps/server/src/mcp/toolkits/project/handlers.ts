@@ -6,6 +6,9 @@ import {
   ProjectId,
   trimAsciiWhitespace,
 } from "@t3tools/contracts/baseSchemas";
+import { getVcsTerminology } from "@t3tools/shared/vcs";
+import * as VcsDriverRegistry from "../../../vcs/VcsDriverRegistry.ts";
+import * as GitWorkflowService from "../../../git/GitWorkflowService.ts";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   linkOriginIsFenced,
@@ -137,10 +140,26 @@ const projectWorktreePath = Effect.fn("mcp.assertProjectWorktree")(function* (
     .findWorktreePath(workspaceRoot, worktreePath)
     .pipe(Effect.orElseSucceed(() => null));
   if (registered !== null) return registered;
+  const registry = yield* VcsDriverRegistry.VcsDriverRegistry;
+  const handle = yield* registry
+    .detect({ cwd: workspaceRoot, jjOnly: true })
+    .pipe(Effect.orElseSucceed(() => null));
+  if (handle?.kind === "jj") {
+    const workflow = yield* GitWorkflowService.GitWorkflowService;
+    const fileSystem = yield* FileSystem.FileSystem;
+    const real = (path: string) => fileSystem.realPath(path).pipe(Effect.orElseSucceed(() => null));
+    const requested = yield* real(worktreePath);
+    const workspaces = yield* workflow
+      .listWorkspacePaths(workspaceRoot)
+      .pipe(Effect.orElseSucceed((): ReadonlyArray<string> => []));
+    for (const candidate of workspaces) {
+      if (requested !== null && (yield* real(candidate)) === requested) return candidate;
+    }
+  }
+  const terminology = getVcsTerminology(handle?.kind);
   return yield* new OrchestratorMcpFailure({
     code: "invalid_request",
-    message:
-      "worktreePath must be one of the project's git worktrees. t3_worktree_list shows them.",
+    message: `worktreePath must be one of the project's ${terminology.repositoryAdjective} ${terminology.workspaceNounPlural}. t3_worktree_list shows them.`,
   });
 });
 

@@ -1,3 +1,4 @@
+import { JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import {
   parsePullRequestAnchor,
   pullRequestLinkCommit,
@@ -79,7 +80,11 @@ import { readLocalApi } from "~/localApi";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import { useProjects, useServerConfigs } from "~/state/entities";
 import { useEnvironments } from "~/state/environments";
-import { formatEnvironmentQueryError, useEnvironmentQuery } from "~/state/query";
+import {
+  formatEnvironmentQueryError,
+  useEnvironmentQuery,
+  useEnvironmentQuerySelector,
+} from "~/state/query";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { pullRequestEnvironment, usePullRequestTurnRefresh } from "~/state/pullRequests";
@@ -93,7 +98,7 @@ import {
   sourceControlClients,
 } from "@t3tools/client-runtime/source-control-clients";
 import { PullRequestThreadLinks } from "./PullRequestThreadLinks";
-import { vcsEnvironment } from "~/state/vcs";
+import { selectVcsActionsSupported, selectVcsTerminology, vcsEnvironment } from "~/state/vcs";
 import { RelativeTime } from "~/components/RelativeTime";
 import { useUiStateStore } from "~/uiStateStore";
 
@@ -1011,6 +1016,19 @@ export function PullRequestDetailPanel({
   const actingEnvironmentId = acting?.environmentId ?? environmentId;
   const checkoutRoot =
     acting?.workspaceRoot ?? detail?.workspaceRoot ?? project?.workspaceRoot ?? null;
+  const checkoutStatus =
+    checkoutRoot === null
+      ? null
+      : vcsEnvironment.status({
+          environmentId: actingEnvironmentId,
+          input: { cwd: checkoutRoot, includeRemote: false },
+        });
+  const isJj =
+    useEnvironmentQuerySelector(checkoutStatus, selectVcsTerminology) === JJ_VCS_TERMINOLOGY;
+  const vcsActionsSupported = useEnvironmentQuerySelector(
+    checkoutStatus,
+    selectVcsActionsSupported,
+  );
   const canOperateThread = useEnvironmentScope(actingEnvironmentId, AuthOrchestrationOperateScope);
   const prepareThread = usePreparePullRequestThreadAction({
     environmentId: actingEnvironmentId,
@@ -1248,6 +1266,7 @@ export function PullRequestDetailPanel({
       return;
     }
     if (
+      !vcsActionsSupported ||
       !prepareThread.isAllowed ||
       !readEnvironmentScope(actingEnvironmentId, AuthSourceControlWriteScope)
     ) {
@@ -1361,7 +1380,7 @@ export function PullRequestDetailPanel({
                           cr: "change request",
                           other: "pull request",
                         },
-                      )}'s branch, with a thread open on it.`,
+                      )}'s ${select({ vcs: isJj ? "jj" : "git" }, { jj: "bookmark", other: "branch" })}, with a thread open on it.`,
                     )
                   : resolve(
                       msg`The ${select(
@@ -1371,7 +1390,7 @@ export function PullRequestDetailPanel({
                           cr: "change request",
                           other: "pull request",
                         },
-                      )} is in its own worktree, with a thread open on it.`,
+                      )} is in its own ${select({ vcs: isJj ? "jj" : "git" }, { jj: "workspace", other: "worktree" })}, with a thread open on it.`,
                     ),
             }
           : offHeadPullRequestCheckoutToast(terminology, resolve),
@@ -1743,8 +1762,9 @@ export function PullRequestDetailPanel({
         term={changeRequestTermKind(terminology)}
         handoff={handoff}
         checkoutRoot={checkoutRoot}
-        canPrepareWorktree={canPrepareWorktree}
-        canCheckoutHere={prepareThread.isAllowed}
+        isJj={isJj}
+        canPrepareWorktree={canPrepareWorktree && vcsActionsSupported}
+        canCheckoutHere={prepareThread.isAllowed && vcsActionsSupported}
         onCheckout={startCheckout}
         pickableEnvironments={pickableEnvironments}
         actingEnvironmentId={actingEnvironmentId}
@@ -1755,7 +1775,10 @@ export function PullRequestDetailPanel({
   const resolveConflictsControl = (
     <PullRequestResolveConflictsButton
       handoff={handoff}
-      unavailable={attachTarget === null && (checkoutRoot === null || !canPrepareWorktree)}
+      unavailable={
+        attachTarget === null &&
+        (checkoutRoot === null || !canPrepareWorktree || !vcsActionsSupported)
+      }
       onResolve={startResolveConflicts}
     />
   );

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
+
 import {
   fillNewTaskWorkspaceBranch,
   filterNewTaskBranches,
   resolveNewTaskBranchWorktreePath,
   resolveNewTaskWorkspaceSelection,
+  resolveNewTaskWorkspaceLabel,
 } from "./new-task-context-presentation";
 
 describe("resolveNewTaskWorkspaceSelection", () => {
@@ -69,6 +72,33 @@ describe("fillNewTaskWorkspaceBranch", () => {
     const selection = { mode: "worktree", branch: "release", worktreePath: null } as const;
     expect(fillNewTaskWorkspaceBranch({ ...base, selection })).toBe(selection);
   });
+});
+
+describe("new task VCS nouns", () => {
+  it.each([
+    ["local", null, "Current checkout"],
+    ["local", "/repo-worktree", "Current worktree"],
+    ["worktree", null, "New worktree"],
+  ] as const)("preserves Git workspace copy for %s at %s", (workspaceMode, worktreePath, label) => {
+    expect(resolveNewTaskWorkspaceLabel({ workspaceMode, worktreePath })).toBe(label);
+  });
+
+  it.each([
+    ["local", null, "Current working copy"],
+    ["local", "/ws", "Current workspace"],
+    ["worktree", null, "New workspace"],
+  ] as const)(
+    "names the %s workspace at %s with jj nouns",
+    (workspaceMode, worktreePath, label) => {
+      expect(
+        resolveNewTaskWorkspaceLabel({
+          workspaceMode,
+          worktreePath,
+          terminology: JJ_VCS_TERMINOLOGY,
+        }),
+      ).toBe(label);
+    },
+  );
 });
 
 describe("filterNewTaskBranches", () => {

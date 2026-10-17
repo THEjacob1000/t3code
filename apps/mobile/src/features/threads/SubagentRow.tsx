@@ -14,8 +14,9 @@ import type {
 } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerConfig } from "@t3tools/contracts/server";
-import { msg, T, useMessages, Var } from "gt-react-native";
-import type { ComponentProps, ReactNode } from "react";
+import { T, useMessages, Var } from "gt-react-native";
+import { use, type ComponentProps, type ReactNode } from "react";
+import { VcsTerminologyContext } from "../../state/vcs";
 import { View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -335,6 +336,7 @@ function ResolvedSubagentMetadataSegments(props: {
   readonly childProject: OrchestrationProjectShell | null;
 }) {
   const { subagent, subagentProvider, parent, child, parentProject, childProject } = props;
+  const terminology = use(VcsTerminologyContext);
   const messages = useMessages();
   const { provider } = subagentProvider;
   const selection = subagent.modelSelection;
@@ -347,10 +349,10 @@ function ResolvedSubagentMetadataSegments(props: {
       childThread: child,
       parentProject,
       childProject,
+      terminology,
     },
     messages,
   );
-  const branchLabel = messages(msg({ context: "field label" })`Branch`);
   const effort = formatSubagentEffort({ modelSlug, modelSelection: selection, provider });
   return (
     <>
@@ -358,17 +360,17 @@ function ResolvedSubagentMetadataSegments(props: {
         provider={subagentProvider}
         labels={[modelLabel, ...(effort ? [effort] : [])]}
       />
-      {workspace.map(({ label, value }) => (
+      {workspace.map(({ kind, label, value }) => (
         // Preserve the label against flattening without making it a separate accessibility stop.
         <View
-          key={label}
+          key={kind}
           collapsable={false}
           accessibilityLabel={`${label}: ${value}`}
           className="min-w-0 shrink flex-row items-center gap-1.5"
         >
           <Text className="text-xs text-foreground-muted">·</Text>
           <SymbolView
-            name={label === branchLabel ? "arrow.triangle.branch" : "folder"}
+            name={kind === "ref" ? "arrow.triangle.branch" : "folder"}
             size={11}
             tintColorClassName="accent-icon-muted"
           />

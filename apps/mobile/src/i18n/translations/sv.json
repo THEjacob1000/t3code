@@ -3853,8 +3853,6 @@
   "83297c79d5753217": "Den här miljön är inte ansluten.",
   "e97081b544864b59": "Committa",
   "e7b903477a595cf7": "Pusha",
-  "f6a09d428343a9b9": ["Visa ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Skapa ", ["shortLabel"]],
   "cdaf8495788f5c45": "Git-åtgärd pågår.",
   "0b2a63f4f56a2294": "Git-status är inte tillgänglig.",
   "09afcdf63ff36582": [
@@ -3870,7 +3868,6 @@
     ]
   ],
   "c8d546b7a4352f76": "Committa och pusha",
-  "8606cf0257c46069": ["Committa, pusha och ", ["shortLabel"]],
   "f6aa056be674d440": [
     [
       "kind",
@@ -3884,7 +3881,6 @@
     ]
   ],
   "874f580f14f98712": "Inga lokala commits att pusha.",
-  "b13035c4c3e6ccae": ["Pusha och skapa ", ["shortLabel"]],
   "1c62465168172651": "Synka gren",
   "a4cec41b7334e4c0": "Grenen har divergerat från upstream. Rebasa/merga först.",
   "ffc50cdf55ade72c": "Pulla",
@@ -3921,53 +3917,9 @@
       }
     ]
   ],
-  "9e63c7a3ca9ae59d": [["kind", "select", { "generic": "Inga lokala commits att ta med i en ändringsbegäran.", "mr": "Inga lokala commits att ta med i en MR.", "other": ["Inga lokala commits att ta med i ", ["changeRequest"], "."], "pr": "Inga lokala commits att ta med i en PR." }]],
-  "4fcad24f8b86e331": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "Grenen ligger efter upstream. Gör pull/rebase innan du skapar en ändringsbegäran.",
-        "mr": "Grenen ligger efter upstream. Gör pull/rebase innan du skapar en MR.",
-        "other": ["Grenen ligger efter upstream. Gör pull/rebase innan du skapar ", ["changeRequest"], "."],
-        "pr": "Grenen ligger efter upstream. Gör pull/rebase innan du skapar en PR."
-      }
-    ]
-  ],
   "c81b5fc1ee2bc0e6": ["Skapa ", ["shortLabel"], " är inte tillgängligt just nu."],
-  "bc98e8d56c68de29": "Committa och pusha till standardgrenen?",
-  "7421576012c25066": ["Den här åtgärden committar och pushar ändringar på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."],
   "cf48122cc0de72b7": ["Committa och pusha till ", ["branch"]],
-  "c6a62a801b7b9054": "Pusha till standardgrenen?",
-  "01717a8c21b9b8f8": ["Den här åtgärden pushar lokala commits på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."],
   "3e12875cfcd4c782": ["Pusha till ", ["branch"]],
-  "f4f6ceda3c10578f": ["Committa, pusha och skapa ", ["shortLabel"], " från standardgrenen?"],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["Den här åtgärden committar, pushar och skapar en ändringsbegäran på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."],
-        "mr": ["Den här åtgärden committar, pushar och skapar en MR på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."],
-        "other": ["Den här åtgärden committar, pushar och skapar ", ["changeRequest"], " på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."],
-        "pr": ["Den här åtgärden committar, pushar och skapar en PR på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": ["Committa, pusha och skapa ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["Pusha och skapa ", ["shortLabel"], " från standardgrenen?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["Den här åtgärden pushar lokala commits och skapar en ändringsbegäran på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."],
-        "mr": ["Den här åtgärden pushar lokala commits och skapar en MR på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."],
-        "other": ["Den här åtgärden pushar lokala commits och skapar ", ["changeRequest"], " på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."],
-        "pr": ["Den här åtgärden pushar lokala commits och skapar en PR på ”", ["branch"], "”. Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där."]
-      }
-    ]
-  ],
   "12ebc88b678d7a97": "Det går inte att bläddra bland ärenden för den här värden än.",
   "bee6095ec0820dd2": "Inte ansluten. Lägg till din personliga API-nyckel för att lista dess ärenden.",
   "6c9e9697e0097edd": "Inte ansluten. Lägg till din API-token för att lista dess ärenden.",
@@ -8328,5 +8280,155 @@
   "090873a9148d7a14": "Använd högst 48 tecken.",
   "e16b34af251301d1": "Ett annat tema har redan det namnet.",
   "b1735c6043d3add0": ["Ange en färg, till exempel ", ["example"], "."],
-  "3bc863e1b606f92e": "Klistra in JSON"
+  "3bc863e1b606f92e": "Klistra in JSON",
+  "b329668ee463e6b0": ["Visa ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "902f8c82a3c77c43": ["Skapa ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "b15000c0de465232": "Jujutsu-åtgärd pågår.",
+  "73daafdb087e8eba": "Bokmärket är uppdaterat. Ingen åtgärd behövs.",
+  "d79e02ebb121954e": ["Committa, pusha och ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "c81b748d11429657": "Publicera repo",
+  "aa2dd5c6260c6dee": "Inga lokala ändringar att pusha.",
+  "7fafa2cd536434c0": "Synka bokmärke",
+  "6078e9c80c32167c": "Synka ref",
+  "33358ecd84844f08": "Bokmärket har divergerat från upstream. Rebasa/merga först.",
+  "4e69fa7ae1b8aaa8": ["Pusha och skapa ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "9a867fbbd2446ec7": "Arbetskopian är ren. Gör ändringar innan du committar.",
+  "12e0c97dee56c7cb": "Workspace är ren. Gör ändringar innan du committar.",
+  "12c28f25fda3cf43": ["Inget bokmärke här: skapa ett innan du pushar eller öppnar en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "5760f69f95121c4e": ["Skapa och checka ut en ref innan du pushar eller öppnar en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Inget bokmärke här: skapa ett innan du pushar eller öppnar en ändringsbegäran.",
+        "mr": "Inget bokmärke här: skapa ett innan du pushar eller öppnar en MR.",
+        "other": ["Inget bokmärke här: skapa ett innan du pushar eller öppnar ", ["changeRequest"], "."],
+        "pr": "Inget bokmärke här: skapa ett innan du pushar eller öppnar en PR."
+      }
+    ]
+  ],
+  "44d9c3aed08dc908": "Inget bokmärke här: skapa ett innan du pushar.",
+  "fc9af00a3347422a": "Frånkopplat HEAD: checka ut en gren innan du pushar.",
+  "767a8e43033f7de9": "Committa lokala ändringar innan du pushar.",
+  "55f9dfb5073537e7": "Bokmärket ligger efter upstream. Pulla/rebasa innan du pushar.",
+  "2a156d66a0912206": ["Inget bokmärke här: skapa ett innan du skapar en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "a57fdfbc0310f724": ["Frånkopplat HEAD: checka ut en gren innan du skapar en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "2b682194bb62d2e0": [
+    ["kind", "select", { "generic": "Inget bokmärke här: skapa ett innan du skapar en ändringsbegäran.", "mr": "Inget bokmärke här: skapa ett innan du skapar en MR.", "other": ["Inget bokmärke här: skapa ett innan du skapar ", ["changeRequest"], "."], "pr": "Inget bokmärke här: skapa ett innan du skapar en PR." }]
+  ],
+  "54103404ba692c41": ["Lägg till en fjärr som heter ”origin” innan du skapar en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "c10da66bbc5e89f8": ["Inga lokala ", ["vcs", "select", { "jj": "ändringar", "other": "commits" }], " att inkludera i en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "b0a323eda8ceb911": ["Inga lokala ", ["vcs", "select", { "jj": "ändringar", "other": "commits" }], " att inkludera i ", ["kind", "select", { "generic": "en ändringsbegäran", "mr": "en MR", "other": [["changeRequest"]], "pr": "en PR" }], "."],
+  "7c61b554558428e9": [["vcs", "select", { "jj": "Bokmärket", "other": "Grenen" }], " ligger efter upstream. Pulla/rebasa innan du skapar en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "2dcf16a598378967": [["vcs", "select", { "jj": "Bokmärket", "other": "Grenen" }], " ligger efter upstream. Pulla/rebasa innan du skapar ", ["kind", "select", { "generic": "en ändringsbegäran", "mr": "en MR", "other": [["changeRequest"]], "pr": "en PR" }], "."],
+  "afb00218ccdc6984": ["Committa, pusha och skapa ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " från ", ["refKind", "select", { "bookmark": "standardbokmärket", "other": "standardgrenen", "ref": "standardrefen" }], "?"],
+  "bf9210c00a6409b5": ["Pusha och skapa ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " från ", ["refKind", "select", { "bookmark": "standardbokmärket", "other": "standardgrenen", "ref": "standardrefen" }], "?"],
+  "a3820ced827991ef": ["Committa och pusha till ", ["refKind", "select", { "bookmark": "standardbokmärket", "other": "standardgrenen", "ref": "standardrefen" }], "?"],
+  "2e70188d88a2cf1a": ["Pusha till ", ["refKind", "select", { "bookmark": "standardbokmärket", "other": "standardgrenen", "ref": "standardrefen" }], "?"],
+  "b4758a5767dd0105": [
+    "Den här åtgärden committar, pushar och skapar ",
+    ["request", "select", { "long": ["en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["requestNoun"]], "pr": "pull request" }]], "other": [["kind", "select", { "generic": "en ändringsbegäran", "mr": "en MR", "other": [["requestWithArticle"]], "pr": "en PR" }]] }],
+    " på ”",
+    ["branch"],
+    "”."
+  ],
+  "a2482e9f7a74cc47": [
+    "Den här åtgärden pushar lokala ",
+    ["vcs", "select", { "jj": "ändringar", "other": "commits" }],
+    " och skapar ",
+    ["request", "select", { "long": ["en ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "merge request", "other": [["requestNoun"]], "pr": "pull request" }]], "other": [["kind", "select", { "generic": "en ändringsbegäran", "mr": "en MR", "other": [["requestWithArticle"]], "pr": "en PR" }]] }],
+    " på ”",
+    ["branch"],
+    "”."
+  ],
+  "d5468b49254a166a": ["Den här åtgärden committar och pushar ändringar på ”", ["branch"], "”."],
+  "1def5c6cf5c1fef0": ["Den här åtgärden pushar lokala ändringar på ”", ["branch"], "”."],
+  "1c7dd615a07f9225": ["Den här åtgärden pushar lokala commits på ”", ["branch"], "”."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "Du kan fortsätta på det här bokmärket eller skapa ett funktionsbokmärke och köra samma åtgärd där.",
+        "other": "Du kan fortsätta på den här grenen eller skapa en funktionsgren och köra samma åtgärd där.",
+        "ref": "Du kan fortsätta på den här refen eller skapa en funktionsref och köra samma åtgärd där."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": ["Committa, pusha och skapa ", ["kind", "select", { "generic": "ändringsbegäran", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "e014317329d3cd9a": ["Det finns inga ändringar att committa, så det går inte att namnge ett funktionsbokmärke. Skapa ett bokmärke själv eller fortsätt på ", ["branch"], "."],
+  "4baef1042216985d": ["Det finns inga ändringar att committa, så det går inte att namnge en funktionsgren. Skapa en gren själv eller fortsätt på ", ["branch"], "."],
+  "84dcdb4105742ccf": ["Den här åtgärden committar inte dina ändringar, så det går inte att namnge en funktionsgren. Skapa en gren själv eller fortsätt på ", ["branch"], "."],
+  "9017233b3f82122c": "Bokmärke",
+  "2b9e386444921021": "Byter bokmärke",
+  "8e33d4954f95bafe": "Skapar bokmärke",
+  "bfc92da437152da5": "Skapar workspace",
+  "cfe42a0870a66989": "Mot basbokmärket",
+  "3084fd3b8658047f": "Arbetskopia",
+  "2b362f89b0c7cc02": "Ändringar i arbetskopian",
+  "9bfc203d9ca75f3b": "Basbokmärket är inte tillgängligt",
+  "a5aa8316181a45c8": "Kunde inte byta bokmärke",
+  "86ecd602ddfb6da7": "Bokmärket kunde inte bytas.",
+  "88cf597b78645bdf": "Bokmärke",
+  "c426978fb66c89f9": "Hitta ett bokmärke",
+  "65a2b0f9c15ee7eb": "Rensa bokmärkessökningen",
+  "a87851a6249ac8e0": "Läser in bokmärken…",
+  "41bd6135dcf849d6": "Inga matchande bokmärken",
+  "d81e2f41b8395216": "Inga bokmärken tillgängliga",
+  "29fdba73f0886653": "Välj ett basbokmärke innan du skapar en workspace.",
+  "6650848e98b37b95": "Byter till en ny workspace",
+  "2e7ee35b72d34aae": "Byter till den aktuella arbetskopian",
+  "36929ad72f37498e": ["Basbokmärke: ", ["bookmark"]],
+  "e30db105bfe798d5": ["Bokmärke: ", ["bookmark"]],
+  "cccd903e36cbc6b2": "Inget bokmärke",
+  "872428ab749eef57": "Jujutsu är inte tillgängligt",
+  "edd859b4fe8a5a6a": "Jujutsu-kontroller",
+  "12c1c634d8c79131": "Turdiffar och ändringar i workspace",
+  "a2b645420155fd85": "Commit, bokmärken, repon",
+  "80603c8403b5792d": "Commit, filer, bokmärken",
+  "93c8835b6285fb9c": "Stäng meddelandet om reservrepository",
+  "9cdc47e548dd330a": "Ny workspace",
+  "5a62c0033b61dd88": "Aktuell workspace",
+  "cd11632eaf78e43a": "Aktuell arbetskopia",
+  "15d4782af21c102c": "Välj bokmärke",
+  "595e34e2fb4687cd": "workspace",
+  "30189d8a2711dc6a": "Kontrollera projekt och basbokmärke",
+  "34eeb172f9757631": "Hämta basbokmärke",
+  "cbd1d9c9026f148c": "Konfigurerar workspace…",
+  "8f1c1373dba46605": "Konfigurationen av workspace avbröts",
+  "e475e9baface1801": "Konfigurationen av workspace misslyckades",
+  "263179aed256fd5e": "Workspace:n är redo",
+  "fc00391641bc5c6a": "Konfiguration av workspace",
+  "e879cb315a562b25": "Detaljer om konfiguration av workspace",
+  "cf769ef68b305a8b": "Workspace:n är redo, konfigurationsskriptet misslyckades",
+  "b47f52380c0d3cd1": "Avbryt konfigurationen av workspace",
+  "6a03cecd83a7af25": "Namngivning av workspace-bokmärken",
+  "52d62fd240a55915": "Lägg till ditt prefix i det genererade bokmärkesnamnet.",
+  "ddf3a898632f1ae2": "Bokmärkesprefix",
+  "bc7981e855bb22dc": "Instruktioner för bokmärkesnamngivning",
+  "9994100324bee7a1": "Bokmärken och workspaces",
+  "7c3294e6e02d8f24": "Nytt bokmärke",
+  "26d95ea8c2758481": "Namn på nytt bokmärke",
+  "6dace5c5a4649558": "Skapa och byt",
+  "e6dc15ea696d2600": "Basbokmärke för workspace",
+  "7d99c2fe45d9a940": "Namngivning av workspace-bokmärken",
+  "953a39483d2b1317": "Skapa workspace",
+  "b41b9edc8d9c8ce9": "Befintliga bokmärken",
+  "b696dd3e62b4a8c1": "Läser in bokmärken...",
+  "e82590936bd299ce": "Inga lokala bokmärken hittades.",
+  "0c46dc37f3314a7e": "Aktiv i den här tråden",
+  "ce203198388bce12": "Aktivt i en annan workspace",
+  "30f982c224ef0702": "Standardbokmärke",
+  "2cda0bcf00315765": "Lokalt bokmärke",
+  "71d4c57bc8ca7c01": "(inget bokmärke)",
+  "1201e0a695dc71d1": "Committa på nytt bokmärke",
+  "6b1f64f80b56431a": "Jujutsu kör inte Git-hooks.",
+  "7c3e178b06179075": "Du är på standardbokmärket. Du kan skapa ett nytt bokmärke när du committar.",
+  "1b8c003e9de4dffd": "Köra åtgärden på standardbokmärket?",
+  "a18948828f1b8b7a": "Byt till funktionsbokmärke och fortsätt",
+  "70f451940289feed": "Granska ändringar i workspace och turdiffar",
+  "78728278e4eef68d": "Byt bokmärke, skapa bokmärke eller flytta till en workspace",
+  "4c04e791ab206687": "Visa bokmärken och workspaces",
+  "0206894db6a3e678": "Basbokmärke"
 }

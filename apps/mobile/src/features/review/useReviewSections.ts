@@ -13,6 +13,7 @@ import { msg, useMessages } from "gt-react-native";
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ReviewDiffPreviewSource } from "@t3tools/contracts/review";
+import type { VcsDriverKind } from "@t3tools/contracts/vcs";
 
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { diffIgnoreWhitespaceAtom } from "../../state/diff-preferences";
@@ -58,6 +59,7 @@ export function useReviewSections(input: {
   readonly environmentId?: EnvironmentId;
   readonly threadId?: ThreadId;
   readonly reviewCache: ReviewCacheForThread;
+  readonly vcsKind?: VcsDriverKind | null;
 }) {
   const { environmentId, reviewCache, threadId } = input;
   const messages = useMessages();
@@ -153,6 +155,7 @@ export function useReviewSections(input: {
     },
     ...(selectedThreadProject ? { rootName: selectedThreadProject.title } : {}),
     resolve: messages,
+    vcsKind: input.vcsKind ?? null,
   });
   const selectedSectionId = resolveReviewSelectedSectionId(
     cachedSections,

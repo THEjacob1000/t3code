@@ -4130,8 +4130,6 @@
   "83297c79d5753217": "To środowisko nie jest połączone.",
   "e97081b544864b59": "Commit",
   "e7b903477a595cf7": "Push",
-  "f6a09d428343a9b9": ["Zobacz ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Utwórz ", ["shortLabel"]],
   "cdaf8495788f5c45": "Trwa akcja gita.",
   "0b2a63f4f56a2294": "Status gita jest niedostępny.",
   "09afcdf63ff36582": [
@@ -4147,7 +4145,6 @@
     ]
   ],
   "c8d546b7a4352f76": "Commit i push",
-  "8606cf0257c46069": ["Commit, push i ", ["shortLabel"]],
   "f6aa056be674d440": [
     [
       "kind",
@@ -4156,7 +4153,6 @@
     ]
   ],
   "874f580f14f98712": "Brak lokalnych commitów do wypchnięcia.",
-  "b13035c4c3e6ccae": ["Push i utwórz ", ["shortLabel"]],
   "1c62465168172651": "Synchronizuj gałąź",
   "a4cec41b7334e4c0": "Gałąź rozbiegła się z upstreamem. Najpierw zrób rebase/scal.",
   "ffc50cdf55ade72c": "Pull",
@@ -4182,55 +4178,11 @@
     ]
   ],
   "4fd533f92a56594a": [["kind", "select", { "generic": "Dodaj zdalne „origin” przed utworzeniem zgłoszenia zmiany.", "mr": "Dodaj zdalne „origin” przed utworzeniem MR.", "other": ["Dodaj zdalne „origin” przed utworzeniem ", ["changeRequest"], "."], "pr": "Dodaj zdalne „origin” przed utworzeniem PR." }]],
-  "9e63c7a3ca9ae59d": [["kind", "select", { "generic": "Brak lokalnych commitów do umieszczenia w zgłoszeniu zmiany.", "mr": "Brak lokalnych commitów do umieszczenia w MR.", "other": ["Brak lokalnych commitów do umieszczenia w ", ["changeRequest"], "."], "pr": "Brak lokalnych commitów do umieszczenia w PR." }]],
-  "4fcad24f8b86e331": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "Gałąź jest za upstreamem. Zrób pull/rebase przed utworzeniem zgłoszenia zmiany.",
-        "mr": "Gałąź jest za upstreamem. Zrób pull/rebase przed utworzeniem MR.",
-        "other": ["Gałąź jest za upstreamem. Zrób pull/rebase przed utworzeniem ", ["changeRequest"], "."],
-        "pr": "Gałąź jest za upstreamem. Zrób pull/rebase przed utworzeniem PR."
-      }
-    ]
-  ],
   "c81b5fc1ee2bc0e6": ["Utworzenie ", ["shortLabel"], " jest obecnie niedostępne."],
-  "bc98e8d56c68de29": "Commit i push na domyślną gałąź?",
   "db2ab9179ba7afa9": "Nie udało się zatrzymać serwera",
   "09756246b4f00416": ["Zatrzymaj localhost:", ["port"]],
-  "7421576012c25066": ["Ta akcja zcommituje i wypchnie zmiany na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."],
   "cf48122cc0de72b7": ["Commit i push na ", ["branch"]],
-  "c6a62a801b7b9054": "Push na domyślną gałąź?",
-  "01717a8c21b9b8f8": ["Ta akcja wypchnie lokalne commity na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."],
   "3e12875cfcd4c782": ["Push na ", ["branch"]],
-  "f4f6ceda3c10578f": ["Commit, push i utworzenie ", ["shortLabel"], " z domyślnej gałęzi?"],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["Ta akcja zcommituje, wypchnie i utworzy zgłoszenie zmiany na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."],
-        "mr": ["Ta akcja zcommituje, wypchnie i utworzy MR na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."],
-        "other": ["Ta akcja zcommituje, wypchnie i utworzy ", ["changeRequest"], " na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."],
-        "pr": ["Ta akcja zcommituje, wypchnie i utworzy PR na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": ["Commit, push i utwórz ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["Push i utworzenie ", ["shortLabel"], " z domyślnej gałęzi?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["Ta akcja wypchnie lokalne commity i utworzy zgłoszenie zmiany na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."],
-        "mr": ["Ta akcja wypchnie lokalne commity i utworzy MR na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."],
-        "other": ["Ta akcja wypchnie lokalne commity i utworzy ", ["changeRequest"], " na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."],
-        "pr": ["Ta akcja wypchnie lokalne commity i utworzy PR na „", ["branch"], "”. Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcji i wykonać tę samą akcję tam."]
-      }
-    ]
-  ],
   "12ebc88b678d7a97": "Zgłoszeń nie można jeszcze przeglądać dla tego hosta.",
   "bee6095ec0820dd2": "Nie połączono. Dodaj swój osobisty klucz API, aby wyświetlić jego zgłoszenia.",
   "6c9e9697e0097edd": "Nie połączono. Dodaj swój token API, aby wyświetlić jego zgłoszenia.",
@@ -9204,5 +9156,148 @@
   "090873a9148d7a14": "Użyj najwyżej 48 znaków.",
   "e16b34af251301d1": "Inny motyw ma już tę nazwę.",
   "b1735c6043d3add0": ["Wpisz kolor, na przykład ", ["example"], "."],
-  "3bc863e1b606f92e": "Wklej JSON"
+  "3bc863e1b606f92e": "Wklej JSON",
+  "b329668ee463e6b0": ["Wyświetl ", ["kind", "select", { "generic": "zgłoszenie zmian", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "902f8c82a3c77c43": ["Utwórz ", ["kind", "select", { "generic": "zgłoszenie zmian", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "b15000c0de465232": "Trwa akcja Jujutsu.",
+  "73daafdb087e8eba": "Zakładka jest aktualna. Nie trzeba nic robić.",
+  "d79e02ebb121954e": ["Commit, push i ", ["kind", "select", { "generic": "zgłoszenie zmian", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "c81b748d11429657": "Opublikuj repozytorium",
+  "aa2dd5c6260c6dee": "Brak lokalnych zmian do wypchnięcia.",
+  "7fafa2cd536434c0": "Synchronizuj zakładkę",
+  "6078e9c80c32167c": "Synchronizuj ref",
+  "33358ecd84844f08": "Zakładka rozbiegła się z upstream. Najpierw zrób rebase/merge.",
+  "4e69fa7ae1b8aaa8": ["Push i utwórz ", ["kind", "select", { "generic": "zgłoszenie zmian", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "9a867fbbd2446ec7": "Kopia robocza nie ma zmian. Wprowadź zmiany przed commitowaniem.",
+  "12e0c97dee56c7cb": "W workspace nie ma zmian. Wprowadź zmiany przed commitowaniem.",
+  "12c28f25fda3cf43": ["Brak zakładki: utwórz ją przed pushem lub otwarciem ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "merge requesta", "other": [["request"]], "pr": "pull requesta" }], "."],
+  "5760f69f95121c4e": ["Utwórz i checkoutnij refa przed pushem lub otwarciem ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "merge requesta", "other": [["request"]], "pr": "pull requesta" }], "."],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      { "generic": "Brak zakładki: utwórz ją przed pushem lub otwarciem zgłoszenia zmian.", "mr": "Brak zakładki: utwórz ją przed pushem lub otwarciem MR.", "other": ["Brak zakładki: utwórz ją przed pushem lub otwarciem ", ["changeRequest"], "."], "pr": "Brak zakładki: utwórz ją przed pushem lub otwarciem PR." }
+    ]
+  ],
+  "44d9c3aed08dc908": "Brak zakładki: utwórz ją przed pushem.",
+  "fc9af00a3347422a": "Odłączony HEAD: przed pushem checkoutnij gałąź.",
+  "767a8e43033f7de9": "Zcommituj lokalne zmiany przed pushem.",
+  "55f9dfb5073537e7": "Zakładka jest w tyle za upstream. Zrób pull/rebase przed pushem.",
+  "2a156d66a0912206": ["Brak zakładki: utwórz ją przed utworzeniem ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "merge requesta", "other": [["request"]], "pr": "pull requesta" }], "."],
+  "a57fdfbc0310f724": ["Odłączony HEAD: przed utworzeniem ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "merge requesta", "other": [["request"]], "pr": "pull requesta" }], " checkoutnij gałąź."],
+  "2b682194bb62d2e0": [["kind", "select", { "generic": "Brak zakładki: utwórz ją przed utworzeniem zgłoszenia zmian.", "mr": "Brak zakładki: utwórz ją przed utworzeniem MR.", "other": ["Brak zakładki: utwórz ją przed utworzeniem ", ["changeRequest"], "."], "pr": "Brak zakładki: utwórz ją przed utworzeniem PR." }]],
+  "54103404ba692c41": ["Dodaj remote \"origin\" przed utworzeniem ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "merge requesta", "other": [["request"]], "pr": "pull requesta" }], "."],
+  "c10da66bbc5e89f8": ["Brak lokalnych ", ["vcs", "select", { "jj": "zmian", "other": "commitów" }], " do uwzględnienia w ", ["kind", "select", { "generic": "zgłoszeniu zmian", "mr": "merge requeście", "other": [["request"]], "pr": "pull requeście" }], "."],
+  "b0a323eda8ceb911": ["Brak lokalnych ", ["vcs", "select", { "jj": "zmian", "other": "commitów" }], " do uwzględnienia w ", ["kind", "select", { "generic": "zgłoszeniu zmian", "mr": "MR", "other": [["changeRequest"]], "pr": "PR" }], "."],
+  "7c61b554558428e9": [["vcs", "select", { "jj": "Zakładka", "other": "Gałąź" }], " jest w tyle za upstream. Zrób pull/rebase przed utworzeniem ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "merge requesta", "other": [["request"]], "pr": "pull requesta" }], "."],
+  "2dcf16a598378967": [["vcs", "select", { "jj": "Zakładka", "other": "Gałąź" }], " jest w tyle za upstream. Zrób pull/rebase przed utworzeniem ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "MR", "other": [["changeRequest"]], "pr": "PR" }], "."],
+  "afb00218ccdc6984": ["Commit, push i utworzenie ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " z domyślnej ", ["refKind", "select", { "bookmark": "zakładki", "other": "gałęzi", "ref": "referencji" }], "?"],
+  "bf9210c00a6409b5": ["Push i utworzenie ", ["kind", "select", { "generic": "zgłoszenia zmian", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " z domyślnej ", ["refKind", "select", { "bookmark": "zakładki", "other": "gałęzi", "ref": "referencji" }], "?"],
+  "a3820ced827991ef": ["Commit i push na domyślną ", ["refKind", "select", { "bookmark": "zakładkę", "other": "gałąź", "ref": "referencję" }], "?"],
+  "2e70188d88a2cf1a": ["Push na domyślną ", ["refKind", "select", { "bookmark": "zakładkę", "other": "gałąź", "ref": "referencję" }], "?"],
+  "b4758a5767dd0105": [
+    "To działanie zcommituje, wypchnie i utworzy ",
+    ["request", "select", { "long": [["kind", "select", { "generic": "zgłoszenie zmian", "mr": "merge requesta", "other": [["requestNoun"]], "pr": "pull requesta" }]], "other": [["kind", "select", { "generic": "zgłoszenie zmian", "mr": "MR", "other": [["requestWithArticle"]], "pr": "PR" }]] }],
+    " na \"",
+    ["branch"],
+    "\"."
+  ],
+  "a2482e9f7a74cc47": [
+    "Ta akcja wypchnie lokalne ",
+    ["vcs", "select", { "jj": "zmiany", "other": "commity" }],
+    " i utworzy ",
+    ["request", "select", { "long": [["kind", "select", { "generic": "zgłoszenie zmian", "mr": "merge requesta", "other": [["requestNoun"]], "pr": "pull requesta" }]], "other": [["kind", "select", { "generic": "zgłoszenie zmian", "mr": "MR", "other": [["requestWithArticle"]], "pr": "PR" }]] }],
+    " na \"",
+    ["branch"],
+    "\"."
+  ],
+  "d5468b49254a166a": ["Ta akcja zcommituje i wypchnie zmiany na \"", ["branch"], "\"."],
+  "1def5c6cf5c1fef0": ["Ta akcja wypchnie lokalne zmiany na \"", ["branch"], "\"."],
+  "1c7dd615a07f9225": ["Ta akcja wypchnie lokalne commity na \"", ["branch"], "\"."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "Możesz kontynuować na tej zakładce albo utworzyć zakładkę funkcjonalności i wykonać tę samą akcję tam.",
+        "other": "Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam.",
+        "ref": "Możesz kontynuować na tej referencji albo utworzyć referencję funkcjonalności i wykonać tę samą akcję tam."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": ["Commit, push i utwórz ", ["kind", "select", { "generic": "zgłoszenie zmian", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "e014317329d3cd9a": ["Nie ma zmian do zcommitowania, więc nie można nazwać zakładki funkcjonalności. Utwórz zakładkę samodzielnie lub kontynuuj na ", ["branch"], "."],
+  "4baef1042216985d": ["Nie ma zmian do zcommitowania, więc nie można nazwać gałęzi funkcjonalności. Utwórz gałąź samodzielnie lub kontynuuj na ", ["branch"], "."],
+  "84dcdb4105742ccf": ["To działanie nie zcommituje Twoich zmian, więc nie można nazwać gałęzi funkcjonalności. Utwórz gałąź samodzielnie lub kontynuuj na ", ["branch"], "."],
+  "9017233b3f82122c": "Zakładka",
+  "2b9e386444921021": "Przełączanie zakładki",
+  "8e33d4954f95bafe": "Tworzenie zakładki",
+  "bfc92da437152da5": "Tworzenie workspace",
+  "cfe42a0870a66989": "Względem zakładki bazowej",
+  "3084fd3b8658047f": "Kopia robocza",
+  "2b362f89b0c7cc02": "Zmiany w kopii roboczej",
+  "9bfc203d9ca75f3b": "Zakładka bazowa niedostępna",
+  "a5aa8316181a45c8": "Nie udało się przełączyć zakładki",
+  "86ecd602ddfb6da7": "Nie udało się przełączyć zakładki.",
+  "88cf597b78645bdf": "Zakładka",
+  "c426978fb66c89f9": "Znajdź zakładkę",
+  "65a2b0f9c15ee7eb": "Wyczyść wyszukiwanie zakładek",
+  "a87851a6249ac8e0": "Wczytywanie zakładek…",
+  "41bd6135dcf849d6": "Brak pasujących zakładek",
+  "d81e2f41b8395216": "Brak dostępnych zakładek",
+  "29fdba73f0886653": "Wybierz zakładkę bazową przed utworzeniem workspace.",
+  "6650848e98b37b95": "Przełącza na nowy workspace",
+  "2e7ee35b72d34aae": "Przełącza na bieżącą kopię roboczą",
+  "36929ad72f37498e": ["Zakładka bazowa: ", ["bookmark"]],
+  "e30db105bfe798d5": ["Zakładka: ", ["bookmark"]],
+  "cccd903e36cbc6b2": "Brak zakładki",
+  "872428ab749eef57": "Jujutsu niedostępny",
+  "edd859b4fe8a5a6a": "Kontrolki Jujutsu",
+  "12c1c634d8c79131": "Diffy tur i zmiany w workspace",
+  "a2b645420155fd85": "Commit, zakładki, repozytoria",
+  "80603c8403b5792d": "Commit, pliki, zakładki",
+  "93c8835b6285fb9c": "Zamknij powiadomienie o zastępczym repozytorium",
+  "9cdc47e548dd330a": "Nowy workspace",
+  "5a62c0033b61dd88": "Bieżący workspace",
+  "cd11632eaf78e43a": "Bieżąca kopia robocza",
+  "15d4782af21c102c": "Wybierz zakładkę",
+  "595e34e2fb4687cd": "workspace",
+  "30189d8a2711dc6a": "Sprawdź projekt i zakładkę bazową",
+  "34eeb172f9757631": "Pobieranie zakładki bazowej",
+  "cbd1d9c9026f148c": "Konfigurowanie workspace…",
+  "8f1c1373dba46605": "Konfiguracja workspace anulowana",
+  "e475e9baface1801": "Konfiguracja workspace nie powiodła się",
+  "263179aed256fd5e": "Workspace gotowy",
+  "fc00391641bc5c6a": "Konfiguracja workspace",
+  "e879cb315a562b25": "Szczegóły konfiguracji workspace",
+  "cf769ef68b305a8b": "Workspace gotowy, skrypt konfiguracji nie powiódł się",
+  "b47f52380c0d3cd1": "Anuluj konfigurację workspace",
+  "6a03cecd83a7af25": "Nazywanie zakładek workspace",
+  "52d62fd240a55915": "Dodaj swój prefiks do wygenerowanej nazwy zakładki.",
+  "ddf3a898632f1ae2": "Prefiks zakładki",
+  "bc7981e855bb22dc": "Instrukcje nazywania zakładek",
+  "9994100324bee7a1": "Zakładki i workspace",
+  "7c3294e6e02d8f24": "Nowa zakładka",
+  "26d95ea8c2758481": "Nazwa nowej zakładki",
+  "6dace5c5a4649558": "Utwórz i przełącz",
+  "e6dc15ea696d2600": "Zakładka bazowa workspace",
+  "7d99c2fe45d9a940": "Nazewnictwo zakładek workspace",
+  "953a39483d2b1317": "Utwórz workspace",
+  "b41b9edc8d9c8ce9": "Istniejące zakładki",
+  "b696dd3e62b4a8c1": "Wczytywanie zakładek...",
+  "e82590936bd299ce": "Nie znaleziono lokalnych zakładek.",
+  "0c46dc37f3314a7e": "Aktywna w tym wątku",
+  "ce203198388bce12": "Aktywna w innym workspace",
+  "30f982c224ef0702": "Domyślna zakładka",
+  "2cda0bcf00315765": "Lokalna zakładka",
+  "71d4c57bc8ca7c01": "(brak zakładki)",
+  "1201e0a695dc71d1": "Commit na nowej zakładce",
+  "6b1f64f80b56431a": "Jujutsu nie uruchamia hooków Git.",
+  "7c3e178b06179075": "Jesteś na domyślnej zakładce. Możesz utworzyć nową zakładkę przy commitowaniu.",
+  "1b8c003e9de4dffd": "Wykonać działanie na domyślnej zakładce?",
+  "a18948828f1b8b7a": "Przełącz na zakładkę funkcji i kontynuuj",
+  "70f451940289feed": "Sprawdź zmiany w workspace i diffy tur",
+  "78728278e4eef68d": "Przełącz zakładkę, utwórz zakładkę albo przejdź do workspace",
+  "4c04e791ab206687": "Wyświetl zakładki i workspace",
+  "0206894db6a3e678": "Zakładka bazowa"
 }

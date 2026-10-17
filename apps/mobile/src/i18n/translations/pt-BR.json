@@ -3851,8 +3851,6 @@
   "83297c79d5753217": "Este ambiente não está conectado.",
   "e97081b544864b59": "Fazer commit",
   "e7b903477a595cf7": "Fazer push",
-  "f6a09d428343a9b9": ["Ver ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Criar ", ["shortLabel"]],
   "cdaf8495788f5c45": "Ação do Git em andamento.",
   "0b2a63f4f56a2294": "O status do Git não está disponível.",
   "09afcdf63ff36582": [
@@ -3868,7 +3866,6 @@
     ]
   ],
   "c8d546b7a4352f76": "Commit e push",
-  "8606cf0257c46069": ["Commit, push e ", ["shortLabel"]],
   "f6aa056be674d440": [
     [
       "kind",
@@ -3884,7 +3881,6 @@
   "874f580f14f98712": "Nenhum commit local para enviar.",
   "db2ab9179ba7afa9": "Não foi possível parar o servidor",
   "09756246b4f00416": ["Parar localhost:", ["port"]],
-  "b13035c4c3e6ccae": ["Push e criar ", ["shortLabel"]],
   "1c62465168172651": "Sincronizar branch",
   "a4cec41b7334e4c0": "O branch divergiu do upstream. Faça rebase/merge primeiro.",
   "ffc50cdf55ade72c": "Fazer pull",
@@ -3916,53 +3912,9 @@
       { "generic": "Adicione um remote \"origin\" antes de criar uma solicitação de alteração.", "mr": "Adicione um remote \"origin\" antes de criar um MR.", "other": ["Adicione um remote \"origin\" antes de criar ", ["changeRequest"], "."], "pr": "Adicione um remote \"origin\" antes de criar um PR." }
     ]
   ],
-  "9e63c7a3ca9ae59d": [["kind", "select", { "generic": "Não há commits locais para incluir em uma solicitação de alteração.", "mr": "Não há commits locais para incluir em um MR.", "other": ["Não há commits locais para incluir em ", ["changeRequest"], "."], "pr": "Não há commits locais para incluir em um PR." }]],
-  "4fcad24f8b86e331": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "O branch está atrás do upstream. Faça pull/rebase antes de criar uma solicitação de alteração.",
-        "mr": "O branch está atrás do upstream. Faça pull/rebase antes de criar um MR.",
-        "other": ["O branch está atrás do upstream. Faça pull/rebase antes de criar ", ["changeRequest"], "."],
-        "pr": "O branch está atrás do upstream. Faça pull/rebase antes de criar um PR."
-      }
-    ]
-  ],
   "c81b5fc1ee2bc0e6": ["Criar ", ["shortLabel"], " não está disponível no momento."],
-  "bc98e8d56c68de29": "Fazer commit e push no branch padrão?",
-  "7421576012c25066": ["Esta ação vai fazer commit e push das alterações em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."],
   "cf48122cc0de72b7": ["Commit e push em ", ["branch"]],
-  "c6a62a801b7b9054": "Fazer push no branch padrão?",
-  "01717a8c21b9b8f8": ["Esta ação vai fazer push dos commits locais em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."],
   "3e12875cfcd4c782": ["Push em ", ["branch"]],
-  "f4f6ceda3c10578f": ["Fazer commit, push e criar ", ["shortLabel"], " a partir do branch padrão?"],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["Esta ação vai fazer commit, push e criar uma solicitação de alteração em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."],
-        "mr": ["Esta ação vai fazer commit, push e criar um MR em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."],
-        "other": ["Esta ação vai fazer commit, push e criar ", ["changeRequest"], " em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."],
-        "pr": ["Esta ação vai fazer commit, push e criar um PR em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": ["Commit, push e criar ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["Fazer push e criar ", ["shortLabel"], " a partir do branch padrão?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["Esta ação vai fazer push dos commits locais e criar uma solicitação de alteração em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."],
-        "mr": ["Esta ação vai fazer push dos commits locais e criar um MR em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."],
-        "other": ["Esta ação vai fazer push dos commits locais e criar ", ["changeRequest"], " em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."],
-        "pr": ["Esta ação vai fazer push dos commits locais e criar um PR em \"", ["branch"], "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."]
-      }
-    ]
-  ],
   "12ebc88b678d7a97": "Ainda não é possível navegar pelas issues deste host.",
   "bee6095ec0820dd2": "Não conectado. Adicione sua chave de API pessoal para listar as issues.",
   "6c9e9697e0097edd": "Não conectado. Adicione seu token de API para listar as issues.",
@@ -8526,5 +8478,167 @@
   "090873a9148d7a14": "Use no máximo 48 caracteres.",
   "e16b34af251301d1": "Outro tema já tem este nome.",
   "b1735c6043d3add0": ["Insira uma cor, como ", ["example"], "."],
-  "3bc863e1b606f92e": "Colar JSON"
+  "3bc863e1b606f92e": "Colar JSON",
+  "b329668ee463e6b0": ["Ver ", ["kind", "select", { "generic": "solicitação de alteração", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "902f8c82a3c77c43": ["Criar ", ["kind", "select", { "generic": "solicitação de alteração", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "b15000c0de465232": "Ação do Jujutsu em andamento.",
+  "73daafdb087e8eba": "O bookmark está atualizado. Nenhuma ação necessária.",
+  "d79e02ebb121954e": ["Commit, push e ", ["kind", "select", { "generic": "solicitação de alteração", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "c81b748d11429657": "Publicar repositório",
+  "aa2dd5c6260c6dee": "Nenhuma alteração local para fazer push.",
+  "7fafa2cd536434c0": "Sincronizar bookmark",
+  "6078e9c80c32167c": "Sincronizar ref",
+  "33358ecd84844f08": "O bookmark divergiu do upstream. Faça rebase/merge primeiro.",
+  "4e69fa7ae1b8aaa8": ["Push e criar ", ["kind", "select", { "generic": "solicitação de alteração", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "9a867fbbd2446ec7": "A cópia de trabalho está limpa. Faça alterações antes de fazer commit.",
+  "12e0c97dee56c7cb": "O workspace está limpo. Faça alterações antes de fazer commit.",
+  "12c28f25fda3cf43": ["Nenhum bookmark aqui: crie um antes de fazer push ou abrir ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["request"]], "pr": "um pull request" }], "."],
+  "5760f69f95121c4e": ["Crie uma ref e faça checkout dela antes de fazer push ou abrir ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["request"]], "pr": "um pull request" }], "."],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Nenhum bookmark aqui: crie um antes de fazer push ou abrir uma solicitação de alteração.",
+        "mr": "Nenhum bookmark aqui: crie um antes de fazer push ou abrir um MR.",
+        "other": ["Nenhum bookmark aqui: crie um antes de fazer push ou abrir ", ["changeRequest"], "."],
+        "pr": "Nenhum bookmark aqui: crie um antes de fazer push ou abrir um PR."
+      }
+    ]
+  ],
+  "44d9c3aed08dc908": "Nenhum bookmark aqui: crie um antes de fazer push.",
+  "fc9af00a3347422a": "HEAD desanexado: faça checkout de um branch antes de fazer push.",
+  "767a8e43033f7de9": "Faça commit das alterações locais antes de fazer push.",
+  "55f9dfb5073537e7": "O bookmark está atrás do upstream. Faça pull/rebase antes de fazer push.",
+  "2a156d66a0912206": ["Nenhum bookmark aqui: crie um antes de criar ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["request"]], "pr": "um pull request" }], "."],
+  "a57fdfbc0310f724": ["HEAD desanexado: faça checkout de um branch antes de criar ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["request"]], "pr": "um pull request" }], "."],
+  "2b682194bb62d2e0": [
+    [
+      "kind",
+      "select",
+      { "generic": "Nenhum bookmark aqui: crie um antes de criar uma solicitação de alteração.", "mr": "Nenhum bookmark aqui: crie um antes de criar um MR.", "other": ["Nenhum bookmark aqui: crie um antes de criar ", ["changeRequest"], "."], "pr": "Nenhum bookmark aqui: crie um antes de criar um PR." }
+    ]
+  ],
+  "54103404ba692c41": ["Adicione um remote \"origin\" antes de criar ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["request"]], "pr": "um pull request" }], "."],
+  "c10da66bbc5e89f8": ["Nenhum", ["vcs", "select", { "jj": "a alteração local", "other": " commit local" }], " para incluir em ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["request"]], "pr": "um pull request" }], "."],
+  "b0a323eda8ceb911": ["Nenhum", ["vcs", "select", { "jj": "a alteração local", "other": " commit local" }], " para incluir em ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um MR", "other": [["changeRequest"]], "pr": "um PR" }], "."],
+  "7c61b554558428e9": ["O ", ["vcs", "select", { "jj": "bookmark", "other": "branch" }], " está atrás do upstream. Faça pull/rebase antes de criar ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["request"]], "pr": "um pull request" }], "."],
+  "2dcf16a598378967": ["O ", ["vcs", "select", { "jj": "bookmark", "other": "branch" }], " está atrás do upstream. Faça pull/rebase antes de criar ", ["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um MR", "other": [["changeRequest"]], "pr": "um PR" }], "."],
+  "afb00218ccdc6984": ["Fazer commit, push e criar ", ["kind", "select", { "generic": "solicitação de alteração", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " a partir ", ["refKind", "select", { "bookmark": "do bookmark padrão", "other": "do branch padrão", "ref": "da ref padrão" }], "?"],
+  "bf9210c00a6409b5": ["Fazer push e criar ", ["kind", "select", { "generic": "solicitação de alteração", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " a partir ", ["refKind", "select", { "bookmark": "do bookmark padrão", "other": "do branch padrão", "ref": "da ref padrão" }], "?"],
+  "a3820ced827991ef": ["Fazer commit e push ", ["refKind", "select", { "bookmark": "no bookmark padrão", "other": "no branch padrão", "ref": "na ref padrão" }], "?"],
+  "2e70188d88a2cf1a": ["Fazer push ", ["refKind", "select", { "bookmark": "no bookmark padrão", "other": "no branch padrão", "ref": "na ref padrão" }], "?"],
+  "b4758a5767dd0105": [
+    "Esta ação vai fazer commit, push e criar ",
+    [
+      "request",
+      "select",
+      { "long": [["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["requestNoun"]], "pr": "um pull request" }]], "other": [["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um MR", "other": [["requestWithArticle"]], "pr": "um PR" }]] }
+    ],
+    " em \"",
+    ["branch"],
+    "\"."
+  ],
+  "a2482e9f7a74cc47": [
+    "Esta ação vai fazer push ",
+    ["vcs", "select", { "jj": "das alterações locais", "other": "dos commits locais" }],
+    " e criar ",
+    [
+      "request",
+      "select",
+      { "long": [["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um merge request", "other": [["requestNoun"]], "pr": "um pull request" }]], "other": [["kind", "select", { "generic": "uma solicitação de alteração", "mr": "um MR", "other": [["requestWithArticle"]], "pr": "um PR" }]] }
+    ],
+    " em \"",
+    ["branch"],
+    "\"."
+  ],
+  "d5468b49254a166a": ["Esta ação vai fazer commit e push das alterações em \"", ["branch"], "\"."],
+  "1def5c6cf5c1fef0": ["Esta ação vai fazer push das alterações locais em \"", ["branch"], "\"."],
+  "1c7dd615a07f9225": ["Esta ação vai fazer push dos commits locais em \"", ["branch"], "\"."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "Você pode continuar neste bookmark ou criar um bookmark de feature e executar a mesma ação nele.",
+        "other": "Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele.",
+        "ref": "Você pode continuar nesta ref ou criar uma ref de feature e executar a mesma ação nela."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": ["Fazer commit, push e criar ", ["kind", "select", { "generic": "solicitação de alteração", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "e014317329d3cd9a": ["Não há alterações para fazer commit, então não é possível nomear um bookmark de feature. Crie um bookmark você mesmo ou continue em ", ["branch"], "."],
+  "4baef1042216985d": ["Não há alterações para fazer commit, então não é possível nomear um branch de feature. Crie um branch você mesmo ou continue em ", ["branch"], "."],
+  "84dcdb4105742ccf": ["Esta ação não faz commit das suas alterações, então não é possível nomear um branch de feature. Crie um branch você mesmo ou continue em ", ["branch"], "."],
+  "9017233b3f82122c": "Bookmark",
+  "2b9e386444921021": "Trocando de bookmark",
+  "8e33d4954f95bafe": "Criando bookmark",
+  "bfc92da437152da5": "Criando workspace",
+  "cfe42a0870a66989": "Em relação ao bookmark base",
+  "3084fd3b8658047f": "Cópia de trabalho",
+  "2b362f89b0c7cc02": "Alterações da cópia de trabalho",
+  "9bfc203d9ca75f3b": "Bookmark base indisponível",
+  "a5aa8316181a45c8": "Não foi possível trocar de bookmark",
+  "86ecd602ddfb6da7": "Não foi possível trocar o bookmark.",
+  "88cf597b78645bdf": "Bookmark",
+  "c426978fb66c89f9": "Encontrar um bookmark",
+  "65a2b0f9c15ee7eb": "Limpar a pesquisa de bookmarks",
+  "a87851a6249ac8e0": "Carregando bookmarks…",
+  "41bd6135dcf849d6": "Nenhum bookmark correspondente",
+  "d81e2f41b8395216": "Nenhum bookmark disponível",
+  "29fdba73f0886653": "Escolha um bookmark base antes de criar um workspace.",
+  "6650848e98b37b95": "Muda para um novo workspace",
+  "2e7ee35b72d34aae": "Muda para a cópia de trabalho atual",
+  "36929ad72f37498e": ["Bookmark base: ", ["bookmark"]],
+  "e30db105bfe798d5": ["Bookmark: ", ["bookmark"]],
+  "cccd903e36cbc6b2": "Nenhum bookmark",
+  "872428ab749eef57": "Jujutsu indisponível",
+  "edd859b4fe8a5a6a": "Controles do Jujutsu",
+  "12c1c634d8c79131": "Diffs dos turnos e alterações do workspace",
+  "a2b645420155fd85": "Commit, bookmarks, repositórios",
+  "80603c8403b5792d": "Commit, arquivos, bookmarks",
+  "93c8835b6285fb9c": "Dispensar aviso de fallback do repositório",
+  "9cdc47e548dd330a": "Novo workspace",
+  "5a62c0033b61dd88": "Workspace atual",
+  "cd11632eaf78e43a": "Cópia de trabalho atual",
+  "15d4782af21c102c": "Escolher bookmark",
+  "595e34e2fb4687cd": "workspace",
+  "30189d8a2711dc6a": "Verificar o projeto e o bookmark base",
+  "34eeb172f9757631": "Buscar o bookmark base",
+  "cbd1d9c9026f148c": "Configurando o workspace…",
+  "8f1c1373dba46605": "Configuração do workspace cancelada",
+  "e475e9baface1801": "Falha ao configurar o workspace",
+  "263179aed256fd5e": "Workspace pronto",
+  "fc00391641bc5c6a": "Configuração do workspace",
+  "e879cb315a562b25": "Detalhes da configuração do workspace",
+  "cf769ef68b305a8b": "Workspace pronto, falha no script de configuração",
+  "b47f52380c0d3cd1": "Cancelar configuração do workspace",
+  "6a03cecd83a7af25": "Nomes de bookmark dos workspaces",
+  "52d62fd240a55915": "Adicione seu prefixo ao nome de bookmark gerado.",
+  "ddf3a898632f1ae2": "Prefixo do bookmark",
+  "bc7981e855bb22dc": "Instruções para nomear bookmarks",
+  "9994100324bee7a1": "Bookmarks e workspaces",
+  "7c3294e6e02d8f24": "Novo bookmark",
+  "26d95ea8c2758481": "Nome do novo bookmark",
+  "6dace5c5a4649558": "Criar e trocar",
+  "e6dc15ea696d2600": "Bookmark base do workspace",
+  "7d99c2fe45d9a940": "Nomes de bookmark dos workspaces",
+  "953a39483d2b1317": "Criar workspace",
+  "b41b9edc8d9c8ce9": "Bookmarks existentes",
+  "b696dd3e62b4a8c1": "Carregando bookmarks...",
+  "e82590936bd299ce": "Nenhum bookmark local encontrado.",
+  "0c46dc37f3314a7e": "Ativo nesta conversa",
+  "ce203198388bce12": "Ativo em outro workspace",
+  "30f982c224ef0702": "Bookmark padrão",
+  "2cda0bcf00315765": "Bookmark local",
+  "71d4c57bc8ca7c01": "(sem bookmark)",
+  "1201e0a695dc71d1": "Fazer commit em um novo bookmark",
+  "6b1f64f80b56431a": "O Jujutsu não executa hooks do Git.",
+  "7c3e178b06179075": "Você está no bookmark padrão. Você pode criar um novo bookmark ao fazer commit.",
+  "1b8c003e9de4dffd": "Executar a ação no bookmark padrão?",
+  "a18948828f1b8b7a": "Trocar para um bookmark de funcionalidade e continuar",
+  "70f451940289feed": "Inspecione as alterações do workspace e os diffs dos turnos",
+  "78728278e4eef68d": "Troque de bookmark, crie um bookmark ou mude para um workspace",
+  "4c04e791ab206687": "Ver bookmarks e workspaces",
+  "0206894db6a3e678": "Bookmark base"
 }

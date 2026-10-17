@@ -33,6 +33,7 @@ import { use, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useVcsTerminology, VcsTerminologyContext } from "../../state/vcs";
 import { AppBar } from "../../components/ui/AppBar";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { SheetPane } from "../../components/ui/SheetPane";
@@ -331,6 +332,12 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
       projectsById.set(project.id, project);
     }
   }
+  const terminology = useVcsTerminology(
+    target.environmentId,
+    parentShell?.worktreePath ??
+      (parentShell ? projectsById.get(parentShell.projectId)?.workspaceRoot : null) ??
+      null,
+  );
   const shellsById = new Map<ThreadId, OrchestrationV2ThreadShell>();
   if (parentShell !== null) shellsById.set(parentShell.id, parentShell);
   for (const shell of descendantShells) {
@@ -502,7 +509,9 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
     return (
       <SheetPane surface="screen">
         <AppBar title={gt`Agents`} subtitle={subtitle} />
-        <ScreenContent insetHorizontal>{content}</ScreenContent>
+        <ScreenContent insetHorizontal>
+          <VcsTerminologyContext value={terminology}>{content}</VcsTerminologyContext>
+        </ScreenContent>
       </SheetPane>
     );
   }
@@ -510,7 +519,9 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
   return (
     <View collapsable={false} className="flex-1 bg-sheet">
       <SheetHeader title={gt`Agents`} subtitle={subtitle} onClose={() => navigation.goBack()} />
-      <ScreenContent>{content}</ScreenContent>
+      <ScreenContent>
+        <VcsTerminologyContext value={terminology}>{content}</VcsTerminologyContext>
+      </ScreenContent>
     </View>
   );
 }

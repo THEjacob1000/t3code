@@ -5,6 +5,7 @@ import {
   workEntryIconName,
 } from "@t3tools/client-runtime/work-log/entry-icon";
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
+import { VcsTerminologyContext } from "../../state/vcs";
 import type { ToolActivityIcon } from "@t3tools/contracts/providerRuntime";
 import type { WorktreeSetupSnapshot } from "@t3tools/contracts/worktreeSetup";
 import {
@@ -402,12 +403,17 @@ export function WorkDisclosure({
 
 export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "working" }> }) {
   const { onToggleWorkGroup } = use(TimelineRowCtx);
+  const { workspaceNoun } = use(VcsTerminologyContext);
   const { isCompacting, isPreparingWorktree, backgroundWorktreeSetup } =
     use(TimelineRowActivityCtx);
   const compacting = row.compacting === true || isCompacting;
   const shimmer = isPreparingWorktree || compacting;
   const label = isPreparingWorktree ? (
-    <T>Setting up worktree…</T>
+    workspaceNoun === "workspace" ? (
+      <T>Setting up workspace…</T>
+    ) : (
+      <T>Setting up worktree…</T>
+    )
   ) : compacting ? (
     <CompactingLabel createdAt={row.createdAt} />
   ) : row.createdAt ? (

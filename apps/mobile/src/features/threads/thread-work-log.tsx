@@ -65,6 +65,8 @@ import * as Atom from "effect/reactivity/Atom";
 import * as DateTime from "effect/DateTime";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { workspacePreparationRetryRunIds } from "@t3tools/client-runtime/state/turn-item-presentation";
+import { useProject, useThreadShell } from "../../state/entities";
+import { useVcsActionSupport } from "../../state/vcs";
 import { serverEnvironment } from "../../state/server";
 import { environmentThreadDetails, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -1017,6 +1019,15 @@ function WorkspacePreparationRetryButton(props: {
   readonly runId: RunId;
   readonly inline?: boolean;
 }) {
+  const thread = useThreadShell(scopeThreadRef(props.environmentId, props.threadId));
+  const project = useProject(
+    thread ? { environmentId: props.environmentId, projectId: thread.projectId } : null,
+  );
+  const vcsSupport = useVcsActionSupport(props.environmentId, project?.workspaceRoot ?? null);
+  const workspaceVcsSupport = useVcsActionSupport(
+    props.environmentId,
+    thread?.worktreePath ?? null,
+  );
   const retryable = useAtomValue(
     environmentThreadDetails.quietThreadAtom(scopeThreadRef(props.environmentId, props.threadId)),
     (thread) => {
@@ -1036,11 +1047,12 @@ function WorkspacePreparationRetryButton(props: {
   return (
     <View className={props.inline ? "shrink-0" : "ml-7 mt-2"}>
       <Button
-        label={gt`Retry`}
+        label={vcsSupport.unsupportedReason ?? workspaceVcsSupport.unsupportedReason ?? gt`Retry`}
         tone="secondary"
         accessibilityLabel={gt`Retry workspace preparation`}
-        disabled={busy}
+        disabled={busy || !vcsSupport.supported || !workspaceVcsSupport.supported}
         onPress={() => {
+          if (!vcsSupport.canUseVcsActions() || !workspaceVcsSupport.canUseVcsActions()) return;
           setBusy(true);
           void Haptics.selectionAsync();
           void retry({

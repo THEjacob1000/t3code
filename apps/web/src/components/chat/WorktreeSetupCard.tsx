@@ -15,8 +15,10 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 
+import type { VcsTerminology } from "@t3tools/shared/vcs";
+import { VcsTerminologyContext } from "../../state/vcs";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 import { MiddleTruncate } from "../ui/middle-truncate";
@@ -29,6 +31,7 @@ import { WorkLogRow } from "./WorkLog";
 interface WorktreeSetupCardProps {
   environmentId: EnvironmentId;
   snapshot: WorktreeSetupSnapshot;
+  terminology?: VcsTerminology;
   projectRoot?: string | undefined;
   onCancel: (() => void) | null;
   onWorkLocally: (() => void) | null;
@@ -104,34 +107,44 @@ function ShimmerOverlay({ children }: { children: ReactNode }) {
   );
 }
 
-function headerLabel(snapshot: WorktreeSetupSnapshot, resolve: MessageResolver): string {
+function headerLabel(
+  snapshot: WorktreeSetupSnapshot,
+  resolve: MessageResolver,
+  isJj: boolean,
+): string {
   switch (snapshot.phase) {
     case "running":
-      return resolve(msg("Setting up worktree…"));
+      return resolve(isJj ? msg("Setting up workspace…") : msg("Setting up worktree…"));
     case "done":
       return snapshot.stages.some((stage) => stage.status === "failed")
-        ? resolve(msg("Worktree ready, setup script failed"))
-        : resolve(msg("Worktree ready"));
+        ? resolve(
+            isJj
+              ? msg("Workspace ready, setup script failed")
+              : msg("Worktree ready, setup script failed"),
+          )
+        : resolve(isJj ? msg("Workspace ready") : msg("Worktree ready"));
     case "failed":
-      return resolve(msg("Worktree setup failed"));
+      return resolve(isJj ? msg("Workspace setup failed") : msg("Worktree setup failed"));
     case "cancelled":
-      return resolve(msg("Worktree setup cancelled"));
+      return resolve(isJj ? msg("Workspace setup cancelled") : msg("Worktree setup cancelled"));
   }
 }
 
 function SetupHeaderRow({
   environmentId,
   snapshot,
+  isJj,
 }: {
   environmentId: EnvironmentId;
   snapshot: WorktreeSetupSnapshot;
+  isJj: boolean;
 }) {
   const m = useMessages();
   const running = snapshot.phase === "running";
   const failed = snapshot.phase === "failed";
   const finishedWithFailedStage =
     snapshot.phase === "done" && snapshot.stages.some((stage) => stage.status === "failed");
-  const text = headerLabel(snapshot, m);
+  const text = headerLabel(snapshot, m, isJj);
   const tone = failed
     ? "text-destructive-foreground"
     : finishedWithFailedStage
@@ -171,17 +184,23 @@ function StageRow({
   setupRunning,
   setupEndedAt,
   scriptName,
+  isJj,
 }: {
   environmentId: EnvironmentId;
   stage: WorktreeSetupStage;
   setupRunning: boolean;
   setupEndedAt: string | null;
   scriptName: string | null;
+  isJj: boolean;
 }) {
   const gt = useGT();
   const m = useMessages();
   const label =
-    stage.id === "setup-script" && scriptName ? scriptName : worktreeSetupStageLabel(stage.id, m);
+    stage.id === "setup-script" && scriptName
+      ? scriptName
+      : stage.id === "fetch" && isJj
+        ? gt`Fetch base bookmark`
+        : worktreeSetupStageLabel(stage.id, m);
   const running = stage.status === "running";
   const trailing =
     stage.status === "pending"
@@ -265,7 +284,8 @@ function OutputTail({ lines, failed }: { lines: ReadonlyArray<string>; failed: b
 function SetupDetails({
   snapshot,
   projectRoot,
-}: Pick<WorktreeSetupCardProps, "snapshot" | "projectRoot">) {
+  isJj,
+}: Pick<WorktreeSetupCardProps, "snapshot" | "projectRoot"> & { isJj: boolean }) {
   return (
     <dl className="mt-1 mb-1.5 ml-8 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
       {projectRoot ? (
@@ -280,9 +300,7 @@ function SetupDetails({
       ) : null}
       {snapshot.branch ? (
         <>
-          <dt className="text-foreground/80">
-            <T>Branch</T>
-          </dt>
+          <dt className="text-foreground/80">{isJj ? <T>Bookmark</T> : <T>Branch</T>}</dt>
           <dd className="min-w-0 font-mono">
             <MiddleTruncate value={snapshot.branch} className="flex" />
           </dd>
@@ -291,7 +309,7 @@ function SetupDetails({
       {snapshot.baseRef ? (
         <>
           <dt className="text-foreground/80">
-            <T context="git base branch">Base</T>
+            {isJj ? <T context="jj base bookmark">Base</T> : <T context="git base branch">Base</T>}
           </dt>
           <dd className="min-w-0 font-mono">
             <MiddleTruncate value={snapshot.baseRef} className="flex" />
@@ -323,9 +341,11 @@ function SetupDetails({
 function CollapsedSummaryRow({
   environmentId,
   snapshot,
+  isJj,
 }: {
   environmentId: EnvironmentId;
   snapshot: WorktreeSetupSnapshot;
+  isJj: boolean;
 }) {
   const m = useMessages();
   const status: WorktreeSetupStage["status"] =
@@ -334,7 +354,7 @@ function CollapsedSummaryRow({
       : snapshot.stages.some((stage) => stage.id === "setup-script" && stage.status === "failed")
         ? "failed"
         : "done";
-  const label = headerLabel(snapshot, m);
+  const label = headerLabel(snapshot, m, isJj);
   return (
     <WorkLogRow
       data-worktree-setup-stage="summary"
@@ -362,6 +382,7 @@ function CollapsedSummaryRow({
 export function WorktreeSetupCard({
   environmentId,
   snapshot,
+  terminology,
   projectRoot,
   onCancel,
   onWorkLocally,
@@ -371,6 +392,8 @@ export function WorktreeSetupCard({
   embedded?: boolean;
 }) {
   const gt = useGT();
+  const inheritedTerminology = use(VcsTerminologyContext);
+  const isJj = (terminology ?? inheritedTerminology).workspaceNoun === "workspace";
   const running = snapshot.phase === "running";
   const checkingProject = snapshot.stages.some(
     (stage) => stage.id === "check-project" && stage.status === "running",
@@ -386,10 +409,15 @@ export function WorktreeSetupCard({
       (setupStage.status === "running" && setupStage.tail.length > 0));
 
   return (
-    <section aria-label={gt`Worktree setup`} data-worktree-setup-phase={snapshot.phase}>
-      {showHeader ? <SetupHeaderRow environmentId={environmentId} snapshot={snapshot} /> : null}
+    <section
+      aria-label={isJj ? gt`Workspace setup` : gt`Worktree setup`}
+      data-worktree-setup-phase={snapshot.phase}
+    >
+      {showHeader ? (
+        <SetupHeaderRow environmentId={environmentId} snapshot={snapshot} isJj={isJj} />
+      ) : null}
       {collapsed ? (
-        <CollapsedSummaryRow environmentId={environmentId} snapshot={snapshot} />
+        <CollapsedSummaryRow environmentId={environmentId} snapshot={snapshot} isJj={isJj} />
       ) : (
         <div className={showHeader ? "pt-1.5" : undefined}>
           {snapshot.stages.map((stage) => (
@@ -397,6 +425,7 @@ export function WorktreeSetupCard({
               <StageRow
                 environmentId={environmentId}
                 stage={stage}
+                isJj={isJj}
                 setupRunning={running}
                 setupEndedAt={snapshot.endedAt}
                 scriptName={snapshot.setupScript?.name ?? null}
@@ -447,6 +476,7 @@ export function WorktreeSetupCard({
         <>
           <SetupDetails
             snapshot={snapshot}
+            isJj={isJj}
             projectRoot={checkingProject ? projectRoot : undefined}
           />
           {collapsed && setupStage?.status === "failed" ? (

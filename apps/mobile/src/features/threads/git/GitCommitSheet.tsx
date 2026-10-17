@@ -54,7 +54,8 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
   const selectedThreadCwd = repository?.cwd ?? threadWorktree.selectedThreadCwd;
   const gitState = useSelectedThreadGitState(repository);
   const gitActions = useSelectedThreadGitActions(repository);
-  const { canWriteSourceControl, canCreateFeatureBranch } = gitActions;
+  const { canWriteSourceControl, canCreateFeatureBranch, vcsUnsupportedReason } = gitActions;
+  const usesBookmarks = gitState.vcsTerminology.refNoun === "bookmark";
 
   const slimGitStatus = useEnvironmentQuery(
     selectedThread !== null && selectedThreadCwd !== null
@@ -199,7 +200,9 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
           title={gt`Commit changes`}
           subtitle={[
             repository?.name,
-            commitStatus !== null ? (commitStatus.refName ?? gt`(detached HEAD)`) : null,
+            commitStatus !== null
+              ? (commitStatus.refName ?? (usesBookmarks ? gt`(no bookmark)` : gt`(detached HEAD)`))
+              : null,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -212,9 +215,23 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
       automaticallyAdjustKeyboardInsets
       contentContainerClassName="px-5 pt-4 gap-5"
     >
+      {vcsUnsupportedReason ? (
+        <Text accessibilityRole="alert" className="text-sm text-warning-foreground">
+          {vcsUnsupportedReason}
+        </Text>
+      ) : null}
+      {usesBookmarks ? (
+        <Text className="text-xs leading-normal text-foreground-muted">
+          <T>Jujutsu does not run Git hooks.</T>
+        </Text>
+      ) : null}
       {isDefaultRef ? (
         <Text className="text-sm text-warning-foreground">
-          <T>You’re on the default branch. You can create a new branch when committing.</T>
+          {usesBookmarks ? (
+            <T>You’re on the default bookmark. You can create a new bookmark when committing.</T>
+          ) : (
+            <T>You’re on the default branch. You can create a new branch when committing.</T>
+          )}
         </Text>
       ) : null}
       <View className="gap-2">
@@ -374,7 +391,7 @@ export function GitCommitSheet(props: GitCommitSheetProps) {
           onPress={() => void runCommitAction(false)}
         />
         <Button
-          label={gt`Commit on a new branch`}
+          label={usesBookmarks ? gt`Commit on new bookmark` : gt`Commit on a new branch`}
           icon="arrow.branch"
           tone="text"
           fullWidth

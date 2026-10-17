@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { dedupeRemoteBranchesWithLocalMatches } from "@t3tools/shared/git";
 
 import { useBranches } from "./queries";
+import { useVcsTerminology } from "./vcs";
 import { useVcsActionState } from "./use-vcs-action-state";
 import type { GitRepositoryTarget } from "./thread-git-target";
 import { useThreadSelection } from "./use-thread-selection";
@@ -39,6 +40,11 @@ export function useSelectedThreadGitState(repository?: GitRepositoryTarget) {
 
   return {
     gitOperationLabel: vcsActionLabelText(gitActionState, messages),
+    vcsTerminology: useVcsTerminology(
+      selectedThread?.environmentId ?? null,
+      selectedThreadCwd,
+      true,
+    ),
     selectedThreadBranches,
   };
 }

@@ -4,7 +4,9 @@ import type { ChangeTypes, FileDiffMetadata } from "@pierre/diffs/types";
 import { createReviewMetadataCache } from "@t3tools/client-runtime/review-diff-reuse";
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
 import { turnChanges, turnHasChanges } from "@t3tools/client-runtime/state/thread-repositories";
+import { getVcsTerminology, type VcsTerminology } from "@t3tools/shared/vcs";
 import type { ReviewDiffPreviewSource } from "@t3tools/contracts/review";
+import type { VcsDriverKind } from "@t3tools/contracts/vcs";
 import { quoteGitPatchPath } from "@t3tools/shared/gitPatchPath";
 import * as Arr from "effect/Array";
 import * as Function from "effect/Function";
@@ -194,14 +196,24 @@ const readyCheckpointOrder = Order.make<ThreadCheckpointSummary>(
   compareCheckpointTurnCountDescending,
 );
 
-function gitSubtitle(section: ReviewDiffPreviewSource, resolve: MessageResolver): string | null {
+function gitSubtitle(
+  section: ReviewDiffPreviewSource,
+  resolve: MessageResolver,
+  terminology: VcsTerminology,
+): string | null {
   if (section.kind === "working-tree") {
-    return resolve(UNCOMMITTED_SUBTITLE);
+    return resolve(
+      terminology.preserveReviewSectionTitles ? msg("Working copy changes") : UNCOMMITTED_SUBTITLE,
+    );
   }
   if (section.baseRef) {
     return `${section.baseRef} ... ${section.headRef ?? "HEAD"}`;
   }
-  return resolve(msg("Base branch unavailable"));
+  return resolve(
+    terminology.preserveReviewSectionTitles
+      ? msg("Base bookmark unavailable")
+      : msg("Base branch unavailable"),
+  );
 }
 
 function stripTrailingNewline(value: string): string {
@@ -602,9 +614,11 @@ export function buildReviewSectionItems(input: {
   readonly gitSectionStates: Readonly<Record<ReviewGitSectionKind, "loading" | "failed" | null>>;
   /** Names the thread folder's own files beside its repositories. */
   readonly rootName?: string;
+  readonly vcsKind?: VcsDriverKind | null;
   readonly resolve?: MessageResolver;
 }): ReadonlyArray<ReviewSectionItem> {
   const resolve = input.resolve ?? mSource;
+  const terminology = getVcsTerminology(input.vcsKind);
   const turnItems = getReadyReviewCheckpoints(input.checkpoints).map<ReviewSectionItem>(
     (checkpoint) => {
       const id = getReviewSectionIdForCheckpoint(checkpoint);
@@ -635,7 +649,7 @@ export function buildReviewSectionItems(input: {
           id: `git:${kind}`,
           kind,
           title: section.title,
-          subtitle: gitSubtitle(section, resolve),
+          subtitle: gitSubtitle(section, resolve, terminology),
           diff: section.diff,
           source: section,
           ...(section.files ? { files: section.files } : {}),
@@ -651,7 +665,13 @@ export function buildReviewSectionItems(input: {
           {
             id: `git:${kind}`,
             kind,
-            title: resolve(GIT_PLACEHOLDER_TITLES[kind]),
+            title: resolve(
+              terminology.preserveReviewSectionTitles
+                ? kind === "working-tree"
+                  ? msg("Working copy")
+                  : msg("Against base bookmark")
+                : GIT_PLACEHOLDER_TITLES[kind],
+            ),
             subtitle: null,
             diff: null,
             isLoading: state === "loading",

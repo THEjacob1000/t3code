@@ -1,3 +1,4 @@
+import { vcsOperationErrorMessage } from "@t3tools/client-runtime/errors";
 import { CommandId, type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -132,7 +133,7 @@ export async function startFanoutThread(input: {
       stackedThreadToast({
         type: "error",
         title: m(msg`Could not start ${{ model: input.model }}`),
-        description: error instanceof Error ? error.message : m(msg("Failed to send message.")),
+        description: vcsOperationErrorMessage(error, m(msg("Failed to send message."))),
         ...(retainedThreadId
           ? {
               timeout: 0,

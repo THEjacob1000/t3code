@@ -892,8 +892,6 @@
   "83297c79d5753217": "Diese Umgebung ist nicht verbunden.",
   "e97081b544864b59": "Committen",
   "e7b903477a595cf7": "Pushen",
-  "f6a09d428343a9b9": [["shortLabel"], " anzeigen"],
-  "2143520ca11ac13e": [["shortLabel"], " erstellen"],
   "cdaf8495788f5c45": "Git-Aktion läuft.",
   "0b2a63f4f56a2294": "Git-Status ist nicht verfügbar.",
   "09afcdf63ff36582": [
@@ -909,7 +907,6 @@
     ]
   ],
   "c8d546b7a4352f76": "Committen & pushen",
-  "8606cf0257c46069": ["Committen, pushen & ", ["shortLabel"]],
   "f6aa056be674d440": [
     [
       "kind",
@@ -923,7 +920,6 @@
     ]
   ],
   "874f580f14f98712": "Keine lokalen Commits zum Pushen.",
-  "b13035c4c3e6ccae": ["Pushen & ", ["shortLabel"], " erstellen"],
   "1c62465168172651": "Branch synchronisieren",
   "a4cec41b7334e4c0": "Der Branch ist vom Upstream abgewichen. Zuerst rebasen/mergen.",
   "ffc50cdf55ade72c": "Pullen",
@@ -960,53 +956,9 @@
       }
     ]
   ],
-  "9e63c7a3ca9ae59d": [["kind", "select", { "generic": "Keine lokalen Commits für eine Änderungsanfrage.", "mr": "Keine lokalen Commits für einen MR.", "other": ["Keine lokalen Commits für ", ["changeRequest"], "."], "pr": "Keine lokalen Commits für einen PR." }]],
-  "4fcad24f8b86e331": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "Der Branch liegt hinter dem Upstream. Pulle/rebase, bevor du eine Änderungsanfrage erstellst.",
-        "mr": "Der Branch liegt hinter dem Upstream. Pulle/rebase, bevor du einen MR erstellst.",
-        "other": ["Der Branch liegt hinter dem Upstream. Pulle/rebase, bevor du ", ["changeRequest"], " erstellst."],
-        "pr": "Der Branch liegt hinter dem Upstream. Pulle/rebase, bevor du einen PR erstellst."
-      }
-    ]
-  ],
   "c81b5fc1ee2bc0e6": [["shortLabel"], " erstellen ist derzeit nicht verfügbar."],
-  "bc98e8d56c68de29": "In den Standard-Branch committen & pushen?",
-  "7421576012c25066": ["Diese Aktion committet und pusht Änderungen auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."],
   "cf48122cc0de72b7": ["Nach ", ["branch"], " committen & pushen"],
-  "c6a62a801b7b9054": "In den Standard-Branch pushen?",
-  "01717a8c21b9b8f8": ["Diese Aktion pusht lokale Commits auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."],
   "3e12875cfcd4c782": ["Nach ", ["branch"], " pushen"],
-  "f4f6ceda3c10578f": ["Committen, pushen & ", ["shortLabel"], " aus dem Standard-Branch erstellen?"],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["Diese Aktion committet, pusht und erstellt eine Änderungsanfrage auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."],
-        "mr": ["Diese Aktion committet, pusht und erstellt einen MR auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."],
-        "other": ["Diese Aktion committet, pusht und erstellt ", ["changeRequest"], " auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."],
-        "pr": ["Diese Aktion committet, pusht und erstellt einen PR auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": ["Committen, pushen & ", ["shortLabel"], " erstellen"],
-  "5fa8f1eec56e4cc5": ["Pushen & ", ["shortLabel"], " aus dem Standard-Branch erstellen?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["Diese Aktion pusht lokale Commits und erstellt eine Änderungsanfrage auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."],
-        "mr": ["Diese Aktion pusht lokale Commits und erstellt einen MR auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."],
-        "other": ["Diese Aktion pusht lokale Commits und erstellt ", ["changeRequest"], " auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."],
-        "pr": ["Diese Aktion pusht lokale Commits und erstellt einen PR auf „", ["branch"], "“. Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen."]
-      }
-    ]
-  ],
   "12ebc88b678d7a97": "Issues dieses Hosts können noch nicht angezeigt werden.",
   "bee6095ec0820dd2": "Nicht verbunden. Füge deinen persönlichen API-Schlüssel hinzu, um die Issues aufzulisten.",
   "6c9e9697e0097edd": "Nicht verbunden. Füge dein API-Token hinzu, um die Issues aufzulisten.",
@@ -2977,7 +2929,6 @@
   "35305496295eb206": "Worktree",
   "741ff4e0a092e805": "Remote",
   "1dc0cb0161f8c271": "Standard",
-  "4a293e5eccd4847d": "Keine Refs gefunden.",
   "24f207ab3dee1a15": "Vom Remote starten",
   "4cc01e8063a057e9": "Verwendet den neuesten Commit des verfolgten Remote-Branches des Basis-Branches, auch wenn der Name abweicht. Andernfalls den gleichnamigen Branch auf origin. Fehlt dieser Remote-Branch, wird dein lokaler Branch verwendet.",
   "688481c7d3782a33": "Neuer Worktree",
@@ -3414,60 +3365,9 @@
   "e72aa4c8d6e56a06": "Workstation",
   "02f954df6654aca8": "Neueste Änderungen werden gepullt...",
   "d200c02e56cb9211": "Versionskontrollaktion wird gestartet...",
-  "ee305820609daa52": [["term", "select", { "cr": "Änderungsanfrage erstellen", "mr": "MR erstellen", "other": "PR erstellen" }]],
   "fc9af00a3347422a": "Detached HEAD: Checke vor dem Pushen einen Branch aus.",
-  "0e4a55bdfb0b9fb0": [["term", "select", { "cr": "Detached HEAD: Checke einen Branch aus, bevor du eine Änderungsanfrage erstellst.", "mr": "Detached HEAD: Checke einen Branch aus, bevor du einen Merge Request erstellst.", "other": "Detached HEAD: Checke einen Branch aus, bevor du einen Pull Request erstellst." }]],
-  "3c4da94a008519d5": [["term", "select", { "cr": "Füge ein „origin“-Remote hinzu, bevor du eine Änderungsanfrage erstellst.", "mr": "Füge ein „origin“-Remote hinzu, bevor du einen Merge Request erstellst.", "other": "Füge ein „origin“-Remote hinzu, bevor du einen Pull Request erstellst." }]],
-  "65cef200492b607e": [["term", "select", { "cr": "Keine lokalen Commits für eine Änderungsanfrage.", "mr": "Keine lokalen Commits für einen Merge Request.", "other": "Keine lokalen Commits für einen Pull Request." }]],
-  "189b1a906df3d964": [
-    [
-      "term",
-      "select",
-      { "cr": "Der Branch liegt hinter dem Upstream. Pulle/rebase, bevor du eine Änderungsanfrage erstellst.", "mr": "Der Branch liegt hinter dem Upstream. Pulle/rebase, bevor du einen Merge Request erstellst.", "other": "Der Branch liegt hinter dem Upstream. Pulle/rebase, bevor du einen Pull Request erstellst." }
-    ]
-  ],
-  "0dd8d1a75035a47b": [["term", "select", { "cr": "Änderungsanfrage erstellen ist derzeit nicht verfügbar.", "mr": "Merge Request erstellen ist derzeit nicht verfügbar.", "other": "Pull Request erstellen ist derzeit nicht verfügbar." }]],
-  "b87a3af9ef659e2f": [
-    [
-      "term",
-      "select",
-      { "cr": "Erstelle eine Ref und checke sie aus, bevor du pushst oder eine Änderungsanfrage öffnest.", "mr": "Erstelle eine Ref und checke sie aus, bevor du pushst oder einen Merge Request öffnest.", "other": "Erstelle eine Ref und checke sie aus, bevor du pushst oder einen Pull Request öffnest." }
-    ]
-  ],
-  "3df90f5b06721f36": [["term", "select", { "cr": "Committen, pushen & Änderungsanfrage", "mr": "Committen, pushen & MR", "other": "Committen, pushen & PR" }]],
   "c81b748d11429657": "Repository veröffentlichen",
-  "7f15d170cbbd82d3": [["term", "select", { "cr": "Pushen & Änderungsanfrage erstellen", "mr": "Pushen & MR erstellen", "other": "Pushen & PR erstellen" }]],
   "6078e9c80c32167c": "Ref synchronisieren",
-  "351b04db6c0f7bf3": "Pullen",
-  "8d21a36c50817d28": "In die Standard-Ref committen & pushen?",
-  "af57c02fba4796eb": ["Diese Aktion committet und pusht Änderungen auf „", ["branch"], "“. Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."],
-  "5f4980dd0a7a9aaf": "In die Standard-Ref pushen?",
-  "732da04597899d56": ["Diese Aktion pusht lokale Commits auf „", ["branch"], "“. Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."],
-  "50530ad975161ce8": [["term", "select", { "cr": "Committen, pushen & Änderungsanfrage von der Standard-Ref erstellen?", "mr": "Committen, pushen & MR von der Standard-Ref erstellen?", "other": "Committen, pushen & PR von der Standard-Ref erstellen?" }]],
-  "a4f25ab910bc2f7d": [
-    [
-      "term",
-      "select",
-      {
-        "cr": ["Diese Aktion committet, pusht und erstellt eine Änderungsanfrage auf „", ["branch"], "“. Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."],
-        "mr": ["Diese Aktion committet, pusht und erstellt einen Merge Request auf „", ["branch"], "“. Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."],
-        "other": ["Diese Aktion committet, pusht und erstellt einen Pull Request auf „", ["branch"], "“. Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."]
-      }
-    ]
-  ],
-  "18592efd7024bc8e": [["term", "select", { "cr": "Committen, pushen & Änderungsanfrage erstellen", "mr": "Committen, pushen & MR erstellen", "other": "Committen, pushen & PR erstellen" }]],
-  "65af7e4aff7b9ddf": [["term", "select", { "cr": "Pushen & Änderungsanfrage von der Standard-Ref erstellen?", "mr": "Pushen & MR von der Standard-Ref erstellen?", "other": "Pushen & PR von der Standard-Ref erstellen?" }]],
-  "69977e7278a417ed": [
-    [
-      "term",
-      "select",
-      {
-        "cr": ["Diese Aktion pusht lokale Commits und erstellt eine Änderungsanfrage auf „", ["branch"], "“. Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."],
-        "mr": ["Diese Aktion pusht lokale Commits und erstellt einen Merge Request auf „", ["branch"], "“. Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."],
-        "other": ["Diese Aktion pusht lokale Commits und erstellt einen Pull Request auf „", ["branch"], "“. Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."]
-      }
-    ]
-  ],
   "4baef1042216985d": ["Es gibt keine Änderungen zum Committen, daher kann kein Feature-Branch benannt werden. Erstelle selbst einen Branch oder mach auf ", ["branch"], " weiter."],
   "84dcdb4105742ccf": ["Diese Aktion committet deine Änderungen nicht, daher kann kein Feature-Branch benannt werden. Erstelle selbst einen Branch oder mach auf ", ["branch"], " weiter."],
   "78506b3d25672be9": "Anbieterstatus nicht verfügbar. Öffne Einstellungen -> Versionskontrolle & Issues und suche erneut.",
@@ -11589,11 +11489,8 @@
   "b35682794f0edef1": "Verbindungen",
   "b9ffed6cd6a28aed": [["label"], "-Konten und -Token"],
   "867dca6444e71536": [["label"], "-Anmeldedaten"],
-  "02c2801b9dccd002": "alle lokalen dateien nicht committete änderungen bearbeitet verfolgt ignoriert env build-ausgabe bereinigung aufräumen",
   "12c1de79bb31a6e0": "speicher bereinigung jetzt ausführen ergebnisse bericht entfernt behalten fehlgeschlagen",
   "97338960aeefa5d8": "Worktree-Bereinigung",
-  "28bd74dbcf420b82": "festplatte speicher automatisch löschen gelöscht archivierte threads alt inaktiv gemergt erledigt unverändert worktrees aufbewahrung tage projekt erben aus benutzerdefiniert",
-  "f144f369ccedfeb3": "worktree speicherort ordner verzeichnis pfad laufwerk externe festplatte",
   "4bd0a9f2670abf4d": "festplatte speicher löschen alte browser-artefakte bildschirmfotos aufnahmen rotierte logs bereinigung aufbewahrung",
   "86ec9e3898be8799": "Projektstandards und Überschreibungen",
   "f16215f14985b810": "modell arbeitsbereich umgebungen projekte vererbung checkout",
@@ -11689,7 +11586,6 @@
   "bc2c491bd598d957": "Submodule",
   "8eebb69fcd317398": "git submodule init rekursiv oberste ebene keine worktree t3.json",
   "1e665270ce85b8a5": "Vom Remote starten",
-  "67470327cb21eb7f": "neue worktrees starten remote origin neuester gefetchter branch lokal",
   "00c6864b8b2efc98": "„Projekt hinzufügen“ startet in",
   "c7b97f0636ba5228": "basisverzeichnis ordner browser pfad home",
   "3328b44c964ef58d": "ghq klonen ziel host besitzer repository wurzel layout",
@@ -11749,8 +11645,6 @@
   "8741aa00df2aae1a": "linear jira issues tracker team api-schlüssel verbinden zuordnen projekt",
   "c3b53d05717c10dd": "Versionskontrolle",
   "21eb8942d936fa12": "Git-Fetch-Intervall",
-  "ae890328c0aa7f00": "automatisch remote branch aktualisieren hintergrund zugangsdaten sicherheitsschlüssel sekunden aus",
-  "da27e07cec27dd20": "statisch semantisch präfix eigener prompt anweisungen feat fix refactor chore",
   "52956114bc9bcded": "repository konventionen conventional commits eigene anweisungen commit-nachrichten änderung pr pull request merge request titel beschreibungen text stil prompt selbst schreiben",
   "d94420806147a40b": "repository pr pull request merge request änderungsanfrage beschreibung struktur",
   "415cc4ee0699084f": "überschreiben generiert commit änderungsanfrage pr titel beschreibungen branch bookmark",
@@ -11758,7 +11652,6 @@
   "6dcb9d27a381bc78": "pull request pr geführtes review leitfaden tour beta experimentell",
   "e8e2f9a0ecbe0493": "pull request pr geführtes review leitfaden kurzfassung maintainer",
   "2188f8c4a49df39f": "pull request pr geführtes review leitfaden vorlieben geschmack prompt eigener",
-  "461a015c5a76d153": "befehle skripte setup ausführen dev-server checkout worktree t3.json import",
   "fa837fdbe5649031": "verfolgte ordner multi repo arbeitsbereich code-workspace neu scannen ordner hinzufügen",
   "56530cce23d87a06": "Umgebungssymbol",
   "1101a5eddb2993e3": "rechner symbol seitenleiste mac mini studio laptop desktop server cloud vm",
@@ -13520,5 +13413,217 @@
   "b6a3887f9f88accc": ["Gemischt · verbunden auf ", ["count"], " von ", ["total"]],
   "48f84d1e9a268072": ["Gemischt · angemeldet auf ", ["count"], " von ", ["total"]],
   "e093287cf174e3bb": "Keine Berechtigung zum Ändern",
-  "2b2a670d42a82cb0": "Ausgeschaltet"
+  "2b2a670d42a82cb0": "Ausgeschaltet",
+  "b329668ee463e6b0": [["kind", "select", { "generic": "Änderungsanfrage", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " anzeigen"],
+  "902f8c82a3c77c43": [["kind", "select", { "generic": "Änderungsanfrage", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " erstellen"],
+  "b15000c0de465232": "Jujutsu-Aktion läuft.",
+  "73daafdb087e8eba": "Das Bookmark ist auf dem neuesten Stand. Keine Aktion nötig.",
+  "d79e02ebb121954e": ["Committen, pushen & ", ["kind", "select", { "generic": "Änderungsanfrage", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "aa2dd5c6260c6dee": "Keine lokalen Änderungen zum Pushen.",
+  "7fafa2cd536434c0": "Bookmark synchronisieren",
+  "33358ecd84844f08": "Das Bookmark ist vom Upstream abgewichen. Zuerst rebasen/mergen.",
+  "4e69fa7ae1b8aaa8": ["Pushen & ", ["kind", "select", { "generic": "Änderungsanfrage", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " erstellen"],
+  "9a867fbbd2446ec7": "Die Arbeitskopie ist sauber. Nimm Änderungen vor, bevor du committest.",
+  "12e0c97dee56c7cb": "Der Workspace ist sauber. Nimm Änderungen vor, bevor du committest.",
+  "12c28f25fda3cf43": ["Kein Bookmark vorhanden: Erstelle eines, bevor du pushst oder ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["request"]], "pr": "einen Pull Request" }], " öffnest."],
+  "5760f69f95121c4e": ["Erstelle eine Ref und checke sie aus, bevor du pushst oder ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["request"]], "pr": "einen Pull Request" }], " öffnest."],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Kein Bookmark vorhanden: Erstelle eines, bevor du pushst oder eine Änderungsanfrage öffnest.",
+        "mr": "Kein Bookmark vorhanden: Erstelle eines, bevor du pushst oder einen MR öffnest.",
+        "other": ["Kein Bookmark vorhanden: Erstelle eines, bevor du pushst oder ", ["changeRequest"], " öffnest."],
+        "pr": "Kein Bookmark vorhanden: Erstelle eines, bevor du pushst oder einen PR öffnest."
+      }
+    ]
+  ],
+  "44d9c3aed08dc908": "Kein Bookmark vorhanden: Erstelle eines, bevor du pushst.",
+  "767a8e43033f7de9": "Committe lokale Änderungen, bevor du pushst.",
+  "55f9dfb5073537e7": "Das Bookmark liegt hinter dem Upstream. Vor dem Pushen pullen/rebasen.",
+  "2a156d66a0912206": ["Kein Bookmark vorhanden: Erstelle eines, bevor du ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["request"]], "pr": "einen Pull Request" }], " erstellst."],
+  "a57fdfbc0310f724": ["Detached HEAD: Checke einen Branch aus, bevor du ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["request"]], "pr": "einen Pull Request" }], " erstellst."],
+  "2b682194bb62d2e0": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Kein Bookmark vorhanden: Erstelle eines, bevor du eine Änderungsanfrage erstellst.",
+        "mr": "Kein Bookmark vorhanden: Erstelle eines, bevor du einen MR erstellst.",
+        "other": ["Kein Bookmark vorhanden: Erstelle eines, bevor du ", ["changeRequest"], " erstellst."],
+        "pr": "Kein Bookmark vorhanden: Erstelle eines, bevor du einen PR erstellst."
+      }
+    ]
+  ],
+  "54103404ba692c41": ["Füge ein „origin“-Remote hinzu, bevor du ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["request"]], "pr": "einen Pull Request" }], " erstellst."],
+  "c10da66bbc5e89f8": ["Keine lokalen ", ["vcs", "select", { "jj": "Changes", "other": "Commits" }], ", die in ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["request"]], "pr": "einen Pull Request" }], " aufgenommen werden können."],
+  "b0a323eda8ceb911": ["Keine lokalen ", ["vcs", "select", { "jj": "Changes", "other": "Commits" }], ", die in ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen MR", "other": [["changeRequest"]], "pr": "einen PR" }], " aufgenommen werden können."],
+  "7c61b554558428e9": [["vcs", "select", { "jj": "Das Bookmark", "other": "Der Branch" }], " liegt hinter dem Upstream. Pullen/rebasen, bevor du ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["request"]], "pr": "einen Pull Request" }], " erstellst."],
+  "2dcf16a598378967": [["vcs", "select", { "jj": "Das Bookmark", "other": "Der Branch" }], " liegt hinter dem Upstream. Pullen/rebasen, bevor du ", ["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen MR", "other": [["changeRequest"]], "pr": "einen PR" }], " erstellst."],
+  "afb00218ccdc6984": ["Committen, pushen & ", ["kind", "select", { "generic": "Änderungsanfrage", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " aus ", ["refKind", "select", { "bookmark": "dem Standard-Bookmark", "other": "dem Standard-Branch", "ref": "der Standard-Ref" }], " erstellen?"],
+  "bf9210c00a6409b5": ["Pushen & ", ["kind", "select", { "generic": "Änderungsanfrage", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " aus ", ["refKind", "select", { "bookmark": "dem Standard-Bookmark", "other": "dem Standard-Branch", "ref": "der Standard-Ref" }], " erstellen?"],
+  "a3820ced827991ef": ["In ", ["refKind", "select", { "bookmark": "das Standard-Bookmark", "other": "den Standard-Branch", "ref": "die Standard-Ref" }], " committen & pushen?"],
+  "2e70188d88a2cf1a": ["In ", ["refKind", "select", { "bookmark": "das Standard-Bookmark", "other": "den Standard-Branch", "ref": "die Standard-Ref" }], " pushen?"],
+  "b4758a5767dd0105": [
+    "Diese Aktion committet, pusht und erstellt ",
+    [
+      "request",
+      "select",
+      { "long": [["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["requestNoun"]], "pr": "einen Pull Request" }]], "other": [["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen MR", "other": [["requestWithArticle"]], "pr": "einen PR" }]] }
+    ],
+    " auf „",
+    ["branch"],
+    "“."
+  ],
+  "a2482e9f7a74cc47": [
+    "Diese Aktion pusht lokale ",
+    ["vcs", "select", { "jj": "Changes", "other": "Commits" }],
+    " und erstellt ",
+    [
+      "request",
+      "select",
+      { "long": [["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen Merge Request", "other": [["requestNoun"]], "pr": "einen Pull Request" }]], "other": [["kind", "select", { "generic": "eine Änderungsanfrage", "mr": "einen MR", "other": [["requestWithArticle"]], "pr": "einen PR" }]] }
+    ],
+    " auf „",
+    ["branch"],
+    "“."
+  ],
+  "d5468b49254a166a": ["Diese Aktion committet und pusht Änderungen auf „", ["branch"], "“."],
+  "1def5c6cf5c1fef0": ["Diese Aktion pusht lokale Änderungen auf „", ["branch"], "“."],
+  "1c7dd615a07f9225": ["Diese Aktion pusht lokale Commits auf „", ["branch"], "“."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "Du kannst auf diesem Bookmark weitermachen oder ein Feature-Bookmark erstellen und dieselbe Aktion dort ausführen.",
+        "other": "Du kannst auf diesem Branch weitermachen oder einen Feature-Branch erstellen und dieselbe Aktion dort ausführen.",
+        "ref": "Du kannst auf dieser Ref weitermachen oder eine Feature-Ref erstellen und dieselbe Aktion dort ausführen."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": ["Committen, pushen & ", ["kind", "select", { "generic": "Änderungsanfrage", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " erstellen"],
+  "e014317329d3cd9a": ["Es gibt keine Änderungen zum Committen, daher kann kein Feature-Bookmark benannt werden. Erstelle selbst ein Bookmark oder mach auf ", ["branch"], " weiter."],
+  "9017233b3f82122c": "Bookmark",
+  "f6e122a23cfde4c9": "Bookmarks durchsuchen...",
+  "b696dd3e62b4a8c1": "Bookmarks werden geladen...",
+  "e61105f91dc3c604": "Weitere Bookmarks werden geladen...",
+  "c32b56da0ff8bdc9": "Workspace",
+  "c28daecb69f902b8": "Verwendet den neuesten Change des getrackten Remote-Bookmarks des Basis-Bookmarks, auch wenn dessen Name abweicht. Andernfalls wird das gleichnamige Bookmark auf origin verwendet oder dein lokales Bookmark, falls dieses Remote-Bookmark fehlt.",
+  "9cdc47e548dd330a": "Neuer Workspace",
+  "cd11632eaf78e43a": "Aktuelle Arbeitskopie",
+  "5a62c0033b61dd88": "Aktueller Workspace",
+  "9dd12bd4b66467c6": "Lokale Arbeitskopie",
+  "88767bf513fe51bd": ["Vorheriger Workspace (", ["branch"], ")"],
+  "28051d13f86562db": "Vorheriger Workspace",
+  "67797475817d03a1": "Bookmark auswählen",
+  "10e855d9b3f29865": "Jedes Modell startet in einem eigenen Workspace.",
+  "a21b6d19289b61aa": "Die Zwischenablage-API ist beim Kopieren des Bookmark-Namens nicht verfügbar.",
+  "c71703f56842cde4": "Der Bookmark-Name konnte nicht in die Zwischenablage kopiert werden.",
+  "cfe91ba703567828": [["shown"], " von ", ["total"], " Bookmarks werden angezeigt"],
+  "787e925407d92d3b": "Keine Bookmarks gefunden.",
+  "b74a326b1d579acb": "Keine Refs gefunden.",
+  "3815dbd8675c80ed": "Workspace vom Remote starten",
+  "081f8e87de0b2deb": "Bookmark-Name konnte nicht kopiert werden",
+  "9ec503d2e7adc5eb": "Bookmark-Name kopieren",
+  "a4aa194f2a2bf82b": "Diese Verbindung kann das Bookmark des Threads nicht ändern.",
+  "2b61b5ff6889a59a": "Bookmark konnte nicht gewechselt werden.",
+  "dd6da00d6a46783e": "Bookmark konnte nicht erstellt und gewechselt werden.",
+  "e30db105bfe798d5": ["Bookmark: ", ["bookmark"]],
+  "a19f118c6f2b089c": ["Neues Bookmark „", { "i": 1, "v": "v" }, "“ erstellen"],
+  "c625f80c556fe02c": "Workspace wird vorbereitet",
+  "3084fd3b8658047f": "Arbeitskopie",
+  "c1a286b8060f20ea": "Änderungen der Arbeitskopie werden geladen...",
+  "d5da364f3ffb7fa7": "Arbeitskopie",
+  "b38cd05cd752f331": "Bookmark",
+  "823188dc52f6bc3a": "Keine passenden Bookmarks.",
+  "b6e89492541f644b": ["Jujutsu-Aktionen für ", ["name"]],
+  "f2ab5f369a754e72": "Jujutsu-Aktionen",
+  "43d7e36b9d6e8f72": "Optionen für Jujutsu-Aktionen",
+  "1b8c003e9de4dffd": "Aktion auf dem Standard-Bookmark ausführen?",
+  "13d2cf887fc33d97": "Optionen für Jujutsu-Aktionen",
+  "6b1f64f80b56431a": "Jujutsu führt keine Git-Hooks aus.",
+  "dac42612dc4e6847": "Standard-Bookmark",
+  "e8587e532e4f95c3": "Auf neuem Bookmark committen",
+  "f41393f892e8a1c6": "Feature-Bookmark auschecken & fortfahren",
+  "314e15c1bf4ab9b5": "Vorheriger Workspace",
+  "1140a3745f641757": "Workspace wird vorbereitet...",
+  "0ecab3834681f829": "Die Zwischenablage-API ist beim Kopieren des Ref-Namens nicht verfügbar.",
+  "ec4821d7e1e8e042": "Der Ref-Name konnte nicht in die Zwischenablage kopiert werden.",
+  "a6720546faae15a0": "Bookmark konnte nicht kopiert werden",
+  "780ca41f5b41028b": "Ref konnte nicht kopiert werden",
+  "93c8835b6285fb9c": "Hinweis zum Repository-Fallback schließen",
+  "a0dcb3109c107bca": "Beim Erstellen eines Workspaces automatisch ausführen",
+  "12e260b7de8d2e31": "Im Workspace des Threads ausführen, wenn der Thread erledigt wird",
+  "2fb5af555ebc9fcf": "Ref",
+  "f809b897dc2a7595": "Bookmark",
+  "b18c3ad04a6e4627": "Dieser Thread ist der einzige, der mit diesem Workspace verknüpft ist:",
+  "88bf2863cbf84144": "Den Workspace auch löschen?",
+  "7f488f1eb1bfd88a": "Diese Verbindung kann keine Workspaces mehr entfernen.",
+  "670fd19296402e1c": "Workspace konnte nicht gelöscht werden",
+  "05501f85b10b48ac": "Workspace gelöscht, aber der Jujutsu-Status konnte nicht aktualisiert werden",
+  "8a764401800bd388": "Du hast Änderungen in der Arbeitskopie. Sie bleiben im aktuellen Change, wenn du das Bookmark wechselst. Der Wechsel kann abgelehnt werden, wenn dieser Change dadurch ohne Bookmark bliebe.",
+  "c12739b2ac8d609b": "Bookmark wechseln",
+  "71d4c57bc8ca7c01": "(kein Bookmark)",
+  "c9ea15a499875d55": "Hinweis zur Bookmark-Änderung schließen",
+  "47a493a93b6df230": [
+    { "t": "span", "i": 1, "c": "Bookmark geändert von" },
+    { "i": 2, "v": "v" }
+  ],
+  "92fafa9130e19712": "Bookmark wiederherstellen",
+  "8472bd032f8eab25": "Workspace wird eingerichtet…",
+  "cbd1d9c9026f148c": "Workspace wird eingerichtet…",
+  "cf769ef68b305a8b": "Workspace bereit, Setup-Skript fehlgeschlagen",
+  "263179aed256fd5e": "Workspace bereit",
+  "e475e9baface1801": "Workspace-Einrichtung fehlgeschlagen",
+  "8f1c1373dba46605": "Workspace-Einrichtung abgebrochen",
+  "34eeb172f9757631": "Basis-Bookmark fetchen",
+  "fc00391641bc5c6a": "Workspace-Einrichtung",
+  "789fa47e843f482d": "Basis",
+  "98432e843e29e6eb": "Modelle und ein Basis-Bookmark wählen",
+  "7977922e3abf7452": "Mehrere Modelle brauchen einen neuen Thread in einem Jujutsu-Projekt. Jedes erhält einen eigenen Workspace.",
+  "84261f36df7a589e": "In einem separaten Workspace",
+  "4806a1ab03d11578": ["Dieses Repository ist auf ", ["vcs", "select", { "jj": "dem Bookmark", "other": "dem Branch" }], " ", ["term", "select", { "cr": "der Änderungsanfrage", "mr": "des Merge Requests", "other": "des Pull Requests" }], ", und ein Thread ist darauf geöffnet."],
+  "38e6c67898709650": [["term", "select", { "cr": "Die Änderungsanfrage", "mr": "Der Merge Request", "other": "Der Pull Request" }], " befindet sich in einem eigenen ", ["vcs", "select", { "jj": "Workspace", "other": "Worktree" }], ", und ein Thread ist darauf geöffnet."],
+  "6a03cecd83a7af25": "Benennung von Workspace-Bookmarks",
+  "194c81ebe0de553e": "Bookmark-Benennung auf Standard zurücksetzen",
+  "ddf3a898632f1ae2": "Bookmark-Präfix",
+  "3459872e892c15b3": "Wähle, wie neue Workspace-Bookmarks aus deiner ersten Nachricht benannt werden.",
+  "520becd274e2acfa": "Bookmark-Präfix auf Standard zurücksetzen",
+  "bc7981e855bb22dc": "Anweisungen zur Bookmark-Benennung",
+  "c31c52de3aabd00e": "Wird an den Benennungs-Prompt angehängt. Das Modell gibt den vollständigen Bookmark-Namen zurück; kein Präfix oder Suffix wird ergänzt.",
+  "58699468eeee988f": "Anweisungen zur Bookmark-Benennung auf Standard zurücksetzen",
+  "8e46b51b1d271d09": "Wird in dieser Arbeitskopie oder ihrem Workspace ausgeführt, optional mit Tastenkürzel.",
+  "47a4f995a6d07649": "Aktualisiere die ausgewählten Rechner, um die Workspace-Bereinigung für Projekte zu konfigurieren.",
+  "392aa7454410cd23": "Automatische Workspace-Bereinigung",
+  "f715ba8d7be57012": "Die Workspaces dieses Projekts behalten, bis du sie manuell löschst.",
+  "b45220912843497c": "Diese Regeln für dieses Projekt verwenden. Änderungen und Commits ohne Bookmark bleiben erhalten.",
+  "03ed84c98a2818e2": "Die Workspace-Bereinigungseinstellungen des jeweiligen Rechners verwenden. Änderungen und Commits ohne Bookmark bleiben erhalten.",
+  "4d055242a866c8a9": "Workspaces gelöschter Threads löschen",
+  "1389e91d3e612e0f": "Entfernt ungenutzte Workspaces, wenn aktive oder archivierte Threads gelöscht werden. Änderungen der Arbeitskopie, Konflikte und Commits, die von keinem Bookmark oder Remote-Bookmark erreichbar sind, bleiben erhalten. Lokale Dateien folgen der Behalten-Regel unten.",
+  "90aa3cf8a395c975": "Gemergte Workspaces löschen",
+  "55d8deeeff8202d8": "Entfernt Workspaces, deren Pull Request gemergt wurde und deren Änderungen im Standard-Bookmark enthalten sind.",
+  "cde31767ff9bfb77": "Inaktive Workspaces löschen",
+  "1d0432ed22d1c90e": "Entfernt Workspaces, nachdem ihre Threads so viele Tage inaktiv waren. Änderungen und Thread-Verlauf bleiben erhalten.",
+  "a787cc4c2d33dd2b": "Erledigte Workspaces löschen",
+  "73ef358bef4493d3": "Entfernt Workspaces so viele Tage, nachdem ihr Thread erledigt wurde. Bei 0 Tagen werden sie bei der nächsten Bereinigung entfernt. Änderungen und Thread-Verlauf bleiben erhalten.",
+  "28c04c625c0cb2ec": "Unveränderte Workspaces löschen",
+  "ead0fe3de79404af": "Entfernt Workspaces ohne Änderungen gegenüber dem Standard-Bookmark.",
+  "416b1605ceff72e5": "Workspaces mit lokalen Änderungen behalten",
+  "d021aa6caf3bc28d": "„Alle lokalen Dateien“ umfasst ignorierte Dateien außer node_modules. Nicht verfolgte Dateien, Konflikte und Änderungen, die von keinem Bookmark oder Remote-Bookmark erreichbar sind, bleiben erhalten.",
+  "bb01977218c775ac": "Löscht nicht verfolgte und ignorierte Dateien, einschließlich .env. Verfolgte Bearbeitungen, Konflikte und Änderungen, die von keinem Bookmark oder Remote-Bookmark erreichbar sind, bleiben erhalten.",
+  "35abbd279481fc4c": "Behält Bearbeitungen und nicht verfolgte Dateien. Löscht ignorierte Dateien, einschließlich .env. Konflikte und Änderungen, die von keinem Bookmark oder Remote-Bookmark erreichbar sind, bleiben erhalten.",
+  "a5cf8c0ae8e3eea9": "Verwendet den neuesten Change des getrackten Remote-Bookmarks des Basis-Bookmarks, auch wenn dessen Name abweicht. Andernfalls wird das gleichnamige Bookmark auf origin verwendet oder dein lokales Bookmark, falls dieses Remote-Bookmark fehlt.",
+  "7a7e83c2bab68149": "Neue Workspaces standardmäßig vom Remote starten",
+  "f75948ebb1afa828": "Bookmarks",
+  "9c845fe2d0f847b8": "alle lokalen dateien nicht committete änderungen bearbeitet verfolgt ignoriert env build-ausgabe workspace bereinigung aufräumen any local files uncommitted changes edited tracked ignored build output cleanup",
+  "3132380bb70d2da3": "festplatte speicher automatisch löschen gelöscht archivierte threads alt inaktiv gemergt erledigt unverändert worktrees workspaces aufbewahrung tage projekt erben aus benutzerdefiniert disk storage automatic delete deleted archived old inactive merged settled unchanged retention days project inherit off custom",
+  "57d511b98676095b": "worktree workspace speicherort ordner verzeichnis pfad laufwerk externe festplatte location folder directory path drive external disk",
+  "d0f8e8191b662731": "neue worktrees workspaces starten remote origin neueste gefetcht passend branch bookmark lokal new start latest fetched matching local",
+  "dd9198446e72015b": "automatisch remote branch bookmark aktualisieren git jujutsu jj hintergrund zugangsdaten sicherheit schlüssel sekunden aus automatic refresh background credentials security keys seconds off",
+  "b77d0437b53ce655": "statisch semantisch präfix eigener prompt anweisungen feat fix refactor chore bookmark workspace jujutsu jj",
+  "853278529dfe387f": "befehle skripte setup ausführen dev-server checkout worktree jujutsu jj bookmark workspace change t3.json import",
+  "0f41162f28bd117f": "Du hast gerade ein anderes Bookmark ausgecheckt.",
+  "e9f410aac665eada": "Der aktuelle Checkout weicht von der Ref dieses Threads ab."
 }

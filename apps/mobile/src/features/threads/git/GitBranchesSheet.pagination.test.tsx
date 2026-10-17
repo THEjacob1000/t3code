@@ -1,3 +1,4 @@
+import { GIT_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import type { VcsListRefsInput, VcsListRefsResult, VcsRef } from "@t3tools/contracts/git";
 import { RegistryContext } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -56,6 +57,7 @@ vi.mock("../../../components/ui/ListChoiceRow", () => ({
     return null;
   },
 }));
+vi.mock("../../../components/ui/AppText", () => ({ AppText: () => null }));
 vi.mock("./gitSheetComponents", () => ({
   SheetActionButton: (props: PressProps) => {
     useMounted(harness.buttons, props);
@@ -88,6 +90,7 @@ vi.mock("../../../state/projects", () => ({ projectEnvironment: {} }));
 vi.mock("../../../state/orchestration", () => ({ orchestrationEnvironment: {} }));
 vi.mock("../../../state/threads", () => ({ olderSettledThreads: {}, threadFamilies: {} }));
 vi.mock("../../../state/vcs", () => ({
+  useVcsTerminology: () => GIT_VCS_TERMINOLOGY,
   vcsEnvironment: {
     branch: () => null,
     listRefs: ({ input }: { input: VcsListRefsInput }) => {

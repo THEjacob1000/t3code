@@ -1,6 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import type { VcsTerminology } from "@t3tools/shared/vcs";
+import { vcsEnvironment } from "../../state/vcs";
+import { useVcsStatusPresentation } from "../../state/vcsStatusPresentation";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 import { LegendList } from "@legendapp/list/react-native";
@@ -77,6 +80,7 @@ import type { useHideTestFilesPreference } from "../pull-requests/usePullRequest
 
 function ReviewHeader(
   props: Parameters<typeof useReviewHeaderPresentation>[0] & {
+    readonly vcsTerminology: VcsTerminology;
     readonly sectionMenu: ReturnType<typeof buildReviewSectionMenu>;
     readonly showSectionToolbar: boolean;
     readonly showChangedFilesToggle: boolean;
@@ -135,11 +139,15 @@ function ReviewHeader(
                     items: [
                       sectionAction(
                         props.sectionMenu.branchChanges,
-                        gt({ context: "diff section: branch changes" })`Changes`,
+                        props.vcsTerminology.preserveReviewSectionTitles
+                          ? (props.sectionMenu.branchChanges?.title ?? gt`Against base bookmark`)
+                          : gt({ context: "diff section: branch changes" })`Changes`,
                       ),
                       sectionAction(
                         props.sectionMenu.workingTree,
-                        gt({ context: "diff section: working tree" })`Uncommitted`,
+                        props.vcsTerminology.preserveReviewSectionTitles
+                          ? (props.sectionMenu.workingTree?.title ?? gt`Working copy`)
+                          : gt({ context: "diff section: working tree" })`Uncommitted`,
                       ),
                       sectionAction(props.sectionMenu.latestTurn, gt`Latest turn`),
                     ],
@@ -522,6 +530,16 @@ export function ReviewSheet(props: ReviewSheetProps) {
   const { selectedThreadCwd } = useSelectedThreadWorktree();
   const topContentInset = useContentTopInset();
   const bottomContentInset = useSheetContentBottomInset();
+  const vcsStatusAtom =
+    selectedThreadCwd === null
+      ? null
+      : vcsEnvironment.status({ environmentId, input: { cwd: selectedThreadCwd } });
+  const {
+    kind: vcsKind,
+    terminology: vcsTerminology,
+    unsupportedReason: vcsUnsupportedReason,
+  } = useVcsStatusPresentation(vcsStatusAtom);
+  const vcsActionsSupported = vcsUnsupportedReason === null;
 
   const {
     error,
@@ -531,15 +549,16 @@ export function ReviewSheet(props: ReviewSheetProps) {
     selectSection,
     isSelectedSectionPending,
   } = useReviewSections({
-    enabled: isEnvironmentReady,
+    enabled: isEnvironmentReady && vcsActionsSupported,
     environmentId,
     threadId,
     reviewCache,
+    vcsKind,
   });
   useReviewDiffPrewarming({
     threadKey: reviewCache.threadKey,
-    sections: reviewSections,
-    selectedSectionId: selectedSection?.id ?? null,
+    sections: vcsActionsSupported ? reviewSections : [],
+    selectedSectionId: vcsActionsSupported ? (selectedSection?.id ?? null) : null,
   });
   const [repositorySelection, setRepositorySelection] = useState<{
     readonly sectionId: string;
@@ -570,8 +589,8 @@ export function ReviewSheet(props: ReviewSheetProps) {
   } = useReviewDiffData({
     threadKey: reviewCache.threadKey,
     environmentId,
-    cwd: selectedThreadCwd,
-    selectedSection,
+    cwd: vcsActionsSupported ? selectedThreadCwd : null,
+    selectedSection: vcsActionsSupported ? selectedSection : null,
     draftMessage,
     draftContext,
     includePath: initialFilePath,
@@ -843,6 +862,16 @@ export function ReviewSheet(props: ReviewSheetProps) {
     .join(" · ");
   const headerTitleText = selectedSection?.title ?? gt`Review changes`;
 
+  if (!vcsActionsSupported) {
+    return (
+      <ScreenContent>
+        <Text accessibilityRole="alert" className="p-4 text-sm text-danger-foreground">
+          {vcsUnsupportedReason}
+        </Text>
+      </ScreenContent>
+    );
+  }
+
   return (
     <>
       {showChangedFilesPane ? (
@@ -852,6 +881,7 @@ export function ReviewSheet(props: ReviewSheetProps) {
         />
       ) : null}
       <ReviewHeader
+        vcsTerminology={vcsTerminology}
         environmentId={environmentId}
         threadId={threadId}
         title={headerTitleText}

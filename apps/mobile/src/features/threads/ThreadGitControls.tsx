@@ -34,6 +34,7 @@ import {
   compactMenuStatus,
   linkedPullRequestMenuIcon,
   linkedPullRequestMenuSubtitle,
+  resolveThreadGitVcsMenu,
 } from "./ThreadGitControls.logic";
 
 const NO_LINKED_PULL_REQUESTS: ReadonlyArray<ThreadPullRequestLink> = [];
@@ -99,14 +100,29 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
   const openPullRequest = useOpenPullRequest({ context: thread ?? undefined });
   const { gitStatus, gitOperationLabel, onPull, onRunAction } = props;
 
-  const currentBranchLabel =
-    resolveCheckoutBranch(gitStatus, props.currentBranch) ?? gt`Detached HEAD`;
-  const busy = gitOperationLabel !== null;
   const isRepo = gitStatus?.isRepo ?? true;
+  // A plain folder that tracks repositories has no branch of its own; its turns still have diffs.
+  const repositoriesOnly = !isRepo && props.tracksRepositories === true;
+  const vcsMenu = resolveThreadGitVcsMenu(
+    gitStatus,
+    {
+      hasThread: props.hasThread !== false,
+      isRepo,
+      repositoriesOnly,
+      tracksRepositories: props.tracksRepositories === true,
+    },
+    messages,
+  );
+  const { usesBookmarks, actionsSupported: vcsActionsSupported } = vcsMenu;
+  const currentBranchLabel =
+    resolveCheckoutBranch(gitStatus, props.currentBranch) ??
+    (usesBookmarks ? gt`No bookmark` : gt`Detached HEAD`);
+  const busy = gitOperationLabel !== null;
   const hasPrimaryRemote = gitStatus?.hasPrimaryRemote ?? false;
   const isDefaultRef = gitStatus?.isDefaultRef ?? false;
 
   const quickAction = (() => {
+    if (vcsMenu.unavailableQuickAction) return vcsMenu.unavailableQuickAction;
     if (!isRepo) {
       return {
         label: gt`Git unavailable`,
@@ -170,6 +186,7 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
     const term = changeRequestTermKind(
       sourceControlClients.get(gitStatus?.sourceControlProvider?.kind).changeRequest,
     );
+    if (!vcsActionsSupported) return;
     const prUrl = gitStatus?.pr?.state === "open" ? gitStatus.pr.url : null;
     if (!prUrl) {
       Dialog.alert(
@@ -211,7 +228,7 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
   };
 
   const runActionWithPrompt = async (input: GitActionRequestInput) => {
-    if (!canWriteSourceControl) return;
+    if (!vcsActionsSupported || !canWriteSourceControl) return;
     const confirmableAction =
       input.action === "push" ||
       input.action === "create_pr" ||
@@ -260,6 +277,7 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
   };
 
   const openReview = () => {
+    if (!vcsActionsSupported) return;
     navigation.navigate("ThreadReview", {
       environmentId: EnvironmentId.make(String(environmentId)),
       threadId: ThreadId.make(String(threadId)),
@@ -267,6 +285,7 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
   };
 
   const openGitInspector = () => {
+    if (!vcsActionsSupported) return;
     if (props.onOpenGitInspector) {
       props.onOpenGitInspector();
       return;
@@ -279,7 +298,8 @@ function useThreadGitControlModel(props: ThreadGitMenuProps) {
 
   return {
     currentBranchLabel,
-    isRepo,
+    repositoriesOnly,
+    vcsMenu,
     linkedPullRequests,
     openAllLinkedPullRequests,
     openGitInspector,
@@ -304,8 +324,7 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
   const model = useThreadGitControlModel(props);
   const gt = useGT();
   const messages = useMessages();
-  // A plain folder that tracks repositories has no branch of its own; its turns still have diffs.
-  const repositoriesOnly = !model.isRepo && props.tracksRepositories === true;
+  const { repositoriesOnly, vcsMenu } = model;
   const linkedPrPlan = selectInlineLinkedPullRequests(
     model.linkedPullRequests,
     props.gitStatus?.pr?.state === "open" ? props.gitStatus.pr.url : null,
@@ -349,7 +368,7 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
       : []),
   ];
   return {
-    title: gt`Git controls`,
+    title: vcsMenu.title,
     icon: "point.topleft.down.curvedto.point.bottomright.up",
     separateBackground: false,
     items: [
@@ -373,7 +392,7 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
               title: compactBranchLabel(model.currentBranchLabel),
               icon: "point.topleft.down.curvedto.point.bottomright.up",
               disabled: true,
-              subtitle: compactMenuStatus(props.gitStatus, messages),
+              subtitle: vcsMenu.unsupportedReason ?? compactMenuStatus(props.gitStatus, messages),
               onPress: () => {},
             },
           ]),
@@ -404,13 +423,7 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
         id: "git-review",
         title: gt`Review changes`,
         icon: "text.bubble",
-        disabled: !(model.isRepo || repositoriesOnly) || props.hasThread === false,
-        subtitle:
-          props.hasThread === false
-            ? gt`Available after the first message`
-            : repositoriesOnly
-              ? gt`Turn diffs`
-              : gt`Turn diffs and worktree changes`,
+        ...vcsMenu.review,
         onPress: model.openReview,
       },
       ...(props.onMergeBack
@@ -428,15 +441,7 @@ export function useThreadGitMenuDefinition(props: ThreadGitMenuProps): AppBarMen
         id: "git-more",
         title: gt({ context: "menu item that opens more git actions" })`More`,
         icon: "ellipsis",
-        disabled: props.hasThread === false,
-        subtitle:
-          props.hasThread === false
-            ? gt`Available after the first message`
-            : repositoriesOnly
-              ? gt`Repositories`
-              : props.tracksRepositories === true
-                ? gt`Commit, branches, repositories`
-                : gt`Commit, files, branches`,
+        ...vcsMenu.more,
         onPress: model.openGitInspector,
       },
     ],

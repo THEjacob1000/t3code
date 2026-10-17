@@ -1,3 +1,4 @@
+import { useVcsTerminology } from "../../state/vcs";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { LegendList } from "@legendapp/list/react-native";
@@ -128,13 +129,17 @@ export function ScheduledTaskBranchPickerRouteScreen() {
     cwd: project?.workspaceRoot ?? null,
     query: sanitizeNewRefName(debouncedQuery),
   });
+  const vcsTerminology = useVcsTerminology(
+    project?.environmentId ?? null,
+    project?.workspaceRoot ?? null,
+  );
   const visibleBranches = scheduledTaskBaseBranches(branches.refs, query);
 
   if (!editor) return <MissingTaskDraft />;
 
   return (
     <BranchPickerScreen
-      title={gt`Base branch`}
+      title={vcsTerminology.preserveReviewSectionTitles ? gt`Base bookmark` : gt`Base branch`}
       project={project}
       branches={visibleBranches}
       selectedBranchName={

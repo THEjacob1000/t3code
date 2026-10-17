@@ -21,6 +21,7 @@ import {
 } from "../../composerDraftStore";
 import { openPullRequestThreadDialog } from "./ChatOverlayHosts";
 interface PullRequestDraftThreadInput {
+  readonly vcsActionsSupported: boolean;
   readonly routeKind: "server" | "draft";
   readonly draftId: DraftId | null;
   readonly settings: UnifiedSettings;
@@ -46,6 +47,7 @@ export function usePullRequestDraftThread(input: PullRequestDraftThreadInput) {
     activeThreadKey,
     isServerThread,
     canCheckoutPullRequestIntoThread,
+    vcsActionsSupported,
   } = input;
   const navigate = useNavigate();
   const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
@@ -58,7 +60,7 @@ export function usePullRequestDraftThread(input: PullRequestDraftThreadInput) {
   );
 
   const openPullRequestDialog = (reference?: string) => {
-    if (!canCheckoutPullRequestIntoThread) {
+    if (!canCheckoutPullRequestIntoThread || !vcsActionsSupported) {
       return;
     }
     if (activeThreadKey === null) return;
@@ -136,6 +138,7 @@ export function usePullRequestDraftThread(input: PullRequestDraftThreadInput) {
     worktreePath: string | null;
     pullRequestUrl: string;
   }) => {
+    if (!vcsActionsSupported) return;
     // The draft carries the pull request until its first send makes it a thread, which links it.
     await openOrReuseProjectDraftThread({
       branch: input.branch,

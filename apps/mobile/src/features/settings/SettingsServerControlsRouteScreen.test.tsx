@@ -1,3 +1,4 @@
+import { GIT_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
@@ -71,6 +72,7 @@ vi.mock("../../state/server", () => ({
   serverEnvironment: { updateSettings: {}, settingsValueAtom: () => null },
 }));
 vi.mock("../../state/atom-registry", () => ({ appAtomRegistry: { get: () => null } }));
+vi.mock("../../state/vcs", () => ({ useVcsTerminology: () => GIT_VCS_TERMINOLOGY }));
 vi.mock("../../state/environments", () => ({ useEnvironments: () => ({ environments: [] }) }));
 vi.mock("../../state/use-atom-command", () => ({
   useAtomCommand: () => mocks.updateSettings,
@@ -147,7 +149,7 @@ vi.mock("../../components/ui/ScopedSwitchRow", () => ({
 vi.mock("./ModelSetting", () => ({ ModelSettingRow: () => null }));
 vi.mock("./TextSetting", () => ({ TextSettingRow: () => null, TextSettingSheet: () => null }));
 vi.mock("./WorktreeSettings", () => ({
-  BRANCH_NAMING_CHOICES: [{ mode: "custom", label: "Custom", description: "" }],
+  branchNamingChoices: () => [{ mode: "custom", label: "Custom", description: "" }],
   BranchNamesSection: (props: { children: ReactNode; texts: WorktreeTexts }) => {
     mocks.worktree.texts = props.texts;
     return props.children;

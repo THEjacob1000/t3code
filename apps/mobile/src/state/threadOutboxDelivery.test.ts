@@ -95,6 +95,7 @@ vi.mock("./server", async () => {
   return { serverEnvironment: { configValueAtom: Atom.family(() => Atom.make(null)) } };
 });
 
+vi.mock("./vcs", () => ({ readVcsUnsupportedReason: () => null }));
 vi.mock("./git", () => ({ gitEnvironment: {} }));
 
 vi.mock("./orchestration", async () => {

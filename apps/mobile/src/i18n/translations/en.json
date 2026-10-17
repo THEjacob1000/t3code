@@ -3842,8 +3842,6 @@
   "83297c79d5753217": "This environment is not connected.",
   "e97081b544864b59": "Commit",
   "e7b903477a595cf7": "Push",
-  "f6a09d428343a9b9": ["View ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Create ", ["shortLabel"]],
   "cdaf8495788f5c45": "Git action in progress.",
   "0b2a63f4f56a2294": "Git status is unavailable.",
   "09afcdf63ff36582": [
@@ -3859,7 +3857,6 @@
     ]
   ],
   "c8d546b7a4352f76": "Commit & push",
-  "8606cf0257c46069": ["Commit, push & ", ["shortLabel"]],
   "f6aa056be674d440": [
     [
       "kind",
@@ -3868,7 +3865,6 @@
     ]
   ],
   "874f580f14f98712": "No local commits to push.",
-  "b13035c4c3e6ccae": ["Push & create ", ["shortLabel"]],
   "1c62465168172651": "Sync branch",
   "a4cec41b7334e4c0": "Branch has diverged from upstream. Rebase/merge first.",
   "ffc50cdf55ade72c": "Pull",
@@ -3889,53 +3885,9 @@
     ]
   ],
   "4fd533f92a56594a": [["kind", "select", { "generic": "Add an \"origin\" remote before creating a change request.", "mr": "Add an \"origin\" remote before creating an MR.", "other": ["Add an \"origin\" remote before creating ", ["changeRequest"], "."], "pr": "Add an \"origin\" remote before creating a PR." }]],
-  "9e63c7a3ca9ae59d": [["kind", "select", { "generic": "No local commits to include in a change request.", "mr": "No local commits to include in an MR.", "other": ["No local commits to include in ", ["changeRequest"], "."], "pr": "No local commits to include in a PR." }]],
-  "4fcad24f8b86e331": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": "Branch is behind upstream. Pull/rebase before creating a change request.",
-        "mr": "Branch is behind upstream. Pull/rebase before creating an MR.",
-        "other": ["Branch is behind upstream. Pull/rebase before creating ", ["changeRequest"], "."],
-        "pr": "Branch is behind upstream. Pull/rebase before creating a PR."
-      }
-    ]
-  ],
   "c81b5fc1ee2bc0e6": ["Create ", ["shortLabel"], " is currently unavailable."],
-  "bc98e8d56c68de29": "Commit & push to default branch?",
-  "7421576012c25066": ["This action will commit and push changes on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."],
   "cf48122cc0de72b7": ["Commit & push to ", ["branch"]],
-  "c6a62a801b7b9054": "Push to default branch?",
-  "01717a8c21b9b8f8": ["This action will push local commits on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."],
   "3e12875cfcd4c782": ["Push to ", ["branch"]],
-  "f4f6ceda3c10578f": ["Commit, push & create ", ["shortLabel"], " from default branch?"],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["This action will commit, push, and create a change request on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."],
-        "mr": ["This action will commit, push, and create an MR on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."],
-        "other": ["This action will commit, push, and create ", ["changeRequest"], " on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."],
-        "pr": ["This action will commit, push, and create a PR on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": ["Commit, push & create ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["Push & create ", ["shortLabel"], " from default branch?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": ["This action will push local commits and create a change request on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."],
-        "mr": ["This action will push local commits and create an MR on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."],
-        "other": ["This action will push local commits and create ", ["changeRequest"], " on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."],
-        "pr": ["This action will push local commits and create a PR on \"", ["branch"], "\". You can continue on this branch or create a feature branch and run the same action there."]
-      }
-    ]
-  ],
   "12ebc88b678d7a97": "Issues cannot be browsed for this host yet.",
   "bee6095ec0820dd2": "Not connected. Add your personal API key to list its issues.",
   "6c9e9697e0097edd": "Not connected. Add your API token to list its issues.",
@@ -8076,5 +8028,151 @@
   "090873a9148d7a14": "Use 48 characters or fewer.",
   "e16b34af251301d1": "Another theme has this name.",
   "b1735c6043d3add0": ["Enter a color such as ", ["example"], "."],
-  "3bc863e1b606f92e": "Paste JSON"
+  "3bc863e1b606f92e": "Paste JSON",
+  "b329668ee463e6b0": ["View ", ["kind", "select", { "generic": "change request", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "902f8c82a3c77c43": ["Create ", ["kind", "select", { "generic": "change request", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "b15000c0de465232": "Jujutsu action in progress.",
+  "73daafdb087e8eba": "Bookmark is up to date. No action needed.",
+  "d79e02ebb121954e": ["Commit, push & ", ["kind", "select", { "generic": "change request", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "c81b748d11429657": "Publish repository",
+  "aa2dd5c6260c6dee": "No local changes to push.",
+  "7fafa2cd536434c0": "Sync bookmark",
+  "6078e9c80c32167c": "Sync ref",
+  "33358ecd84844f08": "Bookmark has diverged from upstream. Rebase/merge first.",
+  "4e69fa7ae1b8aaa8": ["Push & create ", ["kind", "select", { "generic": "change request", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "9a867fbbd2446ec7": "The working copy is clean. Make changes before committing.",
+  "12e0c97dee56c7cb": "Workspace is clean. Make changes before committing.",
+  "12c28f25fda3cf43": ["No bookmark here: create one before pushing or opening a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "5760f69f95121c4e": ["Create and checkout a ref before pushing or opening a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "No bookmark here: create one before pushing or opening a change request.",
+        "mr": "No bookmark here: create one before pushing or opening an MR.",
+        "other": ["No bookmark here: create one before pushing or opening ", ["changeRequest"], "."],
+        "pr": "No bookmark here: create one before pushing or opening a PR."
+      }
+    ]
+  ],
+  "44d9c3aed08dc908": "No bookmark here: create one before pushing.",
+  "fc9af00a3347422a": "Detached HEAD: check out a branch before pushing.",
+  "767a8e43033f7de9": "Commit local changes before pushing.",
+  "55f9dfb5073537e7": "Bookmark is behind upstream. Pull/rebase before pushing.",
+  "2a156d66a0912206": ["No bookmark here: create one before creating a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "a57fdfbc0310f724": ["Detached HEAD: check out a branch before creating a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "2b682194bb62d2e0": [
+    ["kind", "select", { "generic": "No bookmark here: create one before creating a change request.", "mr": "No bookmark here: create one before creating an MR.", "other": ["No bookmark here: create one before creating ", ["changeRequest"], "."], "pr": "No bookmark here: create one before creating a PR." }]
+  ],
+  "54103404ba692c41": ["Add an \"origin\" remote before creating a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "c10da66bbc5e89f8": ["No local ", ["vcs", "select", { "jj": "changes", "other": "commits" }], " to include in a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "b0a323eda8ceb911": ["No local ", ["vcs", "select", { "jj": "changes", "other": "commits" }], " to include in ", ["kind", "select", { "generic": "a change request", "mr": "an MR", "other": [["changeRequest"]], "pr": "a PR" }], "."],
+  "7c61b554558428e9": [["vcs", "select", { "jj": "Bookmark", "other": "Branch" }], " is behind upstream. Pull/rebase before creating a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["request"]], "pr": "pull request" }], "."],
+  "2dcf16a598378967": [["vcs", "select", { "jj": "Bookmark", "other": "Branch" }], " is behind upstream. Pull/rebase before creating ", ["kind", "select", { "generic": "a change request", "mr": "an MR", "other": [["changeRequest"]], "pr": "a PR" }], "."],
+  "afb00218ccdc6984": ["Commit, push & create ", ["kind", "select", { "generic": "change request", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " from default ", ["refKind", "select", { "bookmark": "bookmark", "other": "branch", "ref": "ref" }], "?"],
+  "bf9210c00a6409b5": ["Push & create ", ["kind", "select", { "generic": "change request", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }], " from default ", ["refKind", "select", { "bookmark": "bookmark", "other": "branch", "ref": "ref" }], "?"],
+  "a3820ced827991ef": ["Commit & push to default ", ["refKind", "select", { "bookmark": "bookmark", "other": "branch", "ref": "ref" }], "?"],
+  "2e70188d88a2cf1a": ["Push to default ", ["refKind", "select", { "bookmark": "bookmark", "other": "branch", "ref": "ref" }], "?"],
+  "b4758a5767dd0105": [
+    "This action will commit, push, and create ",
+    ["request", "select", { "long": ["a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["requestNoun"]], "pr": "pull request" }]], "other": [["kind", "select", { "generic": "a change request", "mr": "an MR", "other": [["requestWithArticle"]], "pr": "a PR" }]] }],
+    " on \"",
+    ["branch"],
+    "\"."
+  ],
+  "a2482e9f7a74cc47": [
+    "This action will push local ",
+    ["vcs", "select", { "jj": "changes", "other": "commits" }],
+    " and create ",
+    ["request", "select", { "long": ["a ", ["kind", "select", { "generic": "change request", "mr": "merge request", "other": [["requestNoun"]], "pr": "pull request" }]], "other": [["kind", "select", { "generic": "a change request", "mr": "an MR", "other": [["requestWithArticle"]], "pr": "a PR" }]] }],
+    " on \"",
+    ["branch"],
+    "\"."
+  ],
+  "d5468b49254a166a": ["This action will commit and push changes on \"", ["branch"], "\"."],
+  "1def5c6cf5c1fef0": ["This action will push local changes on \"", ["branch"], "\"."],
+  "1c7dd615a07f9225": ["This action will push local commits on \"", ["branch"], "\"."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      { "bookmark": "You can continue on this bookmark or create a feature bookmark and run the same action there.", "other": "You can continue on this branch or create a feature branch and run the same action there.", "ref": "You can continue on this ref or create a feature ref and run the same action there." }
+    ]
+  ],
+  "3b14495cb405ba43": ["Commit, push & create ", ["kind", "select", { "generic": "change request", "mr": "MR", "other": [["shortLabel"]], "pr": "PR" }]],
+  "e014317329d3cd9a": ["There are no changes to commit, so a feature bookmark can't be named. Create a bookmark yourself or continue on ", ["branch"], "."],
+  "4baef1042216985d": ["There are no changes to commit, so a feature branch can't be named. Create a branch yourself or continue on ", ["branch"], "."],
+  "84dcdb4105742ccf": ["This action doesn't commit your changes, so a feature branch can't be named. Create a branch yourself or continue on ", ["branch"], "."],
+  "9017233b3f82122c": "Bookmark",
+  "2b9e386444921021": "Switching bookmark",
+  "8e33d4954f95bafe": "Creating bookmark",
+  "bfc92da437152da5": "Creating workspace",
+  "cfe42a0870a66989": "Against base bookmark",
+  "3084fd3b8658047f": "Working copy",
+  "2b362f89b0c7cc02": "Working copy changes",
+  "9bfc203d9ca75f3b": "Base bookmark unavailable",
+  "a5aa8316181a45c8": "Could not switch bookmark",
+  "86ecd602ddfb6da7": "The bookmark could not be switched.",
+  "88cf597b78645bdf": "Bookmark",
+  "c426978fb66c89f9": "Find a bookmark",
+  "65a2b0f9c15ee7eb": "Clear bookmark search",
+  "a87851a6249ac8e0": "Loading bookmarks…",
+  "41bd6135dcf849d6": "No matching bookmarks",
+  "d81e2f41b8395216": "No bookmarks available",
+  "29fdba73f0886653": "Choose a base bookmark before creating a workspace.",
+  "6650848e98b37b95": "Switches to a new workspace",
+  "2e7ee35b72d34aae": "Switches to the current working copy",
+  "36929ad72f37498e": ["Base bookmark: ", ["bookmark"]],
+  "e30db105bfe798d5": ["Bookmark: ", ["bookmark"]],
+  "cccd903e36cbc6b2": "No bookmark",
+  "872428ab749eef57": "Jujutsu unavailable",
+  "edd859b4fe8a5a6a": "Jujutsu controls",
+  "12c1c634d8c79131": "Turn diffs and workspace changes",
+  "a2b645420155fd85": "Commit, bookmarks, repositories",
+  "80603c8403b5792d": "Commit, files, bookmarks",
+  "93c8835b6285fb9c": "Dismiss repository fallback notice",
+  "9cdc47e548dd330a": "New workspace",
+  "5a62c0033b61dd88": "Current workspace",
+  "cd11632eaf78e43a": "Current working copy",
+  "15d4782af21c102c": "Choose bookmark",
+  "595e34e2fb4687cd": "workspace",
+  "30189d8a2711dc6a": "Check project and base bookmark",
+  "34eeb172f9757631": "Fetch base bookmark",
+  "cbd1d9c9026f148c": "Setting up workspace…",
+  "8f1c1373dba46605": "Workspace setup cancelled",
+  "e475e9baface1801": "Workspace setup failed",
+  "263179aed256fd5e": "Workspace ready",
+  "fc00391641bc5c6a": "Workspace setup",
+  "e879cb315a562b25": "Workspace setup details",
+  "cf769ef68b305a8b": "Workspace ready, setup script failed",
+  "b47f52380c0d3cd1": "Cancel workspace setup",
+  "6a03cecd83a7af25": "Workspace bookmark naming",
+  "52d62fd240a55915": "Add your prefix to the generated bookmark name.",
+  "ddf3a898632f1ae2": "Bookmark prefix",
+  "bc7981e855bb22dc": "Bookmark naming instructions",
+  "9994100324bee7a1": "Bookmarks & workspaces",
+  "7c3294e6e02d8f24": "New bookmark",
+  "26d95ea8c2758481": "New bookmark name",
+  "6dace5c5a4649558": "Create & switch",
+  "e6dc15ea696d2600": "Workspace base bookmark",
+  "7d99c2fe45d9a940": "Workspace bookmark name",
+  "953a39483d2b1317": "Create workspace",
+  "b41b9edc8d9c8ce9": "Existing bookmarks",
+  "b696dd3e62b4a8c1": "Loading bookmarks...",
+  "e82590936bd299ce": "No local bookmarks found.",
+  "0c46dc37f3314a7e": "Active in this thread",
+  "ce203198388bce12": "Active in another workspace",
+  "30f982c224ef0702": "Default bookmark",
+  "2cda0bcf00315765": "Local bookmark",
+  "71d4c57bc8ca7c01": "(no bookmark)",
+  "1201e0a695dc71d1": "Commit on new bookmark",
+  "6b1f64f80b56431a": "Jujutsu does not run Git hooks.",
+  "7c3e178b06179075": "You’re on the default bookmark. You can create a new bookmark when committing.",
+  "1b8c003e9de4dffd": "Run action on default bookmark?",
+  "a18948828f1b8b7a": "Switch to feature bookmark & continue",
+  "70f451940289feed": "Inspect workspace changes and turn diffs",
+  "78728278e4eef68d": "Switch bookmark, create bookmark, or move to a workspace",
+  "4c04e791ab206687": "View bookmarks and workspaces",
+  "0206894db6a3e678": "Base bookmark"
 }

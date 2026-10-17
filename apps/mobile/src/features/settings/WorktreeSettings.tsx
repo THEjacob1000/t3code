@@ -13,6 +13,7 @@ import type {
   WorktreeCleanupRules,
 } from "@t3tools/contracts/settings";
 import { resolveWorktreeCleanup } from "@t3tools/shared/projectSettings";
+import type { VcsTerminology } from "@t3tools/shared/vcs";
 import { type Msg, msg, useGT, useMessages } from "gt-react-native";
 import type { ReactNode } from "react";
 
@@ -48,16 +49,21 @@ export function WorktreeLocationRow(props: {
   );
 }
 
-/** The ways to name a branch; the page's menu explains each. */
-export const BRANCH_NAMING_CHOICES: ReadonlyArray<{
+/** The ways to name a branch or bookmark; the page's menu explains each. */
+export const branchNamingChoices = (
+  terminology: VcsTerminology,
+): ReadonlyArray<{
   readonly mode: BranchNamingMode;
   readonly label: string | Msg;
   readonly description: string | Msg;
-}> = [
+}> => [
   {
     mode: "static",
     label: msg("Static prefix"),
-    description: msg("Add your prefix to the generated branch name."),
+    description:
+      terminology.refNoun === "bookmark"
+        ? msg("Add your prefix to the generated bookmark name.")
+        : msg("Add your prefix to the generated branch name."),
   },
   {
     mode: "semantic",
@@ -79,8 +85,10 @@ export function BranchNamesSection(props: {
   readonly managed: string | undefined;
   /** Per setting, since a policy can lock one and leave the other to the user. */
   readonly disabled: Readonly<Record<"prefix" | "instructions", boolean>>;
+  readonly terminology: VcsTerminology;
 }) {
   const gt = useGT();
+  const usesBookmarks = props.terminology.refNoun === "bookmark";
   const { mode, texts } = props;
   const mixed = gt({ context: "values differ across targets" })`Mixed`;
   const prefix = texts.field("branchNamePrefix");
@@ -88,7 +96,7 @@ export function BranchNamesSection(props: {
   return (
     <SettingsSection
       separated
-      title={gt`Branch names`}
+      title={usesBookmarks ? gt`Workspace bookmark naming` : gt`Branch names`}
       footer={
         props.managed ??
         (mode === "static"
@@ -102,7 +110,7 @@ export function BranchNamesSection(props: {
       {mode === "static" ? (
         <ListInputRow
           label={gt({ context: "text before a branch name" })`Prefix`}
-          accessibilityLabel={gt`Branch prefix`}
+          accessibilityLabel={usesBookmarks ? gt`Bookmark prefix` : gt`Branch prefix`}
           keyboard="verbatim"
           value={prefix.text}
           onChangeText={prefix.setText}
@@ -112,7 +120,9 @@ export function BranchNamesSection(props: {
       ) : null}
       {mode === "custom" ? (
         <ListInputRow
-          accessibilityLabel={gt`Branch naming instructions`}
+          accessibilityLabel={
+            usesBookmarks ? gt`Bookmark naming instructions` : gt`Branch naming instructions`
+          }
           multiline
           value={instructions.text}
           onChangeText={instructions.setText}

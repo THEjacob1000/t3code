@@ -1,3 +1,4 @@
+import { useScopedVcsTerminology } from "./useScopedVcsTerminology";
 import { managedRuntimeModeDenial } from "@t3tools/client-runtime/contract-labels";
 import type { WorktreeSubmodules } from "@t3tools/contracts/environment";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
@@ -57,6 +58,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
   const gt = useGT();
   const m = useMessages();
   const { scope, target, targets, connectedEnvironments } = useSettingsScope();
+  const terminology = useScopedVcsTerminology(category === "general" || category === "project");
   const settings = useScopedSettings();
   const clientSettings = useClientSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -268,7 +270,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
             <SelectValue>
               {(value: string | null) =>
                 value === "local" || value === "worktree"
-                  ? resolveEnvModeLabel(value, m)
+                  ? resolveEnvModeLabel(value, m, terminology)
                   : unavailable
                     ? gt({ context: "setting value cannot be read" })`Unavailable`
                     : gt({ context: "values differ across targets" })`Mixed`
@@ -276,8 +278,10 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
             </SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
-            <SelectItem value="local">{resolveEnvModeLabel("local", m)}</SelectItem>
-            <SelectItem value="worktree">{resolveEnvModeLabel("worktree", m)}</SelectItem>
+            <SelectItem value="local">{resolveEnvModeLabel("local", m, terminology)}</SelectItem>
+            <SelectItem value="worktree">
+              {resolveEnvModeLabel("worktree", m, terminology)}
+            </SelectItem>
           </SelectPopup>
         </Select>
       }

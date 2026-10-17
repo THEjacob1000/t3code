@@ -148,6 +148,7 @@ export function editorRequestForScript(
 export function ProjectScriptEditorDialog({
   environmentId,
   editScope = AuthOrchestrationOperateScope,
+  workspaceNoun = "worktree",
   request,
   scripts,
   onSubmit,
@@ -156,6 +157,7 @@ export function ProjectScriptEditorDialog({
 }: {
   environmentId: EnvironmentId;
   editScope?: typeof AuthOrchestrationOperateScope | typeof AuthSettingsWriteScope;
+  workspaceNoun?: string;
   request: ProjectScriptEditorRequest | null;
   scripts: ReadonlyArray<ProjectScript>;
   onSubmit: ProjectScriptSubmit;
@@ -210,6 +212,7 @@ export function ProjectScriptEditorDialog({
               nameInputRef={nameInputRef}
               environmentId={environmentId}
               editScope={editScope}
+              workspaceNoun={workspaceNoun}
               request={shown.request}
               scripts={scripts}
               validationError={validationError}
@@ -267,6 +270,7 @@ export function ProjectScriptEditorDialog({
 function ProjectScriptEditorForm({
   environmentId,
   editScope,
+  workspaceNoun,
   request,
   scripts,
   validationError,
@@ -278,6 +282,7 @@ function ProjectScriptEditorForm({
 }: {
   environmentId: EnvironmentId;
   editScope: typeof AuthOrchestrationOperateScope | typeof AuthSettingsWriteScope;
+  workspaceNoun: string;
   request: ProjectScriptEditorRequest;
   scripts: ReadonlyArray<ProjectScript>;
   validationError: string | null;
@@ -567,7 +572,11 @@ function ProjectScriptEditorForm({
             </div>
             <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
               <span>
-                <T>Run automatically on worktree creation</T>
+                {workspaceNoun === "workspace" ? (
+                  <T>Run automatically on workspace creation</T>
+                ) : (
+                  <T>Run automatically on worktree creation</T>
+                )}
               </span>
               <Switch
                 checked={runOnWorktreeCreate}
@@ -590,7 +599,11 @@ function ProjectScriptEditorForm({
             </label>
             <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
               <span>
-                <T>Run in the thread's worktree when the thread settles</T>
+                {workspaceNoun === "workspace" ? (
+                  <T>Run in the thread's workspace when the thread settles</T>
+                ) : (
+                  <T>Run in the thread's worktree when the thread settles</T>
+                )}
               </span>
               <Switch
                 checked={runOnSettle}

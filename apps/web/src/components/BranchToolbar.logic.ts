@@ -6,6 +6,7 @@ import type { ThreadStructureRuntime } from "@t3tools/client-runtime/state/shell
 import * as Schema from "effect/Schema";
 import { type M, mSource, msg } from "gt-react";
 import { refSearchMatches, sanitizeNewRefName } from "@t3tools/shared/git";
+import { GIT_VCS_TERMINOLOGY, JJ_VCS_TERMINOLOGY, type VcsTerminology } from "@t3tools/shared/vcs";
 import { workspaceRelativeFilePath } from "@t3tools/shared/path";
 import { toSortableTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import type { MessageResolver } from "../i18n/messages";
@@ -111,7 +112,16 @@ export function resolveContextStripLabelsCompact(input: {
     : input.neededWidth > input.availableWidth;
 }
 
-export function resolveEnvModeLabel(mode: EnvMode, resolve: MessageResolver = mSource): string {
+export function resolveEnvModeLabel(
+  mode: EnvMode,
+  resolve: MessageResolver = mSource,
+  terminology: VcsTerminology = GIT_VCS_TERMINOLOGY,
+): string {
+  if (terminology === JJ_VCS_TERMINOLOGY) {
+    return mode === "worktree"
+      ? resolve(msg("New workspace"))
+      : resolve(msg("Current working copy"));
+  }
   return mode === "worktree" ? resolve(msg("New worktree")) : resolve(msg("Current checkout"));
 }
 
@@ -124,22 +134,31 @@ export const WORKTREE_SUBMODULES_LABELS: Record<WorktreeSubmodules, string> = {
 export function resolveCurrentWorkspaceLabel(
   activeWorktreePath: string | null,
   resolve: MessageResolver = mSource,
+  terminology: VcsTerminology = GIT_VCS_TERMINOLOGY,
 ): string {
   return activeWorktreePath
-    ? resolve(msg("Current worktree"))
-    : resolveEnvModeLabel("local", resolve);
+    ? resolve(
+        terminology === JJ_VCS_TERMINOLOGY ? msg("Current workspace") : msg("Current worktree"),
+      )
+    : resolveEnvModeLabel("local", resolve, terminology);
 }
 
 export function resolveLockedWorkspaceLabel(
   activeWorktreePath: string | null,
   effectiveEnvMode: EnvMode,
   resolve: MessageResolver = mSource,
+  terminology: VcsTerminology = GIT_VCS_TERMINOLOGY,
 ): string {
   if (activeWorktreePath)
-    return activeWorktreePath.split(/[\\/]/).findLast(Boolean) ?? resolve(msg("Worktree"));
+    return (
+      activeWorktreePath.split(/[\\/]/).findLast(Boolean) ??
+      resolve(terminology === JJ_VCS_TERMINOLOGY ? msg("Workspace") : msg("Worktree"))
+    );
   return effectiveEnvMode === "worktree"
-    ? resolveEnvModeLabel("worktree", resolve)
-    : resolve(msg("Local checkout"));
+    ? resolveEnvModeLabel("worktree", resolve, terminology)
+    : resolve(
+        terminology === JJ_VCS_TERMINOLOGY ? msg("Local working copy") : msg("Local checkout"),
+      );
 }
 
 export interface PreviousWorktreeSeed {
@@ -183,7 +202,13 @@ export function resolvePreviousWorktreeSeed(input: {
 export function resolvePreviousWorktreeLabel(
   seed: PreviousWorktreeSeed,
   resolve: MessageResolver = mSource,
+  terminology: VcsTerminology = GIT_VCS_TERMINOLOGY,
 ): string {
+  if (terminology === JJ_VCS_TERMINOLOGY) {
+    return seed.branch
+      ? resolve(msg`Previous workspace (${{ branch: seed.branch }})`)
+      : resolve(msg("Previous workspace"));
+  }
   return seed.branch
     ? resolve(msg`Previous worktree (${{ branch: seed.branch }})`)
     : resolve(msg("Previous worktree"));
@@ -284,6 +309,7 @@ export function resolveBranchTriggerLabel(
     startFromOrigin: boolean;
   },
   resolve: MessageResolver = mSource,
+  terminology: VcsTerminology = GIT_VCS_TERMINOLOGY,
 ): string {
   const {
     activeWorktreePath,
@@ -293,7 +319,7 @@ export function resolveBranchTriggerLabel(
     startFromOrigin,
   } = input;
   if (!resolvedActiveBranch) {
-    return resolve(msg("Select ref"));
+    return resolve(terminology === JJ_VCS_TERMINOLOGY ? msg("Select bookmark") : msg("Select ref"));
   }
   if (effectiveEnvMode === "worktree" && !activeWorktreePath) {
     // Only the server can determine a local branch's configured remote.

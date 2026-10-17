@@ -1,3 +1,5 @@
+import { JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
+import { useScopedVcsTerminology } from "./useScopedVcsTerminology";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useScopedSettingsWriteAllowed } from "./useScopedSettings";
@@ -50,6 +52,7 @@ export function ProjectActionsSettings() {
   const m = useMessages();
   const gt = useGT();
   const { scope, targets, target } = useSettingsScope();
+  const terminology = useScopedVcsTerminology();
   const { environments } = useEnvironments();
   const representativeConfig = target
     ? environments.find((environment) => environment.environmentId === target.environmentId)
@@ -221,7 +224,9 @@ export function ProjectActionsSettings() {
         description={
           isEnvironmentScope
             ? gt`Runs in each project's checkout or worktree, with an optional shortcut.`
-            : gt`Runs in this checkout or its worktree, with an optional shortcut.`
+            : terminology === JJ_VCS_TERMINOLOGY
+              ? gt`Runs in this working copy or its workspace, with an optional shortcut.`
+              : gt`Runs in this checkout or its worktree, with an optional shortcut.`
         }
         onResetOverride={() => void persist(() => null)}
         control={
@@ -247,6 +252,7 @@ export function ProjectActionsSettings() {
         <ProjectScriptEditorDialog
           environmentId={target.environmentId}
           editScope={AuthSettingsWriteScope}
+          workspaceNoun={terminology.workspaceNoun}
           request={request}
           scripts={scripts}
           onSubmit={submit}

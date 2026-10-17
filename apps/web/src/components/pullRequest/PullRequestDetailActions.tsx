@@ -105,6 +105,7 @@ export function PullRequestCheckoutMenu({
   actingEnvironmentId,
   onActingEnvironmentChange,
   term,
+  isJj,
 }: {
   handoff: string | null;
   checkoutRoot: string | null;
@@ -115,6 +116,7 @@ export function PullRequestCheckoutMenu({
   actingEnvironmentId: EnvironmentId;
   onActingEnvironmentChange: (environmentId: EnvironmentId) => void;
   term: ChangeRequestTermKind;
+  isJj: boolean;
 }) {
   const gt = useGT();
   return (
@@ -153,9 +155,7 @@ export function PullRequestCheckoutMenu({
         <MenuItem disabled={!canPrepareWorktree} onClick={() => onCheckout("worktree")}>
           <GitBranchIcon className="mt-1 size-3.5 shrink-0 self-start" />
           <span className="flex min-w-0 flex-col">
-            <span>
-              <T>In a separate worktree</T>
-            </span>
+            <span>{isJj ? <T>In a separate workspace</T> : <T>In a separate worktree</T>}</span>
             <span className="text-xs text-muted-foreground">
               <T>Its own folder and thread. Nothing you have open moves.</T>
             </span>

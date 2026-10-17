@@ -314,6 +314,7 @@ function LineageSubagentTooltip({
   return (
     <SubagentTooltipContent
       {...props}
+      environmentId={childRef.environmentId}
       model={selection?.model ?? props.model}
       providerInstanceId={providerInstanceId}
       modelSelection={selection ?? props.modelSelection}
