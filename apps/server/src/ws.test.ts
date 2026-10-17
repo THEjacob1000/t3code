@@ -1,3 +1,5 @@
+import { ThreadLaunchError } from "./orchestration-v2/ThreadLaunchService.ts";
+import { jjFailure } from "./jj/JjFailure.ts";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import { WebSocket } from "@effect/platform-node/NodeWS";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Bind an isolated WebSocket negotiation fixture.
@@ -31,6 +33,7 @@ import {
   CheckpointId,
   CheckpointRef,
   CheckpointScopeId,
+  CommandId,
   NodeId,
   EnvironmentId,
   EventId,
@@ -45,12 +48,13 @@ import {
   ORCHESTRATION_PROTOCOL_VERSION,
   ORCHESTRATION_PROTOCOL_QUERY_PARAM,
 } from "@t3tools/contracts/environment";
-import { GitManagerError } from "@t3tools/contracts/git";
+import { GitCommandError, GitManagerError } from "@t3tools/contracts/git";
 import type { ProviderOptionDescriptor } from "@t3tools/contracts/model";
 import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
 import {
   ORCHESTRATION_V2_WS_METHODS,
   OrchestrationV2ThreadFamily,
+  OrchestrationV2ThreadLaunchError,
   isListedThreadLineage,
   OrchestrationV2ThreadStreamItem,
   type OrchestrationV2AppThread,
@@ -66,6 +70,7 @@ import {
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { UsageLimitSourceSnapshot } from "@t3tools/contracts/providerUsageLimits";
 import { CALM_HOST_PRESSURE } from "@t3tools/contracts/resourceTelemetry";
+import { VcsUnsupportedOperationError } from "@t3tools/contracts/vcs";
 import {
   WS_METHODS,
   WsRpcGroup,
@@ -5050,4 +5055,47 @@ it.effect(
         assert.strictEqual(omittedVisibleCheckpointItem.filesOmitted, true);
       }
     }).pipe(Effect.provide(Layer.fresh(ReplayTestLayer)), Effect.scoped),
+);
+
+it.effect("preserves unsupported launch detail through the real error codec", () =>
+  Effect.gen(function* () {
+    const detail = "T3 Code requires colocated Jujutsu repositories. Run jj git colocation enable.";
+    const commandId = CommandId.make("unsupported-launch");
+    const projectId = ProjectId.make("unsupported-project");
+    const cause = new ThreadLaunchError({
+      operation: "provision-worktree",
+      commandId,
+      projectId,
+      cause: jjFailure(
+        "createWorktree",
+        "/repo",
+        "Could not create workspace.",
+        new VcsUnsupportedOperationError({ operation: "createWorktree", kind: "jj", detail }),
+      ),
+    });
+    const codec = Schema.toCodecJson(OrchestrationV2ThreadLaunchError);
+    const wire = yield* Schema.encodeEffect(codec)(Ws.threadLaunchErrorForWire(cause));
+    const decoded = yield* Schema.decodeUnknownEffect(codec)(JSON.parse(JSON.stringify(wire)));
+    assert.equal(decoded.message, detail);
+  }),
+);
+
+it.effect("keeps ordinary Git launch failures generic through the real error codec", () =>
+  Effect.gen(function* () {
+    const cause = new ThreadLaunchError({
+      operation: "provision-worktree",
+      commandId: CommandId.make("git-launch"),
+      projectId: ProjectId.make("git-project"),
+      cause: new GitCommandError({
+        operation: "createWorktree",
+        command: "git",
+        cwd: "/repo",
+        detail: "Could not create worktree.",
+      }),
+    });
+    const codec = Schema.toCodecJson(OrchestrationV2ThreadLaunchError);
+    const wire = yield* Schema.encodeEffect(codec)(Ws.threadLaunchErrorForWire(cause));
+    const decoded = yield* Schema.decodeUnknownEffect(codec)(JSON.parse(JSON.stringify(wire)));
+    assert.equal(decoded.message, "Failed to launch thread");
+  }),
 );

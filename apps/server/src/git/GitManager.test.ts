@@ -2908,8 +2908,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
           release: yield* Deferred.make<void>(),
         };
         const { manager } = yield* makeManager({ gitSpawnGate: gate });
-        const workflow = yield* GitWorkflowService.make.pipe(
-          Effect.provideService(GitManager.GitManager, manager),
+        const workflow = yield* GitWorkflowService.makeWithGitManager(manager).pipe(
           Effect.provide(VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer))),
         );
 
@@ -5219,16 +5218,8 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         const git = yield* GitVcsDriver.GitVcsDriver;
         const events: string[] = [];
         const workflows = yield* Effect.forEach([0, 1], () =>
-          GitWorkflowService.make.pipe(
-            // Cache the real filesystem result so startImmediately reaches lease acquisition.
-            Effect.provideService(FileSystem.FileSystem, {
-              ...fileSystem,
-              realPath: (root) =>
-                root === resolvedHandle.repository.rootPath
-                  ? Effect.succeed(canonicalRoot)
-                  : fileSystem.realPath(root),
-            }),
-            Effect.provideService(GitManager.GitManager, {
+          GitWorkflowService.makeWithGitManager(
+            GitManager.GitManager.of({
               ...manager,
               runStackedAction: (input, options) =>
                 Effect.sync(() => {
@@ -5238,6 +5229,15 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
                     "second client\n",
                   );
                 }).pipe(Effect.andThen(manager.runStackedAction(input, options))),
+            }),
+          ).pipe(
+            // Cache the real filesystem result so startImmediately reaches lease acquisition.
+            Effect.provideService(FileSystem.FileSystem, {
+              ...fileSystem,
+              realPath: (root) =>
+                root === resolvedHandle.repository.rootPath
+                  ? Effect.succeed(canonicalRoot)
+                  : fileSystem.realPath(root),
             }),
             Effect.provideService(VcsDriverRegistry.VcsDriverRegistry, {
               ...Context.get(registry, VcsDriverRegistry.VcsDriverRegistry),

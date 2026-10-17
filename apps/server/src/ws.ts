@@ -1,3 +1,4 @@
+import { jjUnsupportedDetail } from "./jj/JjFailure.ts";
 import {
   AcpRegistryOperationError,
   type AcpRegistryDisableProviderInput,
@@ -390,6 +391,17 @@ const isProviderUploadFeedbackError = Schema.is(ProviderUploadFeedbackError);
 const isOrchestratorThreadAlreadyExistsError = Schema.is(
   Orchestrator.OrchestratorThreadAlreadyExistsError,
 );
+
+export const threadLaunchErrorForWire = (cause: ThreadLaunchService.ThreadLaunchError) =>
+  new OrchestrationV2ThreadLaunchError({
+    commandId: cause.commandId,
+    projectId: cause.projectId,
+    message: jjUnsupportedDetail(cause) ?? "Failed to launch thread",
+    cause,
+    ...(isOrchestratorThreadAlreadyExistsError(cause.cause)
+      ? { threadIdTaken: true as const }
+      : {}),
+  });
 
 const resolveDiscoveryForConfig = <A, E, R>(
   discovery: Effect.Effect<A, E, R>,
@@ -3958,16 +3970,7 @@ const layerWsRpc = (
                           message: cause.message,
                           cause,
                         }),
-                      ThreadLaunchError: (cause) =>
-                        new OrchestrationV2ThreadLaunchError({
-                          commandId: input.commandId,
-                          projectId: input.projectId,
-                          message: "Failed to launch thread",
-                          cause,
-                          ...(isOrchestratorThreadAlreadyExistsError(cause.cause)
-                            ? { threadIdTaken: true as const }
-                            : {}),
-                        }),
+                      ThreadLaunchError: threadLaunchErrorForWire,
                       ServerRuntimeStartupError: (cause) =>
                         new OrchestrationV2ThreadLaunchError({
                           commandId: input.commandId,
@@ -5385,7 +5388,7 @@ export const layer = Layer.unwrap(
                     SourceControlProviderRegistry.layer.pipe(
                       Layer.provide(SourceControlBuiltInDrivers.layer),
                       Layer.provideMerge(GitVcsDriver.layer),
-                      Layer.provide(
+                      Layer.provideMerge(
                         VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer)),
                       ),
                     ),

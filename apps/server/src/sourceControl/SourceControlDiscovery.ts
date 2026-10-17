@@ -10,6 +10,8 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
+import * as JjAvailability from "../vcs/JjAvailability.ts";
+import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as ServerConfig from "../config.ts";
 import { refreshPathFromLoginShell } from "../os-jank.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
@@ -77,6 +79,7 @@ export const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const process = yield* VcsProcess.VcsProcess;
   const sourceControlProviders = yield* SourceControlProviderRegistry.SourceControlProviderRegistry;
+  const registry = yield* VcsDriverRegistry.VcsDriverRegistry;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   // Discovery re-reads the login shell so a tool installed since launch
   // resolves here and in every later spawn. Thread views, the palette and
@@ -142,20 +145,30 @@ export const make = Effect.gen(function* () {
       Effect.all(
         {
           versionControlSystems: Effect.all(
-            VCS_PROBES.map((entry) =>
-              Effect.flatMap(isExecutableOnPath(entry.executable), (found) =>
-                found
-                  ? probe(entry)
-                  : Effect.succeed({
-                      kind: entry.kind,
-                      label: entry.label,
-                      executable: entry.executable,
-                      implemented: entry.implemented,
-                      status: "missing" as const,
-                      version: Option.none<string>(),
-                      installHint: entry.installHint,
-                      detail: Option.none<string>(),
-                    }),
+            VCS_PROBES.map((probeInput) =>
+              Effect.gen(function* () {
+                const entry =
+                  probeInput.kind === "jj"
+                    ? { ...probeInput, implemented: yield* Effect.isSuccess(registry.get("jj")) }
+                    : probeInput;
+                const found = yield* isExecutableOnPath(entry.executable);
+                if (found) return yield* probe(entry);
+                return {
+                  kind: entry.kind,
+                  label: entry.label,
+                  executable: entry.executable,
+                  implemented: entry.implemented,
+                  status: "missing" as const,
+                  version: Option.none<string>(),
+                  installHint: entry.installHint,
+                  detail: Option.none<string>(),
+                };
+              }).pipe(
+                Effect.onExit(() =>
+                  probeInput.kind === "jj"
+                    ? Effect.sync(() => JjAvailability.invalidateJjAvailability(process))
+                    : Effect.void,
+                ),
               ),
             ) as ReadonlyArray<Effect.Effect<VcsDiscoveryItem>>,
             { concurrency: "unbounded" },
