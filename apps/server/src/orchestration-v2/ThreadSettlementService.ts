@@ -37,6 +37,8 @@ import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.t
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as GitWorkflowService from "../git/GitWorkflowService.ts";
+import { hasWorktreeMetadata } from "./worktreeMetadata.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
@@ -365,6 +367,7 @@ export const make = Effect.gen(function* () {
   const projectStore = yield* ProjectStore.ProjectStoreV2;
   const settingsService = yield* ServerSettings.ServerSettingsService;
   const git = yield* GitManager.GitManager;
+  const workflow = yield* GitWorkflowService.GitWorkflowService;
   const pullRequests = yield* PullRequestService.PullRequestService;
   const repositoryIdentities = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
   const random = yield* SecureRandom.SecureRandom;
@@ -537,24 +540,31 @@ export const make = Effect.gen(function* () {
     }
     const projects = new Map(projectShells.map((project) => [project.id, project]));
     const lookupCwdByThreadId = new Map<string, string>();
+    const failedCheckoutThreadIds = new Set<ThreadId>();
     yield* Effect.forEach(
       lookupCandidates,
       (thread) =>
         Effect.gen(function* () {
           const project = projects.get(thread.projectId);
           if (project === undefined || thread.branch === null) return;
-          // A worktree folder can outlive its .git, and git there fails with not_a_repository.
-          // An unreadable .git keeps the worktree, so git fails there and the thread is skipped.
-          lookupCwdByThreadId.set(
-            thread.id,
+          const checkoutCwd =
             thread.worktreePath !== null &&
-              (yield* fileSystem
-                .exists(path.join(thread.worktreePath, ".git"))
-                .pipe(Effect.orElseSucceed(() => true)))
+            (yield* hasWorktreeMetadata(fileSystem, path, thread.worktreePath).pipe(
+              Effect.orElseSucceed(() => true),
+            ))
               ? thread.worktreePath
-              : project.workspaceRoot,
-          );
-        }),
+              : project.workspaceRoot;
+          lookupCwdByThreadId.set(thread.id, yield* workflow.providerCwd(checkoutCwd));
+        }).pipe(
+          Effect.catchCauseIf(
+            (cause) => !Cause.hasInterruptsOnly(cause),
+            (cause) =>
+              Effect.logWarning("automatic thread settlement checkout lookup failed", {
+                threadId: thread.id,
+                cause: Cause.pretty(cause),
+              }).pipe(Effect.tap(() => Effect.sync(() => failedCheckoutThreadIds.add(thread.id)))),
+          ),
+        ),
       { concurrency: 8, discard: true },
     );
     if (mergedPullRequest !== null) {
@@ -583,7 +593,10 @@ export const make = Effect.gen(function* () {
         cwd === undefined ? ["missing-project", thread.id] : ["branch", cwd, thread.branch],
       );
     };
-    const groups = Map.groupBy(lookupCandidates, lookupKey);
+    const groups = Map.groupBy(
+      lookupCandidates.filter((thread) => !failedCheckoutThreadIds.has(thread.id)),
+      lookupKey,
+    );
     // A thread with no link of its own does not settle from a pull request another thread links,
     // archived threads included.
     const explicitlyLinked = new Set(

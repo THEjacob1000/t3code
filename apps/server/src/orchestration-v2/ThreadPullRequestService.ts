@@ -23,6 +23,7 @@ import * as Stream from "effect/Stream";
 
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as GitManager from "../git/GitManager.ts";
+import * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as ProjectStore from "./ProjectStore.ts";
@@ -38,6 +39,7 @@ import {
   threadPullRequestsOf,
 } from "../sourceControl/threadPullRequests.ts";
 import * as Orchestrator from "./Orchestrator.ts";
+import { hasWorktreeMetadata } from "./worktreeMetadata.ts";
 
 class ThreadPullRequestServiceV2 extends Context.Service<
   ThreadPullRequestServiceV2,
@@ -125,6 +127,7 @@ export const make = Effect.gen(function* () {
   const orchestrator = yield* Orchestrator.OrchestratorV2;
   const projectStore = yield* ProjectStore.ProjectStoreV2;
   const git = yield* GitManager.GitManager;
+  const workflow = yield* GitWorkflowService.GitWorkflowService;
   const pullRequests = yield* PullRequestService.PullRequestService;
   const repositoryIdentities = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
   const random = yield* SecureRandom.SecureRandom;
@@ -192,12 +195,12 @@ export const make = Effect.gen(function* () {
       cwds,
       (cwd) =>
         Effect.gen(function* () {
-          const branch = yield* git.readNonDefaultBranch(cwd);
+          const branch = yield* workflow.readNonDefaultBranch(cwd);
           if (branch === null) return;
           // A worktree thread's repositories follow its branch; skip checkouts switched elsewhere.
           if (thread.worktreePath !== null && branch !== thread.branch) return;
           const detected = yield* git.branchPullRequest(
-            { cwd, branch },
+            { cwd: yield* workflow.providerCwd(cwd), branch },
             { refresh, confirmTerminal: false },
           );
           if (detected === null || detected.state !== "open") return;
@@ -277,8 +280,8 @@ export const make = Effect.gen(function* () {
         (thread.branch !== null || thread.branchPullRequest != null),
     );
     // Threads whose worktree is gone fall back to the project root, so they share its lookup.
-    // A worktree folder can outlive its .git, and git there fails with not_a_repository.
-    // An unreadable .git keeps the worktree rather than failing the whole group.
+    // A workspace directory can outlive its checkout metadata. Unreadable metadata keeps the
+    // workspace so the lookup fails rather than reading the project's checkout.
     const lookupCwds = new Map<ThreadId, string | null>();
     yield* Effect.forEach(
       threads,
@@ -287,9 +290,9 @@ export const make = Effect.gen(function* () {
           const project = projects.get(thread.projectId);
           const cwd =
             thread.worktreePath !== null &&
-            (yield* fileSystem
-              .exists(path.join(thread.worktreePath, ".git"))
-              .pipe(Effect.orElseSucceed(() => true)))
+            (yield* hasWorktreeMetadata(fileSystem, path, thread.worktreePath).pipe(
+              Effect.orElseSucceed(() => true),
+            ))
               ? thread.worktreePath
               : (project?.workspaceRoot ?? null);
           lookupCwds.set(thread.id, cwd);
@@ -333,7 +336,9 @@ export const make = Effect.gen(function* () {
               refresh: request.refresh,
             });
           if (first.branch !== null && repository === null) return finishBackfill(group);
-          const cwd = lookupCwds.get(first.id) ?? project.workspaceRoot;
+          const checkoutCwd = lookupCwds.get(first.id) ?? project.workspaceRoot;
+          const cwd =
+            first.branch === null ? checkoutCwd : yield* workflow.providerCwd(checkoutCwd);
           // A detected PR is confirmed against fresh git state before it is saved.
           const detected =
             first.branch === null

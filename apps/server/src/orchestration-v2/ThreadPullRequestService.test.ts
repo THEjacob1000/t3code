@@ -31,6 +31,7 @@ import * as TestClock from "effect/testing/TestClock";
 
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as GitManager from "../git/GitManager.ts";
+import type * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
@@ -139,6 +140,7 @@ describe("ThreadPullRequestServiceV2 reads", () => {
     readonly checkpointScopes?: ReadonlyArray<OrchestrationV2CheckpointScope>;
     readonly domainEvents?: Stream.Stream<OrchestrationV2DomainEvent>;
     readonly gitManager?: Partial<GitManager.GitManager["Service"]>;
+    readonly providerCwd?: GitWorkflowService.GitWorkflowService["Service"]["providerCwd"];
     readonly pullRequestService?: Partial<PullRequestService.PullRequestService["Service"]>;
     readonly resolveRepositoryIdentity?: RepositoryIdentityResolver.RepositoryIdentityResolver["Service"]["resolve"];
     readonly backgroundPolicy?: Partial<BackgroundPolicy.BackgroundPolicy["Service"]>;
@@ -264,6 +266,12 @@ describe("ThreadPullRequestServiceV2 reads", () => {
       projectStoreLayer,
       decoratedOrchestrator,
       gitManagerTestLayer(options.gitManager),
+      ProviderReplayHarness.gitWorkflowTestLayer({
+        providerCwd: options.providerCwd ?? Effect.succeed,
+        ...(options.gitManager?.readNonDefaultBranch === undefined
+          ? {}
+          : { readNonDefaultBranch: options.gitManager.readNonDefaultBranch }),
+      }),
       pullRequestServiceTestLayer(options.pullRequestService),
       repositoryIdentityResolverTestLayer(options.resolveRepositoryIdentity),
       backgroundPolicyTestLayer(options.backgroundPolicy),
@@ -869,5 +877,68 @@ describe("ThreadPullRequestServiceV2 reads", () => {
           : [],
       );
     }),
+  );
+  it.effect.each(["git", "jj"] as const)(
+    "discovers and rechecks PRs using the %s hosting checkout",
+    (kind) =>
+      Effect.scoped(
+        Effect.gen(function* () {
+          const workspace = "/workspaces/secondary";
+          const thread = makeThread("workspace-thread", {
+            branch: "feature",
+            worktreePath: workspace,
+          });
+          const project = defaultProject({ id: thread.projectId });
+          const pullRequest: GitManager.GitBranchPullRequest = {
+            number: 42,
+            title: "Pull request",
+            url: "https://github.com/acme/project/pull/42",
+            baseRef: "main",
+            headRef: "feature",
+            state: "open",
+            repositoryKey: acmeIdentity.canonicalKey,
+            updatedAt: DateTime.formatIso(NOW),
+          };
+          const calls: Array<{ cwd: string; branch: string }> = [];
+          const activation = yield* Deferred.make<void>();
+          const synchronized = yield* Deferred.make<void>();
+          const dependencies = makeHarnessLayer({
+            projects: [project],
+            threads: [thread],
+            gitManager: {
+              branchPullRequest: (input, options) =>
+                Effect.sync(() => {
+                  calls.push(input);
+                  return pullRequest;
+                }).pipe(
+                  Effect.tap(() =>
+                    options?.freshGitState === true
+                      ? Deferred.succeed(synchronized, undefined)
+                      : Effect.void,
+                  ),
+                ),
+            },
+            providerCwd: (cwd) => {
+              expect(cwd).toBe(workspace);
+              return Effect.succeed(kind === "jj" ? project.workspaceRoot : cwd);
+            },
+            resolveRepositoryIdentity: () => Effect.succeed(acmeIdentity),
+            activation: Deferred.await(activation),
+            fileSystem: { exists: (file) => Effect.succeed(file === `${workspace}/.${kind}`) },
+          });
+          yield* Effect.gen(function* () {
+            const service = yield* ThreadPullRequestService.make;
+            yield* service.start();
+            yield* Deferred.succeed(activation, undefined);
+            yield* Deferred.await(synchronized);
+            yield* service.drain;
+            const expected = {
+              cwd: kind === "jj" ? project.workspaceRoot : thread.worktreePath,
+              branch: thread.branch,
+            };
+            expect(calls).toEqual([expected, expected]);
+          }).pipe(Effect.provide(dependencies));
+        }),
+      ),
   );
 });

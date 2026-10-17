@@ -18,6 +18,8 @@ import {
 
 import * as ServerConfig from "../config.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
+import * as VcsProjectConfig from "../vcs/VcsProjectConfig.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import type * as SourceControlProvider from "@t3tools/source-control-core/server/SourceControlProvider";
 import * as SourceControlProviderRegistry from "./SourceControlProviderRegistry.ts";
@@ -70,6 +72,13 @@ function layer(input: {
   );
   const layerService = SourceControlRepositoryService.layer.pipe(
     Layer.provide(
+      VcsDriverRegistry.layer.pipe(
+        Layer.provide(VcsProjectConfig.layer),
+        Layer.provide(baseGitLayer),
+        Layer.provide(VcsProcess.layer),
+      ),
+    ),
+    Layer.provide(
       Layer.succeed(
         SourceControlProviderRegistry.SourceControlProviderRegistry,
         SourceControlProviderRegistry.SourceControlProviderRegistry.of({
@@ -114,6 +123,7 @@ function layer(input: {
     ? layerService.pipe(
         Layer.provide(Layer.succeed(FileSystem.FileSystem, input.fileSystem)),
         Layer.provideMerge(NodePath.layer),
+        Layer.provide(Layer.merge(NodeServices.layer, NodeCrypto.layer)),
       )
     : layerService.pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
 }

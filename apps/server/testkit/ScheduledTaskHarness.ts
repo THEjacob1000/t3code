@@ -336,7 +336,9 @@ function makeScheduledTaskDepsLayer(options: ScheduledTaskDepsOptions = {}) {
                   ),
                 ),
               ),
-              Layer.provide(Layer.mergeAll(layerGit, layerConfig, layerNode)),
+              Layer.provide(
+                Layer.mergeAll(layerGit, layerVcsDriverRegistry, layerConfig, layerNode),
+              ),
             ),
           ),
         ),

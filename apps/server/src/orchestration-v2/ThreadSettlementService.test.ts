@@ -3,12 +3,27 @@ import {
   ProjectId,
   ProviderInstanceId,
   RuntimeRequestId,
+  SourceControlProviderKind,
+  GitManagerError,
   ThreadId,
   type OrchestrationV2ThreadShell,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import { makeMcpTestBaseLayer } from "../../testkit/McpToolkitSupport.ts";
+import { gitWorkflowTestLayer } from "../../testkit/ProviderReplayHarness.ts";
+import {
+  gitManagerTestLayer,
+  pullRequestServiceTestLayer,
+} from "../../testkit/PullRequestFixtures.ts";
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
+import * as PendingSettleScripts from "./PendingSettleScripts.ts";
+import * as ProjectStore from "./ProjectStore.ts";
 
-import type * as ProjectionStore from "./ProjectionStore.ts";
+import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ThreadSettlementService from "./ThreadSettlementService.ts";
 
 const NOW_MS = Date.parse("2026-06-10T12:00:00.000Z");
@@ -98,6 +113,125 @@ function persistedLink(
     stack: null,
   };
 }
+
+describe("PR lookups for secondary Jujutsu workspaces", () => {
+  it.live.each(["branch", "linked", "unsupported"] as const)(
+    "routes the %s settlement lookup through the hosting checkout",
+    (scenario) =>
+      Effect.gen(function* () {
+        const root = "/workspace/project";
+        const secondary = "/workspaces/secondary";
+        const branch = "feature/jj";
+        const thread = shell({
+          branch,
+          worktreePath: secondary,
+          ...(scenario === "branch"
+            ? {}
+            : {
+                linkedPullRequest: {
+                  projectId: ProjectId.make("project-1"),
+                  repository: "owner/repository",
+                  number: 42,
+                  url: "https://example.test/owner/repository/pull/42",
+                },
+              }),
+        });
+        const now = yield* DateTime.now;
+        const nowIso = DateTime.formatIso(now);
+        const probed = yield* Deferred.make<void>();
+        const lookups: string[] = [];
+        const summaries: number[] = [];
+        const normalized: string[] = [];
+        const layers = Layer.mergeAll(
+          gitManagerTestLayer({
+            branchPullRequest: (input) =>
+              Effect.sync(() => {
+                lookups.push(input.cwd);
+                expect(input.branch).toBe(branch);
+                return null;
+              }),
+          }),
+          gitWorkflowTestLayer({
+            providerCwd: (cwd) =>
+              Effect.gen(function* () {
+                normalized.push(cwd);
+                yield* Deferred.succeed(probed, undefined);
+                if (scenario === "unsupported") {
+                  return yield* new GitManagerError({
+                    cwd,
+                    operation: "providerCwd",
+                    detail: "Checkout unavailable",
+                  });
+                }
+                return root;
+              }),
+          }),
+          pullRequestServiceTestLayer({
+            summary: (input) =>
+              Effect.sync(() => {
+                summaries.push(input.number);
+                return {
+                  ...input,
+                  provider: SourceControlProviderKind.make("github"),
+                  title: "Merged PR",
+                  url: "https://example.test/owner/repository/pull/42",
+                  state: "merged",
+                  headBranch: branch,
+                  baseBranch: "main",
+                  updatedAt: nowIso,
+                  mergedAt: nowIso,
+                };
+              }),
+          }),
+          PendingSettleScripts.layer.pipe(Layer.provide(SqlitePersistence.layerMemory)),
+        );
+        const settle = Effect.gen(function* () {
+          const projects = yield* ProjectStore.ProjectStoreV2;
+          const projections = yield* ProjectionStore.ProjectionStoreV2;
+          const fs = yield* FileSystem.FileSystem;
+          const service = yield* ThreadSettlementService.make.pipe(
+            Effect.provideService(ProjectStore.ProjectStoreV2, {
+              ...projects,
+              listShells: () =>
+                Effect.succeed([
+                  {
+                    id: thread.projectId,
+                    title: "Project",
+                    workspaceRoot: root,
+                    defaultModelSelection: null,
+                    scripts: [],
+                    createdAt: nowIso,
+                    updatedAt: nowIso,
+                  },
+                ]),
+            }),
+            Effect.provideService(ProjectionStore.ProjectionStoreV2, {
+              ...projections,
+              getSettlementCandidates: () => Effect.succeed([thread]),
+              getThreadsWithPullRequests: () => Effect.succeed([]),
+            }),
+            Effect.provideService(FileSystem.FileSystem, {
+              ...fs,
+              exists: (path) => Effect.succeed(path === `${secondary}/.jj`),
+            }),
+          );
+          yield* service.start();
+          yield* Deferred.await(probed);
+          yield* service.drain;
+        }).pipe(Effect.provide(layers));
+        yield* settle.pipe(
+          Effect.provide(
+            makeMcpTestBaseLayer({
+              settings: { sidebarAutoSettleOnMerge: true, sidebarAutoSettleAfterDays: null },
+            }),
+          ),
+        );
+        expect(normalized).toEqual([secondary]);
+        expect(lookups).toEqual(scenario === "unsupported" ? [] : [root]);
+        expect(summaries).toEqual(scenario === "linked" ? [42] : []);
+      }),
+  );
+});
 
 describe("isAutoSettlementCandidate", () => {
   it("settles a thread whose only background work is a command left running", () => {

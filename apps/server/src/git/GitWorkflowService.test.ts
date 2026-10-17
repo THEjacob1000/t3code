@@ -585,6 +585,33 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("GitWorkflowServi
     ),
   );
 
+  it.effect.each([
+    { isDefaultRef: false, expected: "topic" },
+    { isDefaultRef: true, expected: null },
+  ])("reads the non-default jj branch as $expected", ({ isDefaultRef, expected }) =>
+    Effect.gen(function* () {
+      const workflow = yield* GitWorkflowService.GitWorkflowService;
+      expect(yield* workflow.readNonDefaultBranch("/jj")).toBe(expected);
+    }).pipe(
+      Effect.provide(
+        makeLayer({
+          detect: () => Effect.succeed(handleFor("jj")),
+          jj: {
+            localStatus: () =>
+              Effect.succeed({
+                isRepo: true,
+                hasPrimaryRemote: true,
+                isDefaultRef,
+                refName: "topic",
+                hasWorkingTreeChanges: false,
+                workingTree: { files: [], insertions: 0, deletions: 0 },
+              }),
+          },
+        }),
+      ),
+    ),
+  );
+
   it.effect.each(["separate", "same-root", "git", "missing"] as const)(
     "validates a detected jj project's %s workspace",
     (workspace) =>
@@ -793,8 +820,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("GitWorkflowServi
       const errors = yield* Effect.all([
         workflow.switchRef(input, options).pipe(Effect.flip),
         workflow.createRef({ ...input, switchRef: true }, options).pipe(Effect.flip),
+        workflow
+          .preparePullRequestThread({ cwd: "/repo", reference: "1", mode: "local" }, options)
+          .pipe(Effect.flip),
       ]);
-      expect(errors).toEqual([busy, busy]);
+      expect(errors).toEqual([busy, busy, busy]);
     }).pipe(Effect.provide(makeLayer({ detect: () => Effect.succeed(handleFor("jj")) })));
   });
 
