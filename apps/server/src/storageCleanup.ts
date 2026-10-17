@@ -48,6 +48,10 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ServerConfig from "./config.ts";
 import * as GitManager from "./git/GitManager.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
+import { inspectJjStorageCleanup, removeJjStorageCleanup } from "./jj/JjStorageCleanup.ts";
+import { resolveJjRepoPaths } from "./vcs/JjRepo.ts";
+import * as VcsDriverRegistry from "./vcs/VcsDriverRegistry.ts";
+import * as VcsProcess from "./vcs/VcsProcess.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
 import { scratchFolderRoot } from "./project/ManagedProjectFolders.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
@@ -374,6 +378,13 @@ const make = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const taskFolders = yield* TaskFolders.TaskFolders;
+  const vcsProcess = yield* VcsProcess.VcsProcess;
+  const cleanupJjRegistry = yield* VcsDriverRegistry.VcsDriverRegistry.pipe(
+    Effect.provide(VcsDriverRegistry.layer),
+    Effect.provideService(VcsProcess.VcsProcess, vcsProcess),
+  );
+  const withJjProcess = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    effect.pipe(Effect.provideService(VcsProcess.VcsProcess, vcsProcess));
   const orphanSizes = new Map<string, number | null>();
 
   const platform = yield* HostProcess.Platform;
@@ -429,7 +440,7 @@ const make = Effect.gen(function* () {
   const measureWorktree = Effect.fn("storageCleanup.measureWorktree")(
     function* (
       worktreePath: string,
-      inspectRepositories: boolean | "plain-folder" = false,
+      inspectRepositories: boolean | "plain-folder" | "jj" = false,
       /** Relative paths of checkouts inspected and measured on their own; the walk skips them. */
       nestedCheckouts: ReadonlySet<string> = new Set(),
     ) {
@@ -481,6 +492,7 @@ const make = Effect.gen(function* () {
         const markers = new Set(names.map((name) => name.toLowerCase()));
         return (
           markers.has(".git") ||
+          markers.has(".jj") ||
           (markers.has("head") && markers.has("objects") && markers.has("refs"))
         );
       };
@@ -604,13 +616,19 @@ const make = Effect.gen(function* () {
             );
             if (
               isNestedRepository(result.target, names) &&
-              !(yield* isTrackedBareFixture(result.target, names))
+              (names.some((name) => name.toLowerCase() === ".jj") ||
+                !(yield* isTrackedBareFixture(result.target, names)))
             ) {
               yield* Effect.annotateCurrentSpan({
                 "storage_cleanup.keep_cause": "nested_repository",
                 "storage_cleanup.nested_repository": path.relative(root, result.target),
               });
-              return { bytes: null, reason: "contains a nested Git repository" };
+              return {
+                bytes: null,
+                reason: names.some((name) => name.toLowerCase() === ".jj")
+                  ? "contains a nested Jujutsu repository"
+                  : "contains a nested Git repository",
+              };
             }
           }
           let children = result.children;
@@ -779,13 +797,18 @@ const make = Effect.gen(function* () {
         if (modified !== null && modified.getTime() > now - ORPHAN_WORKTREE_GRACE_MS) return;
         const gitPath = path.join(worktreePath, ".git");
         const linked = (yield* fs.exists(gitPath)) && (yield* isLinkedWorktree(worktreePath));
+        const jjRepo = linked
+          ? Option.none()
+          : yield* fs.stat(path.join(worktreePath, ".jj", "repo")).pipe(Effect.option);
+        if (Option.isSome(jjRepo) && jjRepo.value.type === "Directory") return;
         reported.set(key, {
           path: worktreePath,
-          reason: linked
-            ? "No thread uses this worktree"
-            : scratch
-              ? "No thread uses this folder"
-              : "No thread uses this folder, and it isn't a git worktree",
+          reason:
+            linked || (Option.isSome(jjRepo) && jjRepo.value.type === "File")
+              ? "No thread uses this worktree"
+              : scratch
+                ? "No thread uses this folder"
+                : "No thread uses this folder, and it isn't a git worktree",
         });
       },
       Effect.orElseSucceed(() => undefined),
@@ -819,8 +842,15 @@ const make = Effect.gen(function* () {
             if (yield* isLinkedWorktree(projectDirectory)) steps.push({ target: projectDirectory });
             return;
           }
+          if (yield* fs.exists(path.join(projectDirectory, ".jj"))) {
+            steps.push({ target: projectDirectory });
+            return;
+          }
           for (const folder of yield* directories(projectDirectory, root)) {
-            if (yield* fs.exists(path.join(folder, ".git"))) {
+            if (
+              (yield* fs.exists(path.join(folder, ".git"))) ||
+              (yield* fs.exists(path.join(folder, ".jj")))
+            ) {
               steps.push({ target: folder });
               continue;
             }
@@ -1483,6 +1513,13 @@ const make = Effect.gen(function* () {
       );
   });
 
+  const detectJj = Effect.fn("StorageCleanup.detectJj")(function* (cwd: string) {
+    const detected = yield* cleanupJjRegistry
+      .detect({ cwd, jjOnly: true })
+      .pipe(Effect.orElseSucceed(() => null));
+    return detected?.kind === "jj" ? detected : null;
+  });
+
   const cleanWorktrees = Effect.fn("StorageCleanup.cleanWorktrees")(function* (
     serverSettings: ServerSettings,
     now: number,
@@ -1548,6 +1585,7 @@ const make = Effect.gen(function* () {
     });
     const worktreePathReason = Effect.fn("StorageCleanup.worktreePathReason")(function* (
       worktreePath: string,
+      backend: "git" | "jj" = "git",
     ) {
       // Allow symlinked parents, never a symlinked worktree directory.
       const realPath = yield* fs.realPath(worktreePath);
@@ -1556,8 +1594,9 @@ const make = Effect.gen(function* () {
         return "worktree is a symbolic link";
       if (!roots.some((root) => inside(root, realPath)))
         return "outside the managed worktree folder";
-      if (yield* fs.exists(path.join(worktreePath, ".jj")))
-        return "Jujutsu metadata is present; automatic Jujutsu cleanup is disabled";
+      const jjMarker = yield* fs.exists(path.join(worktreePath, ".jj"));
+      if (backend === "jj") return jjMarker ? null : "workspace metadata changed since check";
+      if (jjMarker) return "Jujutsu metadata is present; use the Jujutsu workspace cleanup";
       const linked = yield* isLinkedWorktree(worktreePath).pipe(
         Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(false)),
       );
@@ -1703,6 +1742,7 @@ const make = Effect.gen(function* () {
     // Failures are cached too, so one broken repository costs one fetch per sweep.
     const refreshedDefaultRefs = new Map<string, Map<string, Exit.Exit<void, GitCommandError>>>();
     const defaultBranches = new Map<string, string | null>();
+    const refreshedJjDefaults = new Set<string>();
     // Pre-lease screening caches project realPaths per sweep; under-lease checks always resolve afresh.
     const projectRealPaths = new Map<string, string>();
     const resolveDefaultBranch = Effect.fnUntraced(function* (
@@ -2181,6 +2221,114 @@ const make = Effect.gen(function* () {
             }),
           );
         });
+        if (yield* fs.exists(path.join(worktreePath, ".jj"))) {
+          if (taskFolder !== null) return keep("task folder contains a Jujutsu workspace");
+          const bookmark = thread.branch;
+          if (bookmark === null) return keep("thread has no bookmark");
+          const pathReason = yield* worktreePathReason(worktreePath, "jj");
+          if (pathReason !== null) return keep(pathReason);
+          if ((yield* detectJj(worktreePath)) === null)
+            return keep("Jujutsu metadata is present; automatic Jujutsu cleanup is disabled");
+          const blocked = yield* blockedSinceCheck(false);
+          if (blocked !== null) return keep(blocked);
+          const checkDefault = !eligible;
+          let inspected = yield* withJjProcess(
+            inspectJjStorageCleanup(
+              worktreePath,
+              bookmark,
+              settings.worktreeKeepWhen,
+              false,
+              defaultBranches,
+              checkDefault,
+            ),
+          );
+          if (inspected.reason !== null) return keep(inspected.reason);
+          const main = inspected.mainWorkspaceRoot;
+          // Inspection rejects main and malformed workspaces first; this guards foreign repos.
+          const projectRepo = yield* detectJj(project.workspaceRoot);
+          if (
+            projectRepo === null ||
+            pathKey(
+              (yield* resolveJjRepoPaths(fs, path, projectRepo.repository.rootPath))
+                .mainWorkspaceRoot,
+            ) !== pathKey(main)
+          )
+            return keep("workspace does not belong to the project");
+
+          if (checkDefault) {
+            if (inspected.defaultBranch === null) return keep("default branch is unavailable");
+            if (!refreshedJjDefaults.has(main)) {
+              const refreshed = yield* withJjProcess(
+                inspectJjStorageCleanup(
+                  worktreePath,
+                  bookmark,
+                  settings.worktreeKeepWhen,
+                  true,
+                  defaultBranches,
+                ),
+              );
+              if (refreshed.reason !== null) return keep(refreshed.reason);
+              if (refreshed.commitId !== inspected.commitId || refreshed.mainWorkspaceRoot !== main)
+                return keep("workspace changed since check");
+              inspected = refreshed;
+              refreshedJjDefaults.add(main);
+            }
+            if (inspected.defaultBranch === null) return keep("default branch is unavailable");
+            eligible = inspected.integrated && unchangedApplies;
+            if (eligible) removalReason = "no commits beyond the default branch";
+            if (!eligible && settings.worktreeOnMerge) {
+              const pullRequest = yield* gitManager.branchPullRequest(
+                { cwd: main, branch: bookmark },
+                { refresh: true },
+              );
+              eligible = storageCleanupPullRequestMerged(pullRequest, {
+                branch: bookmark,
+                defaultBranch: inspected.defaultBranch,
+                headSha: inspected.commitId,
+                integrated: inspected.integrated,
+              });
+              if (eligible) removalReason = "pull request was merged";
+            }
+          }
+          if (!eligible) return keep(notDueReason);
+          const measurement = yield* measureWorktreeBounded(worktreePath, "jj");
+          if (measurement.reason !== null) return keep(measurement.reason);
+          return yield* withWorkspaceLease(
+            worktreePath,
+            Effect.gen(function* () {
+              const pathReason = yield* worktreePathReason(worktreePath, "jj");
+              if (pathReason !== null) return keep(pathReason);
+              const blocked = yield* blockedSinceCheck(true);
+              if (blocked !== null) return keep(blocked);
+              if (yield* settingsChangedSinceCheck) return keep("settings changed since check");
+              if ((yield* detectJj(worktreePath)) === null)
+                return keep("Jujutsu workspace changed since check");
+              const reason = yield* withJjProcess(
+                removeJjStorageCleanup(
+                  worktreePath,
+                  bookmark,
+                  inspected.commitId,
+                  settings.worktreeKeepWhen,
+                  {
+                    mainWorkspaceRoot: main,
+                    inspectHeldWorkspace: (held) =>
+                      measureWorktreeBounded(held, "jj").pipe(Effect.map(({ reason }) => reason)),
+                  },
+                ),
+              );
+              if (reason !== null) return keep(reason);
+              entries.push({
+                ...entry,
+                outcome: "removed",
+                reason: sentence(removalReason),
+                bytes: measurement.bytes,
+              });
+              yield* gitManager.invalidateStatus(project.workspaceRoot);
+              yield* Effect.logInfo("storage cleanup removed worktree", { threadId: thread.id });
+            }),
+          );
+        }
+
         if (taskFolder !== null && eligible) return yield* removeTaskFolder(taskFolder, null);
         // The merge and unchanged rules read the thread's branch in the project checkout.
         if (taskFolder !== null && !taskFolder.projectIsWorktree) return keep(notDueReason);
@@ -3136,4 +3284,4 @@ const make = Effect.gen(function* () {
   });
 });
 
-export const layer = Layer.effect(StorageCleanup, make);
+export const layer = Layer.effect(StorageCleanup, make).pipe(Layer.provide(VcsProcess.layer));

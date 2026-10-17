@@ -1,17 +1,14 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
 import * as Context from "effect/Context";
-import type * as Digest from "effect/crypto/Digest";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Deferred from "effect/Deferred";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as Path from "effect/Path";
-import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import type * as Scope from "effect/Scope";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+import { describeJj, runJj } from "./vcs/testing/JjTestSupport.ts";
 import * as Stream from "effect/Stream";
 import { TestClock } from "effect/testing";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -20,29 +17,16 @@ import * as Sqlite from "./persistence/Sqlite.ts";
 import { checkpointRefForScopeOrdinal } from "./orchestration-v2/CheckpointService.ts";
 import {
   DEFAULT_SERVER_SETTINGS,
-  type WorktreeKeepWhen,
   type StorageCleanupSettings,
-  type TerminalSummary,
+  type WorktreeKeepWhen,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as ServerConfig from "./config.ts";
-import * as StorageCleanup from "./storageCleanup.ts";
 import * as CheckpointCaptureIndex from "./vcs/checkpointCaptureIndex.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 import * as TaskFolders from "./workspace/TaskFolders.ts";
 import { approveLayoutCommands, layerTaskFoldersWithGit } from "./workspace/TaskFolders.testkit.ts";
 import * as GitManager from "./git/GitManager.ts";
-import * as GitWorkflowService from "./git/GitWorkflowService.ts";
-import * as Settings from "./serverSettings.ts";
-import * as PendingSettleScripts from "./orchestration-v2/PendingSettleScripts.ts";
-import * as ThreadCommandExecutor from "./orchestration-v2/ThreadCommandExecutor.ts";
-import * as ProjectionStore from "./orchestration-v2/ProjectionStore.ts";
-import * as ProviderSessionManager from "./orchestration-v2/ProviderSessionManager.ts";
-import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
-import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
-import * as ThreadManagement from "./orchestration-v2/ThreadManagementService.ts";
-import * as TerminalManager from "./terminal/Manager.ts";
-import { ServerActivation } from "./serverActivation.ts";
 import { withTurnStartLease } from "./workspace/workspaceLease.ts";
 import { describe, expect, it } from "@effect/vitest";
 import {
@@ -56,68 +40,109 @@ import {
   RuntimeRequestId,
   ThreadId,
   type OrchestrationV2DomainEvent,
-  type OrchestrationV2ServerCommand,
   type OrchestrationV2ThreadShell,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { storageCleanupPullRequestMerged, storageCleanupThreadIdle } from "./storageCleanup.ts";
 import { CodexProviderCapabilities } from "./orchestration-v2/Adapters/CodexAdapterSupport.ts";
 
-const NOW_MS = Date.parse("2026-06-10T12:00:00.000Z");
-const DAY_MS = 24 * 60 * 60 * 1_000;
+import {
+  NOW_MS,
+  DAY_MS,
+  at,
+  shell,
+  allocatedBytes,
+  cleanupFixture,
+  cleanupTestLayer,
+  pausedMeasurementFixture,
+  runCleanupTest,
+  submoduleCleanupFixture,
+} from "./storageCleanup.testkit.ts";
 
-function at(offsetMs: number): DateTime.Utc {
-  return DateTime.makeUnsafe(NOW_MS + offsetMs);
-}
+describeJj("Jujutsu worktree cleanup default discovery", () => {
+  it.live("keeps the workspace when the remote default is unavailable", () =>
+    runCleanupTest(
+      Effect.gen(function* () {
+        const { service, fs, repo, worktree, command, setThreads } = yield* cleanupFixture(
+          {
+            ...DEFAULT_SERVER_SETTINGS.storageCleanup,
+            worktreeAfterDays: null,
+            worktreeSettledAfterDays: null,
+            worktreeUnchanged: true,
+          },
+          undefined,
+          { runJj },
+        );
+        setThreads([shell({ branch: "feature", worktreePath: worktree, archivedAt: at(-DAY_MS) })]);
+        const remote = yield* fs.makeTempDirectoryScoped({ prefix: "cleanup-jj-remote-" });
+        yield* command(remote, ["init", "--bare", "-b", "trunk"]);
+        yield* command(repo, ["remote", "add", "origin", remote]);
+        // main exists, but the advertised default is unborn.
+        yield* command(repo, ["push", "origin", "main"]);
+        const report = yield* service.runNow;
+        expect(report.entries[0]).toMatchObject({
+          outcome: "kept",
+          reason: "Default branch is unavailable",
+        });
+        expect(yield* fs.exists(worktree)).toBe(true);
+      }),
+    ),
+  );
 
-function shell(overrides: Partial<OrchestrationV2ThreadShell> = {}): OrchestrationV2ThreadShell {
-  return {
-    id: ThreadId.make("thread-1"),
-    projectId: ProjectId.make("project-1"),
-    title: "Thread",
-    providerInstanceId: ProviderInstanceId.make("codex"),
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
-    runtimeMode: "full-access",
-    interactionMode: "default",
-    worktreePath: null,
-    activeProviderThreadId: null,
-    lineage: {
-      rootThreadId: ThreadId.make("thread-1"),
-      parentThreadId: null,
-      relationshipToParent: null,
-    },
-    forkedFrom: null,
-    createdBy: "user",
-    creationSource: "web",
-    activeRunId: null,
-    latestVisibleMessage: null,
-    hasActionableProposedPlan: false,
-    itemCount: 0,
-    visibleItemCount: 0,
-    lastVisitedAt: null,
-    deletedAt: null,
-    branch: null,
-    linkedPullRequest: null,
-    status: "idle",
-    activityRunStatus: null,
-    pendingRuntimeRequest: null,
-    pendingBackgroundTasks: [],
-    latestRunId: null,
-    latestRunRequestedAt: null,
-    latestRunStartedAt: null,
-    latestRunCompletedAt: null,
-    latestUserMessageAt: null,
-    createdAt: at(-30 * DAY_MS),
-    updatedAt: at(-10 * DAY_MS),
-    archivedAt: null,
-    settledOverride: null,
-    settledAt: null,
-    snoozedUntil: null,
-    snoozedAt: null,
-    pinnedAt: null,
-    ...overrides,
-  };
-}
+  it.live.each(["disabled", "age", "settled"] as const)(
+    "does not discover the remote default when merge rules are unnecessary (%s)",
+    (scenario) =>
+      runCleanupTest(
+        Effect.gen(function* () {
+          const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+          let networkCalls = 0;
+          let stageInspections = 0;
+          const wrappedSpawner = ChildProcessSpawner.make((command) => {
+            if (command._tag === "StandardCommand" && command.command === "git") {
+              if (command.args.includes("ls-remote") || command.args.includes("fetch"))
+                networkCalls++;
+              if (command.args.includes("ls-files") && command.args.includes("--stage"))
+                stageInspections++;
+            }
+            return spawner.spawn(command);
+          });
+          yield* Effect.gen(function* () {
+            const { service, fs, repo, worktree, command, setThreads } = yield* cleanupFixture(
+              {
+                ...DEFAULT_SERVER_SETTINGS.storageCleanup,
+                worktreeAfterDays: scenario === "age" ? 8 : null,
+                worktreeSettledAfterDays: scenario === "settled" ? 1 : null,
+                worktreeOnDelete: true,
+                worktreeUnchanged: scenario !== "disabled",
+                worktreeOnMerge: scenario !== "disabled",
+              },
+              undefined,
+              { runJj },
+            );
+            const remote = yield* fs.makeTempDirectoryScoped({ prefix: "cleanup-jj-remote-" });
+            yield* command(remote, ["init", "--bare", "-b", "main"]);
+            yield* command(repo, ["remote", "add", "origin", remote]);
+            setThreads([
+              shell({
+                branch: "feature",
+                worktreePath: worktree,
+                ...(scenario === "settled" ? { settledAt: at(-3 * DAY_MS) } : {}),
+              }),
+            ]);
+            const report = yield* service.runNow;
+            expect(report.entries[0]?.outcome).toBe(scenario === "disabled" ? "kept" : "removed");
+            expect(yield* fs.exists(worktree)).toBe(scenario === "disabled");
+            expect(networkCalls).toBe(0);
+            if (scenario === "disabled") expect(stageInspections).toBe(0);
+            else expect(stageInspections).toBeGreaterThan(0);
+          }).pipe(
+            Effect.provide(Layer.empty, { local: true }),
+            Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, wrappedSpawner),
+          );
+        }),
+      ),
+  );
+});
 
 describe("V2 storage cleanup eligibility", () => {
   const candidate = () => shell({ branch: "feature", worktreePath: "/worktrees/feature" });
@@ -338,402 +363,6 @@ describe("merged pull request cleanup", () => {
   });
 });
 
-const allocatedBytes = (fs: FileSystem.FileSystem, file: string) =>
-  fs.stat(file).pipe(
-    Effect.map((stat) =>
-      Option.getOrElse(
-        Option.map(stat.blocks, (blocks) => Number(blocks) * 512),
-        () => Number(stat.size),
-      ),
-    ),
-  );
-
-const cleanupFixture = (
-  storageCleanup: StorageCleanupSettings = {
-    ...DEFAULT_SERVER_SETTINGS.storageCleanup,
-    worktreeAfterDays: 8,
-    worktreeOnDelete: true,
-  },
-  sqlOverride?: SqlClient.SqlClient,
-) =>
-  Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const config = yield* ServerConfig.ServerConfig;
-    const git = yield* GitVcsDriver.GitVcsDriver;
-    const repo = yield* fs.realPath(yield* fs.makeTempDirectoryScoped({ prefix: "cleanup-repo-" }));
-    const command = (cwd: string, args: string[]) =>
-      git.execute({ operation: "cleanup-test", cwd, args });
-    yield* command(repo, ["init", "-b", "main"]);
-    yield* command(repo, ["config", "user.email", "cleanup@example.test"]);
-    yield* command(repo, ["config", "user.name", "Cleanup test"]);
-    yield* fs.writeFileString(`${repo}/tracked.txt`, "original\n");
-    yield* fs.writeFileString(`${repo}/.gitignore`, ".env\ndist/\nnode_modules/\n");
-    yield* command(repo, ["add", "."]);
-    yield* command(repo, ["commit", "-m", "initial"]);
-    yield* fs.makeDirectory(config.worktreesDir, { recursive: true });
-    const worktree = `${config.worktreesDir}/feature`;
-    yield* command(repo, ["worktree", "add", "-b", "feature", worktree]);
-    let settings: import("@t3tools/contracts").ServerSettings = {
-      ...DEFAULT_SERVER_SETTINGS,
-      storageCleanup,
-    };
-    let threads = [shell({ branch: "feature", worktreePath: worktree })];
-    let deletedThreads: OrchestrationV2ThreadShell[] = [];
-    let storedWorktreePaths: string[] = [worktree];
-    let projectRoots = [repo];
-    let editBeforeRemoval = false;
-    let pendingSettleThreadIds: ReadonlyArray<string> = [];
-    let openSessionCwd: string | null = null;
-    let sessionLive = true;
-    let sessionLiveChecks = 0;
-    let onLiveCheck: Effect.Effect<void> = Effect.void;
-    let outboxStatus: string | null = null;
-    let scheduledThreadIds: string[] = [];
-    let branchPullRequests: Record<string, GitManager.GitBranchPullRequest> = {};
-    let duringPullRequestLookup: (cwd: string) => Effect.Effect<unknown> = () => Effect.void;
-    let fullStatusCalls = 0;
-    let statusCommands = 0;
-    let gitInspections = 0;
-    const worktreeListCalls: Array<{
-      cwd: string;
-      include: ((worktree: string) => boolean) | undefined;
-    }> = [];
-    let snapshotReads = 0;
-    let terminals: TerminalSummary[] = [];
-    let taskFolders: Pick<TaskFolders.TaskFolders["Service"], "find" | "remove"> = {
-      find: () => Effect.succeed(null),
-      remove: () => Effect.succeed({ removed: [], kept: [] }),
-    };
-    let events: Stream.Stream<OrchestrationV2DomainEvent> = Stream.empty;
-    const threadCommands = yield* ThreadCommandExecutor.make;
-    const activated = yield* Deferred.make<void>();
-    const context = yield* Layer.build(StorageCleanup.layer).pipe(
-      Effect.provideService(GitVcsDriver.GitVcsDriver, {
-        ...git,
-        execute: (input) =>
-          Effect.gen(function* () {
-            gitInspections++;
-            if (input.args[0] === "status") statusCommands++;
-            // Inject the edit after cleanup's inspections, just before removal checks status.
-            if (editBeforeRemoval && input.args.includes("--porcelain"))
-              yield* fs.writeFileString(`${worktree}/tracked.txt`, "late edit\n");
-            return yield* git.execute(input);
-          }),
-        statusDetailsLocal: (...args) => {
-          fullStatusCalls++;
-          return git.statusDetailsLocal(...args);
-        },
-        listWorktreePaths: (cwd, include) => {
-          worktreeListCalls.push({ cwd, include });
-          return git.listWorktreePaths(cwd, include);
-        },
-      }),
-      Effect.provideService(Settings.ServerSettingsService, {
-        getSettings: Effect.sync(() => settings),
-        subscribeChanges: Effect.succeed(Stream.empty),
-      } as unknown as Settings.ServerSettingsService["Service"]),
-      Effect.provideService(ProjectStore.ProjectStoreV2, {
-        list: () => Effect.sync(() => projectRoots.map((workspaceRoot) => ({ workspaceRoot }))),
-        listShells: () =>
-          Effect.sync(() =>
-            projectRoots.map((workspaceRoot, index) => ({
-              id: ProjectId.make(`project-${index + 1}`),
-              workspaceRoot,
-            })),
-          ),
-      } as unknown as ProjectStore.ProjectStoreV2["Service"]),
-      Effect.provideService(ProjectionStore.ProjectionStoreV2, {
-        getShellSnapshot: (input?: { location?: string }) =>
-          Effect.sync(() => {
-            snapshotReads++;
-            const visible = threads.filter((thread) => thread.deletedAt === null);
-            return {
-              threads:
-                input?.location === "archive"
-                  ? []
-                  : visible.filter((thread) => thread.archivedAt === null),
-              archivedThreads:
-                input?.location === "active"
-                  ? []
-                  : visible.filter((thread) => thread.archivedAt !== null),
-            };
-          }),
-        getThreadWorktreePaths: (input?: { includeArchived?: boolean }) =>
-          Effect.sync(() =>
-            threads.flatMap((thread) =>
-              thread.deletedAt === null &&
-              (input?.includeArchived === true || thread.archivedAt === null) &&
-              thread.worktreePath !== null
-                ? [{ threadId: thread.id, worktreePath: thread.worktreePath }]
-                : [],
-            ),
-          ),
-        getThreadShell: (threadId: ThreadId) =>
-          Effect.sync(() => threads.find((thread) => thread.id === threadId) ?? null),
-        findThread: (threadId: ThreadId) =>
-          Effect.sync(() => threads.find((thread) => thread.id === threadId) ?? null),
-      } as unknown as ProjectionStore.ProjectionStoreV2["Service"]),
-      Effect.provideService(ThreadManagement.ThreadManagementService, {
-        getShellSnapshot: (input?: { threadIds?: ReadonlyArray<ThreadId> }) =>
-          Effect.sync(() => ({
-            threads: threads.filter((thread) => input?.threadIds?.includes(thread.id) ?? true),
-            archivedThreads: [],
-          })),
-        dispatch: (command: OrchestrationV2ServerCommand) =>
-          Effect.sync(() => {
-            if (command.type === "thread.metadata.update" && command.branch != null) {
-              const branch = command.branch;
-              threads = threads.map((thread) =>
-                thread.id === command.threadId && thread.branch === command.expectedBranch
-                  ? { ...thread, branch }
-                  : thread,
-              );
-            }
-            return { sequence: 0, storedEvents: [] };
-          }),
-      } as unknown as ThreadManagement.ThreadManagementService["Service"]),
-      Effect.provideService(GitWorkflowService.GitWorkflowService, {
-        currentBranch: (cwd: string) =>
-          command(cwd, ["branch", "--show-current"]).pipe(
-            Effect.map((result) => result.stdout.trim() || null),
-          ),
-      } as unknown as GitWorkflowService.GitWorkflowService["Service"]),
-      Effect.provideService(ProviderSessionManager.ProviderSessionManagerV2, {
-        isLive: () =>
-          Effect.sync(() => {
-            sessionLiveChecks++;
-            return sessionLive;
-          }).pipe(Effect.tap(() => Effect.suspend(() => onLiveCheck))),
-      } as unknown as ProviderSessionManager.ProviderSessionManagerV2["Service"]),
-      Effect.provideService(Orchestrator.OrchestratorV2, {
-        streamReactorEvents: () => Stream.suspend(() => events),
-      } as unknown as Orchestrator.OrchestratorV2["Service"]),
-      Effect.provideService(
-        SqlClient.SqlClient,
-        sqlOverride ??
-          (((strings: TemplateStringsArray) =>
-            Effect.sync(() =>
-              strings.join("").includes("retained_checkpoint_threads")
-                ? []
-                : openSessionCwd !== null &&
-                    strings.join("").includes("projection_provider_sessions")
-                  ? [
-                      {
-                        payload_json: JSON.stringify({
-                          id: "session-1",
-                          driver: "codex",
-                          providerInstanceId: "codex",
-                          status: "ready",
-                          cwd: openSessionCwd,
-                          model: null,
-                          capabilities: CodexProviderCapabilities,
-                          createdAt: "2026-06-01T12:00:00.000Z",
-                          updatedAt: "2026-06-01T12:00:00.000Z",
-                          lastError: null,
-                        }),
-                      },
-                    ]
-                  : outboxStatus !== null &&
-                      strings.join("").includes("orchestration_v2_effect_outbox")
-                    ? [{ status: outboxStatus }]
-                    : strings.join("").includes("deleted_at IS NOT NULL")
-                      ? deletedThreads.map((thread) => ({
-                          payload_json: JSON.stringify(thread),
-                          workspaceRoot: repo,
-                        }))
-                      : strings.join("").includes('AS "worktreePath"')
-                        ? [
-                            ...threads.flatMap((thread) => thread.worktreePath ?? []),
-                            ...storedWorktreePaths,
-                          ].map((worktreePath) => ({ worktreePath }))
-                        : strings.join("").includes("scheduled_tasks")
-                          ? scheduledThreadIds.map((threadId) => ({ threadId }))
-                          : [],
-            )) as unknown as SqlClient.SqlClient),
-      ),
-      Effect.provideService(GitManager.GitManager, {
-        invalidateStatus: () => Effect.void,
-        branchPullRequest: (input: { cwd: string; branch: string }) =>
-          Effect.andThen(
-            duringPullRequestLookup(input.cwd),
-            Effect.sync(
-              () =>
-                branchPullRequests[`${input.cwd}#${input.branch}`] ??
-                branchPullRequests[input.branch] ??
-                null,
-            ),
-          ),
-        commitPullRequest: (input: { commit: string }) =>
-          Effect.sync(
-            () =>
-              Object.values(branchPullRequests).find(
-                (pullRequest) => pullRequest.headSha === input.commit,
-              ) ?? null,
-          ),
-      } as unknown as GitManager.GitManager["Service"]),
-      Effect.provideService(TerminalManager.TerminalManager, {
-        listMetadata: Effect.sync(() => terminals),
-      } as unknown as TerminalManager.TerminalManager["Service"]),
-      Effect.provideService(PendingSettleScripts.PendingSettleScripts, {
-        has: (threadId) => pendingSettleThreadIds.includes(threadId),
-        isQueued: () => false,
-        track: () => (effect) => effect,
-        unstarted: [],
-        enqueue: () => Effect.succeed(false),
-        settle: () => Effect.void,
-        isPersisted: () => Effect.succeed(false),
-      }),
-      Effect.provideService(ThreadCommandExecutor.ThreadCommandExecutor, threadCommands),
-      Effect.provideService(ServerActivation, Deferred.await(activated)),
-      Effect.provideService(TaskFolders.TaskFolders, {
-        find: (target: string) => taskFolders.find(target),
-        remove: (input: Parameters<TaskFolders.TaskFolders["Service"]["remove"]>[0]) =>
-          taskFolders.remove(input),
-      } as unknown as TaskFolders.TaskFolders["Service"]),
-    );
-    return {
-      service: Context.get(context, StorageCleanup.StorageCleanup),
-      repo,
-      setTaskFolders: (service: typeof taskFolders) => {
-        taskFolders = service;
-      },
-      setTerminals: (next: TerminalSummary[]) =>
-        Effect.sync(() => {
-          terminals = next;
-        }),
-      editBeforeRemoval: () => {
-        editBeforeRemoval = true;
-      },
-      setPendingSettleScripts: (threadIds: ReadonlyArray<string>) => {
-        pendingSettleThreadIds = threadIds;
-      },
-      fs,
-      worktree,
-      config,
-      command,
-      enableFiles: () => {
-        settings = {
-          ...settings,
-          storageCleanup: {
-            ...settings.storageCleanup,
-            browserArtifactsAfterDays: 8,
-            logsAfterDays: 8,
-          },
-        };
-      },
-      setSettings: (next: Partial<typeof settings>) => {
-        settings = { ...settings, ...next };
-      },
-      setPolicy: (worktreeKeepWhen: WorktreeKeepWhen) => {
-        settings = {
-          ...settings,
-          storageCleanup: { ...settings.storageCleanup, worktreeKeepWhen },
-        };
-      },
-      disable: () => {
-        settings = {
-          ...settings,
-          storageCleanup: {
-            ...settings.storageCleanup,
-            worktreeAfterDays: null,
-            worktreeOnDelete: false,
-          },
-        };
-      },
-      setThreads: (next: typeof threads) => {
-        threads = next;
-      },
-      setDuringPullRequestLookup: (next: typeof duringPullRequestLookup) => {
-        duringPullRequestLookup = next;
-      },
-      setBranchPullRequests: (next: typeof branchPullRequests) => {
-        branchPullRequests = next;
-      },
-      threadBranches: () => threads.map((thread) => thread.branch),
-      setOnLiveCheck: (hook: Effect.Effect<void>) => {
-        onLiveCheck = hook;
-      },
-      setOutboxStatus: (status: string | null) => {
-        outboxStatus = status;
-      },
-      setScheduledThreadIds: (next: string[]) => {
-        scheduledThreadIds = next;
-      },
-      setDeletedThreads: (next: OrchestrationV2ThreadShell[]) => {
-        deletedThreads = next;
-      },
-      setStoredWorktreePaths: (paths: string[]) => {
-        storedWorktreePaths = paths;
-      },
-      setProjectRoots: (roots: string[]) => {
-        projectRoots = roots;
-      },
-      setSessionLive: (live: boolean) => {
-        sessionLive = live;
-      },
-      setOpenSessionCwd: (cwd: string | null) => {
-        openSessionCwd = cwd;
-      },
-      openTerminal: (paths: { cwd: string; worktreePath: string | null }) =>
-        Effect.sync(() => {
-          const terminal: TerminalSummary = {
-            threadId: "thread-1",
-            terminalId: "terminal-1",
-            status: "running",
-            pid: 1,
-            exitCode: null,
-            exitSignal: null,
-            hasRunningSubprocess: false,
-            label: "Terminal",
-            updatedAt: "2026-06-10T12:00:00.000Z",
-            ...paths,
-          };
-          terminals = [
-            ...terminals.filter(
-              (entry) =>
-                entry.threadId !== terminal.threadId || entry.terminalId !== terminal.terminalId,
-            ),
-            terminal,
-          ];
-        }),
-      gitInspections: () => gitInspections,
-      worktreeListCalls: () => [...worktreeListCalls],
-      fullStatusCalls: () => fullStatusCalls,
-      statusCommands: () => statusCommands,
-      snapshotReads: () => snapshotReads,
-      sessionLiveChecks: () => sessionLiveChecks,
-      activate: (domainEvents: Stream.Stream<OrchestrationV2DomainEvent>) => {
-        events = domainEvents;
-        return Deferred.succeed(activated, undefined);
-      },
-    };
-  });
-const pausedMeasurementFixture = (storageCleanup?: StorageCleanupSettings) =>
-  Effect.gen(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const measuring = yield* Deferred.make<void>();
-    const resume = yield* Deferred.make<void>();
-    let measuredPath: string | undefined;
-    const fixture = yield* cleanupFixture(storageCleanup).pipe(
-      Effect.provideService(FileSystem.FileSystem, {
-        ...fs,
-        readDirectory: (directory, options) =>
-          Effect.gen(function* () {
-            if (directory === measuredPath) {
-              yield* Deferred.succeed(measuring, undefined);
-              yield* Deferred.await(resume);
-            }
-            return yield* fs.readDirectory(directory, options);
-          }),
-      }),
-    );
-    measuredPath = yield* fs.realPath(fixture.worktree);
-    return { ...fixture, measuring, resume };
-  });
-const cleanupTestLayer = GitVcsDriver.layer.pipe(
-  Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "storage-cleanup-" })),
-  Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-);
 const annexWorktree = Effect.fnUntraced(function* (
   fixture: Effect.Success<ReturnType<typeof cleanupFixture>>,
   worktree: string,
@@ -742,20 +371,6 @@ const annexWorktree = Effect.fnUntraced(function* (
   yield* fixture.fs.remove(`${worktree}/.git`);
   yield* fixture.fs.symlink(adminDir.trim(), `${worktree}/.git`);
 });
-
-const runCleanupTest = <A, E>(
-  effect: Effect.Effect<
-    A,
-    E,
-    | FileSystem.FileSystem
-    | Digest.Digest
-    | ServerConfig.ServerConfig
-    | GitVcsDriver.GitVcsDriver
-    | Path.Path
-    | ChildProcessSpawner.ChildProcessSpawner
-    | Scope.Scope
-  >,
-) => effect.pipe(Effect.provide(cleanupTestLayer));
 
 const legacyCheckpointRef = (threadId: string, turn: number) =>
   `refs/t3/checkpoints/${Base64Url.encode(threadId)}/turn/${turn}`;
@@ -1184,30 +799,6 @@ it.live(
       }),
     ),
 );
-
-const submoduleCleanupFixture = () =>
-  Effect.gen(function* () {
-    const fixture = yield* cleanupFixture();
-    const { command, repo, worktree } = fixture;
-    const submodule = `${worktree}/module`;
-    const child = `${submodule}/child`;
-    for (const [cwd, name] of [
-      [worktree, "module"],
-      [submodule, "child"],
-    ] as const) {
-      yield* command(cwd, ["-c", "protocol.file.allow=always", "submodule", "add", repo, name]);
-      yield* command(`${cwd}/${name}`, ["config", "user.name", "Cleanup test"]);
-      yield* command(`${cwd}/${name}`, ["config", "user.email", "cleanup@example.test"]);
-    }
-    const recordSubmodules = () =>
-      Effect.gen(function* () {
-        yield* command(submodule, ["commit", "-am", "record child"]);
-        yield* command(submodule, ["push", "origin", "HEAD:submodule"]);
-        yield* command(worktree, ["commit", "-am", "record module"]);
-      });
-    yield* recordSubmodules();
-    return { ...fixture, submodule, child, recordSubmodules };
-  });
 
 it.live("removes a task folder's clean worktrees and keeps the one with uncommitted work", () =>
   runCleanupTest(
@@ -2733,6 +2324,38 @@ describe("orphan worktree reports", () => {
     ),
   );
 
+  it.live("does not probe jj markers for Git orphan worktrees", () =>
+    runCleanupTest(
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const config = yield* ServerConfig.ServerConfig;
+        const orphan = `${config.worktreesDir}/repository/orphan`;
+        const probes: string[] = [];
+        const fixture = yield* cleanupFixture().pipe(
+          Effect.provideService(FileSystem.FileSystem, {
+            ...fs,
+            exists: (candidate) => {
+              if (candidate.startsWith(`${orphan}/.jj`)) probes.push(candidate);
+              return fs.exists(candidate);
+            },
+          }),
+        );
+        fixture.setThreads([]);
+        yield* fixture.command(fixture.repo, ["worktree", "add", "-b", "orphan", orphan]);
+        yield* fs.utimes(orphan, 1, 1);
+        const result = yield* fixture.service.runNow;
+        expect(result.entries).toEqual([
+          expect.objectContaining({
+            path: orphan,
+            outcome: "kept",
+            reason: "No thread uses this worktree",
+          }),
+        ]);
+        expect(probes).toEqual([]);
+      }),
+    ),
+  );
+
   it.live.each(["nested", "direct", "annexed"] as const)(
     "reports a linked orphan's size without removing its files (%s)",
     (location) =>
@@ -3507,7 +3130,10 @@ describe("storage cleanup reports and local file policies", () => {
         yield* command(worktree, ["commit", "-am", "unpushed"]);
         expect((yield* service.runNow).entries[0]).toMatchObject({ outcome: "kept" });
         yield* command(worktree, ["checkout", "--detach", "main"]);
-        yield* command(worktree, ["-c", "sequence.editor=echo break >>", "rebase", "-i", "--root"]);
+        // GIT_SEQUENCE_EDITOR outranks sequence.editor, so an inherited one would skip the pause.
+        yield* command(worktree, ["rebase", "-i", "--root"], {
+          GIT_SEQUENCE_EDITOR: "echo break >>",
+        });
         expect((yield* service.runNow).entries[0]).toMatchObject({ outcome: "kept" });
         yield* command(worktree, ["rebase", "--abort"]);
         yield* command(worktree, ["checkout", "-b", "topic", "main"]);
