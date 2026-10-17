@@ -1,3 +1,4 @@
+import { JJ_VCS_TERMINOLOGY, type VcsTerminology } from "@t3tools/shared/vcs";
 import { msg, useGT, useMessages } from "gt-react";
 import { useRef } from "react";
 import { BranchNamingMode, DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts";
@@ -20,7 +21,8 @@ const MODES = {
   custom: msg("Custom instructions"),
 } satisfies Record<BranchNamingMode, string>;
 
-export function BranchNamingSettings() {
+export function BranchNamingSettings({ terminology }: { terminology: VcsTerminology }) {
+  const isJj = terminology === JJ_VCS_TERMINOLOGY;
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
   const m = useMessages();
@@ -40,7 +42,12 @@ export function BranchNamingSettings() {
         serverScoped
         settingKeys={["branchNamingMode"]}
         {...searchableSetting("worktree-branch-naming")}
-        description={gt`Choose how new worktree branches are named from your first message.`}
+        title={isJj ? gt`Workspace bookmark naming` : gt`Worktree branch naming`}
+        description={
+          isJj
+            ? gt`Choose how new workspace bookmarks are named from your first message.`
+            : gt`Choose how new worktree branches are named from your first message.`
+        }
         status={
           !modeMixed && settings.branchNamingMode === "semantic"
             ? gt`The model chooses a prefix that describes the work, such as feat/add-search, fix/login-timeout, or refactor/auth.`
@@ -49,7 +56,9 @@ export function BranchNamingSettings() {
         resetAction={
           settings.branchNamingMode !== DEFAULT_SERVER_SETTINGS.branchNamingMode || modeMixed ? (
             <SettingResetButton
-              ariaLabel={gt`Reset branch naming to default`}
+              ariaLabel={
+                isJj ? gt`Reset bookmark naming to default` : gt`Reset branch naming to default`
+              }
               onClick={() =>
                 updateSettings({ branchNamingMode: DEFAULT_SERVER_SETTINGS.branchNamingMode })
               }
@@ -65,7 +74,10 @@ export function BranchNamingSettings() {
               }
             }}
           >
-            <SelectTrigger size="sm" aria-label={gt`Worktree branch naming`}>
+            <SelectTrigger
+              size="sm"
+              aria-label={isJj ? gt`Workspace bookmark naming` : gt`Worktree branch naming`}
+            >
               <SelectValue>
                 {(value: BranchNamingMode | null) =>
                   value === null
@@ -88,13 +100,15 @@ export function BranchNamingSettings() {
         <SettingsRow
           serverScoped
           settingKeys={["branchNamePrefix"]}
-          title={gt`Branch prefix`}
+          title={isJj ? gt`Bookmark prefix` : gt`Branch prefix`}
           description={gt`For example, t3 or t3/ produces t3/add-search. Leave empty for no prefix.`}
           resetAction={
             prefixMixed ||
             settings.branchNamePrefix !== DEFAULT_SERVER_SETTINGS.branchNamePrefix ? (
               <SettingResetButton
-                ariaLabel={gt`Reset branch prefix to default`}
+                ariaLabel={
+                  isJj ? gt`Reset bookmark prefix to default` : gt`Reset branch prefix to default`
+                }
                 onClick={() =>
                   updateSettings({ branchNamePrefix: DEFAULT_SERVER_SETTINGS.branchNamePrefix })
                 }
@@ -105,7 +119,7 @@ export function BranchNamingSettings() {
             <Input
               dir="ltr"
               key={`${scopeKey}:${prefixMixed}:${settings.branchNamePrefix}`}
-              aria-label={gt`Branch prefix`}
+              aria-label={isJj ? gt`Bookmark prefix` : gt`Branch prefix`}
               autoCapitalize="none"
               spellCheck={false}
               onChange={() => {
@@ -129,12 +143,20 @@ export function BranchNamingSettings() {
         <SettingsRow
           serverScoped
           settingKeys={["branchNameInstructions"]}
-          title={gt`Branch naming instructions`}
-          description={gt`Appended to the naming prompt. The model returns the complete branch name; no prefix or suffix is added.`}
+          title={isJj ? gt`Bookmark naming instructions` : gt`Branch naming instructions`}
+          description={
+            isJj
+              ? gt`Appended to the naming prompt. The model returns the complete bookmark name; no prefix or suffix is added.`
+              : gt`Appended to the naming prompt. The model returns the complete branch name; no prefix or suffix is added.`
+          }
           resetAction={
             instructionsMixed || settings.branchNameInstructions !== "" ? (
               <SettingResetButton
-                ariaLabel={gt`Reset branch naming instructions to default`}
+                ariaLabel={
+                  isJj
+                    ? gt`Reset bookmark naming instructions to default`
+                    : gt`Reset branch naming instructions to default`
+                }
                 onClick={() => updateSettings({ branchNameInstructions: "" })}
               />
             ) : null
@@ -143,7 +165,7 @@ export function BranchNamingSettings() {
           <div className="mt-3 max-w-2xl pb-3.5">
             <Textarea
               key={`${scopeKey}:${instructionsMixed}:${settings.branchNameInstructions}`}
-              aria-label={gt`Branch naming instructions`}
+              aria-label={isJj ? gt`Bookmark naming instructions` : gt`Branch naming instructions`}
               onChange={() => {
                 instructionsEdited.current = true;
               }}

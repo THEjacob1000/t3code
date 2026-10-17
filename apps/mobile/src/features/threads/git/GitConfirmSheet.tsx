@@ -6,6 +6,8 @@ import { sourceControlClients } from "@t3tools/client-runtime/source-control-cli
 import { resolveAutoFeatureBranchName } from "@t3tools/shared/git";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { useGT, useMessages } from "gt-react-native";
+import { resolveVcsTerminology } from "@t3tools/shared/vcs";
+import { AppText as Text } from "../../../components/ui/AppText";
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 
@@ -59,6 +61,8 @@ export function GitConfirmSheet(props: GitConfirmSheetProps) {
         })
       : null,
   );
+  const vcsTerminology = resolveVcsTerminology(gitStatus.data);
+  const usesBookmarks = vcsTerminology.refNoun === "bookmark";
   const terminology = sourceControlClients.get(
     repository === undefined
       ? selectedThreadProject?.repositoryIdentity?.provider
@@ -83,11 +87,12 @@ export function GitConfirmSheet(props: GitConfirmSheetProps) {
               branchName,
               includesCommit,
               terminology,
+              vcsTerminology,
             },
             messages,
           )
         : null,
-    [branchName, confirmAction, includesCommit, messages, terminology],
+    [branchName, confirmAction, includesCommit, messages, terminology, vcsTerminology],
   );
 
   const continuePendingAction = async () => {
@@ -130,9 +135,17 @@ export function GitConfirmSheet(props: GitConfirmSheetProps) {
       header={<SheetHeader title={gt`Confirm action`} onClose={() => navigation.goBack()} />}
       showsVerticalScrollIndicator={false}
     >
+      {gitActions.vcsUnsupportedReason ? (
+        <Text accessibilityRole="alert" className="p-4 text-sm text-danger-foreground">
+          {gitActions.vcsUnsupportedReason}
+        </Text>
+      ) : null}
       <SheetIntro
         eyebrow={gt({ context: "eyebrow label above a confirmation title" })`Confirm`}
-        title={copy?.title ?? gt`Run action on default branch?`}
+        title={
+          copy?.title ??
+          (usesBookmarks ? gt`Run action on default bookmark?` : gt`Run action on default branch?`)
+        }
         description={copy?.description ?? gt`Choose how to continue.`}
       />
 
@@ -145,7 +158,11 @@ export function GitConfirmSheet(props: GitConfirmSheetProps) {
         />
         <SheetActionButton
           icon="arrow.branch"
-          label={gt`Feature branch & continue`}
+          label={
+            usesBookmarks
+              ? gt`Switch to feature bookmark & continue`
+              : gt`Feature branch & continue`
+          }
           disabled={!canCreateFeatureBranch || !copy}
           tone="primary"
           onPress={() => void movePendingActionToFeatureBranch()}

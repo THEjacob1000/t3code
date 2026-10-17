@@ -2,6 +2,8 @@ import { msg, T, useGT, useMessages, type Msg } from "gt-react-native";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 
 import { Button } from "../../components/ui/Button";
+import { use } from "react";
+import { VcsTerminologyContext } from "../../state/vcs";
 import {
   WORKTREE_SETUP_STAGE_ORDER,
   type WorktreeSetupSnapshot,
@@ -20,6 +22,7 @@ import { useVisibleElapsedClock } from "./use-visible-second-clock";
 import { worktreeSetupCardMode } from "./worktree-setup-state";
 
 export interface WorktreeSetupCardProps {
+  unsupportedReason?: string | null;
   snapshot: WorktreeSetupSnapshot;
   turnStarted: boolean;
   onCancel: () => void;
@@ -96,28 +99,42 @@ export function WorktreeSetupCard(
 
 function WorktreeSetupHeaderCard(props: WorktreeSetupCardProps & SetupDetailsControl) {
   const { snapshot, detailsOpen } = props;
+  const usesWorkspace = use(VcsTerminologyContext).workspaceNoun === "workspace";
   const gt = useGT();
   const running = snapshot.phase === "running";
   const failed =
     snapshot.phase === "failed" || snapshot.stages.some((stage) => stage.status === "failed");
   const label = running
-    ? gt`Setting up worktree…`
+    ? usesWorkspace
+      ? gt`Setting up workspace…`
+      : gt`Setting up worktree…`
     : snapshot.phase === "cancelled"
-      ? gt`Worktree setup cancelled`
+      ? usesWorkspace
+        ? gt`Workspace setup cancelled`
+        : gt`Worktree setup cancelled`
       : snapshot.phase === "failed"
-        ? gt`Worktree setup failed`
+        ? usesWorkspace
+          ? gt`Workspace setup failed`
+          : gt`Worktree setup failed`
         : failed
           ? gt`Setup script failed`
-          : gt`Worktree ready`;
+          : usesWorkspace
+            ? gt`Workspace ready`
+            : gt`Worktree ready`;
 
   return (
-    <View accessibilityLabel={gt`Worktree setup`} className="py-1">
+    <View
+      accessibilityLabel={usesWorkspace ? gt`Workspace setup` : gt`Worktree setup`}
+      className="py-1"
+    >
       <View className="min-h-11 flex-row items-center gap-2 border-b border-border px-1">
         <HeaderLabel label={label} active={running && !detailsOpen} failed={failed} />
         <Elapsed startedAt={snapshot.startedAt} endedAt={snapshot.endedAt} live={running} />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={gt`Worktree setup details`}
+          accessibilityLabel={
+            usesWorkspace ? gt`Workspace setup details` : gt`Worktree setup details`
+          }
           accessibilityState={{ expanded: detailsOpen }}
           onPress={props.onOpenDetails}
           className="min-h-11 max-w-[55%] justify-center px-2"
@@ -194,13 +211,20 @@ export function WorktreeSetupFoldChip(props: WorktreeSetupCardProps & SetupDetai
  */
 function WorktreeSetupSummaryRow(props: WorktreeSetupCardProps & SetupDetailsControl) {
   const { snapshot } = props;
+  const usesWorkspace = use(VcsTerminologyContext).workspaceNoun === "workspace";
   const gt = useGT();
   const label =
     snapshot.phase === "failed"
-      ? gt`Worktree setup failed`
+      ? usesWorkspace
+        ? gt`Workspace setup failed`
+        : gt`Worktree setup failed`
       : snapshot.phase === "cancelled"
-        ? gt`Worktree setup cancelled`
-        : gt`Worktree ready, setup script failed`;
+        ? usesWorkspace
+          ? gt`Workspace setup cancelled`
+          : gt`Worktree setup cancelled`
+        : usesWorkspace
+          ? gt`Workspace ready, setup script failed`
+          : gt`Worktree ready, setup script failed`;
   return (
     <Pressable
       accessibilityRole="button"
@@ -236,11 +260,15 @@ const PREPARING_STAGES: ReadonlyArray<WorktreeSetupStage> = WORKTREE_SETUP_STAGE
 }));
 
 export function WorktreePreparingHeader() {
+  const usesWorkspace = use(VcsTerminologyContext).workspaceNoun === "workspace";
   const gt = useGT();
   return (
     <View className="py-1">
       <View className="min-h-11 flex-row items-center border-b border-border px-1">
-        <HeaderLabel label={gt`Setting up worktree…`} active />
+        <HeaderLabel
+          label={usesWorkspace ? gt`Setting up workspace…` : gt`Setting up worktree…`}
+          active
+        />
       </View>
       <View className="pt-1 pb-2">
         {PREPARING_STAGES.map((stage) => (
@@ -285,6 +313,7 @@ function HeaderLabel({
 export function WorktreeSetupDetails({
   snapshot,
   turnStarted,
+  unsupportedReason,
   onCancel,
   onWorkLocally,
   onClose,
@@ -292,8 +321,9 @@ export function WorktreeSetupDetails({
   const gt = useGT();
   const insets = useSafeAreaInsets();
   const canCancel = snapshot.phase === "running" && !turnStarted;
+  const usesWorkspace = use(VcsTerminologyContext).workspaceNoun === "workspace";
   return (
-    <Sheet title={gt`Worktree setup`} onClose={onClose}>
+    <Sheet title={usesWorkspace ? gt`Workspace setup` : gt`Worktree setup`} onClose={onClose}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         bounces={false}
@@ -303,6 +333,11 @@ export function WorktreeSetupDetails({
           paddingBottom: Math.max(20, insets.bottom),
         }}
       >
+        {unsupportedReason ? (
+          <Text accessibilityRole="alert" className="mb-3 text-sm text-danger-foreground">
+            {unsupportedReason}
+          </Text>
+        ) : null}
         {snapshot.stages
           .filter((stage) => stage.id !== "agent")
           .map((stage) => (
@@ -328,7 +363,9 @@ export function WorktreeSetupDetails({
             <Button
               label={gt`Cancel setup`}
               tone="danger"
-              accessibilityLabel={gt`Cancel worktree setup`}
+              accessibilityLabel={
+                usesWorkspace ? gt`Cancel workspace setup` : gt`Cancel worktree setup`
+              }
               onPress={() => {
                 onClose();
                 onCancel();
@@ -366,10 +403,15 @@ function StageRow({
 }) {
   const gt = useGT();
   const m = useMessages();
+  const usesWorkspace = use(VcsTerminologyContext).workspaceNoun === "workspace";
   const label =
     stage.id === "setup-script"
       ? (scriptName ?? m(stageLabels[stage.id]))
-      : m(stageLabels[stage.id]);
+      : usesWorkspace && stage.id === "check-project"
+        ? m(msg("Check project and base bookmark"))
+        : usesWorkspace && stage.id === "fetch"
+          ? m(msg("Fetch base bookmark"))
+          : m(stageLabels[stage.id]);
   const detail =
     stage.status === "pending"
       ? null

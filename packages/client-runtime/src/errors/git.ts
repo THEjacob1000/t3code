@@ -7,5 +7,7 @@ const isGitCommandError = Schema.is(GitCommandError);
 // rather than the message's internal operation and cwd prefix.
 export function gitCommandErrorDetail(error: unknown): string | null {
   if (!isGitCommandError(error)) return null;
-  return error.reason === undefined ? error.detail : `${error.detail} (${error.reason})`;
+  return error.reason === undefined || error.reason === "unsupported_repository"
+    ? error.detail
+    : `${error.detail} (${error.reason})`;
 }

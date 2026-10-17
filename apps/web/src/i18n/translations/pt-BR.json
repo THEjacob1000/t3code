@@ -3204,10 +3204,36 @@
   "83297c79d5753217": "Este ambiente não está conectado.",
   "e97081b544864b59": "Fazer commit",
   "e7b903477a595cf7": "Fazer push",
-  "f6a09d428343a9b9": ["Ver ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Criar ", ["shortLabel"]],
+  "b329668ee463e6b0": [
+    "Ver ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitação de alteração",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "902f8c82a3c77c43": [
+    "Criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitação de alteração",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "b15000c0de465232": "Ação do Jujutsu em andamento.",
   "cdaf8495788f5c45": "Ação do Git em andamento.",
   "0b2a63f4f56a2294": "O status do Git não está disponível.",
+  "73daafdb087e8eba": "O bookmark está atualizado. Nenhuma ação necessária.",
   "09afcdf63ff36582": [
     [
       "kind",
@@ -3225,7 +3251,19 @@
     ]
   ],
   "c8d546b7a4352f76": "Commit e push",
-  "8606cf0257c46069": ["Commit, push e ", ["shortLabel"]],
+  "d79e02ebb121954e": [
+    "Commit, push e ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitação de alteração",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
   "f6aa056be674d440": [
     [
       "kind",
@@ -3242,20 +3280,124 @@
       }
     ]
   ],
+  "aa2dd5c6260c6dee": "Nenhuma alteração local para fazer push.",
   "874f580f14f98712": "Nenhum commit local para enviar.",
-  "b13035c4c3e6ccae": ["Push e criar ", ["shortLabel"]],
+  "7fafa2cd536434c0": "Sincronizar bookmark",
   "1c62465168172651": "Sincronizar branch",
+  "33358ecd84844f08": "O bookmark divergiu do upstream. Faça rebase/merge primeiro.",
   "a4cec41b7334e4c0": "O branch divergiu do upstream. Faça rebase/merge primeiro.",
   "ffc50cdf55ade72c": "Fazer pull",
+  "4e69fa7ae1b8aaa8": [
+    "Push e criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitação de alteração",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "9a867fbbd2446ec7": "A cópia de trabalho está limpa. Faça alterações antes de fazer commit.",
+  "12e0c97dee56c7cb": "O workspace está limpo. Faça alterações antes de fazer commit.",
   "773c05ddfc6e1fd3": "O branch está atualizado. Nenhuma ação necessária.",
+  "12c28f25fda3cf43": [
+    "Nenhum bookmark aqui: crie um antes de fazer push ou abrir ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "uma solicitação de alteração",
+        "mr": "um merge request",
+        "other": [["request"]],
+        "pr": "um pull request"
+      }
+    ],
+    "."
+  ],
+  "5760f69f95121c4e": [
+    "Crie uma ref e faça checkout dela antes de fazer push ou abrir ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "uma solicitação de alteração",
+        "mr": "um merge request",
+        "other": [["request"]],
+        "pr": "um pull request"
+      }
+    ],
+    "."
+  ],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Nenhum bookmark aqui: crie um antes de fazer push ou abrir uma solicitação de alteração.",
+        "mr": "Nenhum bookmark aqui: crie um antes de fazer push ou abrir um MR.",
+        "other": [
+          "Nenhum bookmark aqui: crie um antes de fazer push ou abrir ",
+          ["changeRequest"],
+          "."
+        ],
+        "pr": "Nenhum bookmark aqui: crie um antes de fazer push ou abrir um PR."
+      }
+    ]
+  ],
   "4ff099da295322ea": "O worktree está limpo. Faça alterações antes de fazer commit.",
   "3185100fcff5e9b5": "O commit não está disponível no momento.",
+  "44d9c3aed08dc908": "Nenhum bookmark aqui: crie um antes de fazer push.",
   "208b09bf47d09af2": "HEAD desanexado: faça checkout de um branch antes de fazer push.",
+  "767a8e43033f7de9": "Faça commit das alterações locais antes de fazer push.",
   "4c0ada2e443d6ec8": "Faça commit ou stash das alterações locais antes de fazer push.",
+  "55f9dfb5073537e7": "O bookmark está atrás do upstream. Faça pull/rebase antes de fazer push.",
   "967be4590b4e8cee": "O branch está atrás do upstream. Faça pull/rebase antes de fazer push.",
   "2f6451d740159f3f": "Adicione um remote \"origin\" antes de fazer push.",
   "ab6c5c4ec7614435": "O push não está disponível no momento.",
   "e0080dcb2944e8cd": ["Ver ", ["shortLabel"], " não está disponível no momento."],
+  "2a156d66a0912206": [
+    "Nenhum bookmark aqui: crie um antes de criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "uma solicitação de alteração",
+        "mr": "um merge request",
+        "other": [["request"]],
+        "pr": "um pull request"
+      }
+    ],
+    "."
+  ],
+  "a57fdfbc0310f724": [
+    "HEAD desanexado: faça checkout de um branch antes de criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "uma solicitação de alteração",
+        "mr": "um merge request",
+        "other": [["request"]],
+        "pr": "um pull request"
+      }
+    ],
+    "."
+  ],
+  "2b682194bb62d2e0": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Nenhum bookmark aqui: crie um antes de criar uma solicitação de alteração.",
+        "mr": "Nenhum bookmark aqui: crie um antes de criar um MR.",
+        "other": ["Nenhum bookmark aqui: crie um antes de criar ", ["changeRequest"], "."],
+        "pr": "Nenhum bookmark aqui: crie um antes de criar um PR."
+      }
+    ]
+  ],
   "c078adba3169f37a": [
     [
       "kind",
@@ -3272,6 +3414,20 @@
       }
     ]
   ],
+  "54103404ba692c41": [
+    "Adicione um remote \"origin\" antes de criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "uma solicitação de alteração",
+        "mr": "um merge request",
+        "other": [["request"]],
+        "pr": "um pull request"
+      }
+    ],
+    "."
+  ],
   "4fd533f92a56594a": [
     [
       "kind",
@@ -3284,115 +3440,287 @@
       }
     ]
   ],
-  "9e63c7a3ca9ae59d": [
+  "c10da66bbc5e89f8": [
+    "Nenhum",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "a alteração local",
+        "other": " commit local"
+      }
+    ],
+    " para incluir em ",
     [
       "kind",
       "select",
       {
-        "generic": "Não há commits locais para incluir em uma solicitação de alteração.",
-        "mr": "Não há commits locais para incluir em um MR.",
-        "other": ["Não há commits locais para incluir em ", ["changeRequest"], "."],
-        "pr": "Não há commits locais para incluir em um PR."
+        "generic": "uma solicitação de alteração",
+        "mr": "um merge request",
+        "other": [["request"]],
+        "pr": "um pull request"
       }
-    ]
+    ],
+    "."
   ],
-  "4fcad24f8b86e331": [
+  "b0a323eda8ceb911": [
+    "Nenhum",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "a alteração local",
+        "other": " commit local"
+      }
+    ],
+    " para incluir em ",
     [
       "kind",
       "select",
       {
-        "generic": "O branch está atrás do upstream. Faça pull/rebase antes de criar uma solicitação de alteração.",
-        "mr": "O branch está atrás do upstream. Faça pull/rebase antes de criar um MR.",
-        "other": [
-          "O branch está atrás do upstream. Faça pull/rebase antes de criar ",
-          ["changeRequest"],
-          "."
-        ],
-        "pr": "O branch está atrás do upstream. Faça pull/rebase antes de criar um PR."
+        "generic": "uma solicitação de alteração",
+        "mr": "um MR",
+        "other": [["changeRequest"]],
+        "pr": "um PR"
       }
-    ]
+    ],
+    "."
+  ],
+  "7c61b554558428e9": [
+    "O ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "bookmark",
+        "other": "branch"
+      }
+    ],
+    " está atrás do upstream. Faça pull/rebase antes de criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "uma solicitação de alteração",
+        "mr": "um merge request",
+        "other": [["request"]],
+        "pr": "um pull request"
+      }
+    ],
+    "."
+  ],
+  "2dcf16a598378967": [
+    "O ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "bookmark",
+        "other": "branch"
+      }
+    ],
+    " está atrás do upstream. Faça pull/rebase antes de criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "uma solicitação de alteração",
+        "mr": "um MR",
+        "other": [["changeRequest"]],
+        "pr": "um PR"
+      }
+    ],
+    "."
   ],
   "c81b5fc1ee2bc0e6": ["Criar ", ["shortLabel"], " não está disponível no momento."],
-  "bc98e8d56c68de29": "Fazer commit e push no branch padrão?",
-  "7421576012c25066": [
-    "Esta ação vai fazer commit e push das alterações em \"",
+  "afb00218ccdc6984": [
+    "Fazer commit, push e criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitação de alteração",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ],
+    " a partir ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "do bookmark padrão",
+        "other": "do branch padrão",
+        "ref": "da ref padrão"
+      }
+    ],
+    "?"
+  ],
+  "bf9210c00a6409b5": [
+    "Fazer push e criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitação de alteração",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ],
+    " a partir ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "do bookmark padrão",
+        "other": "do branch padrão",
+        "ref": "da ref padrão"
+      }
+    ],
+    "?"
+  ],
+  "a3820ced827991ef": [
+    "Fazer commit e push ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "no bookmark padrão",
+        "other": "no branch padrão",
+        "ref": "na ref padrão"
+      }
+    ],
+    "?"
+  ],
+  "2e70188d88a2cf1a": [
+    "Fazer push ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "no bookmark padrão",
+        "other": "no branch padrão",
+        "ref": "na ref padrão"
+      }
+    ],
+    "?"
+  ],
+  "b4758a5767dd0105": [
+    "Esta ação vai fazer commit, push e criar ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "uma solicitação de alteração",
+              "mr": "um merge request",
+              "other": [["requestNoun"]],
+              "pr": "um pull request"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "uma solicitação de alteração",
+              "mr": "um MR",
+              "other": [["requestWithArticle"]],
+              "pr": "um PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " em \"",
     ["branch"],
-    "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
+    "\"."
+  ],
+  "a2482e9f7a74cc47": [
+    "Esta ação vai fazer push ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "das alterações locais",
+        "other": "dos commits locais"
+      }
+    ],
+    " e criar ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "uma solicitação de alteração",
+              "mr": "um merge request",
+              "other": [["requestNoun"]],
+              "pr": "um pull request"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "uma solicitação de alteração",
+              "mr": "um MR",
+              "other": [["requestWithArticle"]],
+              "pr": "um PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " em \"",
+    ["branch"],
+    "\"."
+  ],
+  "d5468b49254a166a": ["Esta ação vai fazer commit e push das alterações em \"", ["branch"], "\"."],
+  "1def5c6cf5c1fef0": ["Esta ação vai fazer push das alterações locais em \"", ["branch"], "\"."],
+  "1c7dd615a07f9225": ["Esta ação vai fazer push dos commits locais em \"", ["branch"], "\"."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "Você pode continuar neste bookmark ou criar um bookmark de feature e executar a mesma ação nele.",
+        "other": "Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele.",
+        "ref": "Você pode continuar nesta ref ou criar uma ref de feature e executar a mesma ação nela."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": [
+    "Fazer commit, push e criar ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitação de alteração",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
   ],
   "cf48122cc0de72b7": ["Commit e push em ", ["branch"]],
-  "c6a62a801b7b9054": "Fazer push no branch padrão?",
-  "01717a8c21b9b8f8": [
-    "Esta ação vai fazer push dos commits locais em \"",
-    ["branch"],
-    "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-  ],
   "3e12875cfcd4c782": ["Push em ", ["branch"]],
-  "f4f6ceda3c10578f": [
-    "Fazer commit, push e criar ",
-    ["shortLabel"],
-    " a partir do branch padrão?"
-  ],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Esta ação vai fazer commit, push e criar uma solicitação de alteração em \"",
-          ["branch"],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "mr": [
-          "Esta ação vai fazer commit, push e criar um MR em \"",
-          ["branch"],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "other": [
-          "Esta ação vai fazer commit, push e criar ",
-          ["changeRequest"],
-          " em \"",
-          ["branch"],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "pr": [
-          "Esta ação vai fazer commit, push e criar um PR em \"",
-          ["branch"],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": ["Commit, push e criar ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["Fazer push e criar ", ["shortLabel"], " a partir do branch padrão?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Esta ação vai fazer push dos commits locais e criar uma solicitação de alteração em \"",
-          ["branch"],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "mr": [
-          "Esta ação vai fazer push dos commits locais e criar um MR em \"",
-          ["branch"],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "other": [
-          "Esta ação vai fazer push dos commits locais e criar ",
-          ["changeRequest"],
-          " em \"",
-          ["branch"],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ],
-        "pr": [
-          "Esta ação vai fazer push dos commits locais e criar um PR em \"",
-          ["branch"],
-          "\". Você pode continuar neste branch ou criar um branch de feature e executar a mesma ação nele."
-        ]
-      }
-    ]
+  "e014317329d3cd9a": [
+    "Não há alterações para fazer commit, então não é possível nomear um bookmark de feature. Crie um bookmark você mesmo ou continue em ",
+    ["branch"],
+    "."
   ],
   "12ebc88b678d7a97": "Ainda não é possível navegar pelas issues deste host.",
   "bee6095ec0820dd2": "Não conectado. Adicione sua chave de API pessoal para listar as issues.",
@@ -3559,6 +3887,7 @@
   "b0ae5317e8dcfc58": [["count"], " ociosos"],
   "0c09a0edd1762e4d": "Não informado",
   "c9e7bc311a041f09": "Projeto",
+  "9017233b3f82122c": "Bookmark",
   "d842d00ea0b81447": "Branch",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Workspace",
@@ -6482,25 +6811,36 @@
   "9cf217639b7829ef": "Alternar barra lateral principal",
   "5a5871ff4f304d82": ["Alternar barra lateral principal (", ["shortcut"], ")"],
   "3d57efc5e941cd4b": "Threads",
+  "f6e122a23cfde4c9": "Pesquisar bookmarks...",
   "9ca05b5fe661652d": "Pesquisar refs...",
+  "b696dd3e62b4a8c1": "Carregando bookmarks...",
   "ed84bc1fcb047d58": "Criar worktree a partir do remoto",
+  "e61105f91dc3c604": "Carregando mais bookmarks...",
   "abe09be0859888d6": "atual",
+  "c32b56da0ff8bdc9": "workspace",
   "35305496295eb206": "worktree",
   "741ff4e0a092e805": "remoto",
   "1dc0cb0161f8c271": "padrão",
-  "4a293e5eccd4847d": "Nenhuma ref encontrada.",
   "24f207ab3dee1a15": "Iniciar a partir do remoto",
+  "c28daecb69f902b8": "Usa a alteração mais recente do bookmark remoto rastreado pelo bookmark base, mesmo que o nome seja diferente. Caso contrário, usa o bookmark de mesmo nome no origin ou o seu bookmark local se esse bookmark remoto não existir.",
   "4cc01e8063a057e9": "Usa o commit mais recente do branch remoto rastreado pelo branch base, mesmo que o nome seja diferente. Caso contrário, usa o branch de mesmo nome no origin. Usa seu branch local se esse branch remoto não existir.",
+  "9cdc47e548dd330a": "Novo workspace",
+  "cd11632eaf78e43a": "Cópia de trabalho atual",
   "688481c7d3782a33": "Novo worktree",
   "83a00a8b00f571db": "Checkout atual",
   "a54a9f0d562e75b2": "Recursivo",
   "6da640c1bb806b85": "Só o nível superior",
   "c9b52596d9e065c0": "Pular",
+  "5a62c0033b61dd88": "Workspace atual",
   "3156e97be5954f86": "Worktree atual",
   "cd3933c4d1740135": "Worktree",
+  "9dd12bd4b66467c6": "Cópia de trabalho local",
   "beb2286a4d9c291d": "Checkout local",
+  "88767bf513fe51bd": ["Workspace anterior (", ["branch"], ")"],
+  "28051d13f86562db": "Workspace anterior",
   "b1c1e5a7e24221a9": ["Worktree anterior (", ["branch"], ")"],
   "f21a2cf51b1d4f5b": "Worktree anterior",
+  "67797475817d03a1": "Selecionar bookmark",
   "08313078e159e90b": "Selecionar ref",
   "f652df7b3176c9d3": ["A partir de ", ["branch"], " (remoto)"],
   "26219f91e1ed3059": ["A partir de ", ["branch"]],
@@ -6513,13 +6853,20 @@
   "094778b30d68d027": "Cada modelo começa no próprio worktree.",
   "a1ebe663f55465b5": "Executar em",
   "3ee53199085cd423": ["Contexto de execução: ", ["context"]],
+  "10e855d9b3f29865": "Cada modelo começa no próprio workspace.",
   "e7fa4b36cd271dda": "Balanceamento automático",
   "0835c108d19201de": "Executar em",
   "b969a1b480d68ad4": "Workspace",
   "7c2184e604649f63": "Pare o turno atual para trocar de worktree.",
+  "a21b6d19289b61aa": "A API da área de transferência não está disponível ao copiar o nome do bookmark.",
   "780bf019846f3721": "A API da área de transferência não está disponível ao copiar o nome do branch.",
+  "c71703f56842cde4": "Falha ao copiar o nome do bookmark para a área de transferência.",
   "3dad39d8368e9841": "Falha ao copiar o nome do branch para a área de transferência.",
+  "cfe91ba703567828": ["Mostrando ", ["shown"], " de ", ["total"], " bookmarks"],
   "707019ccc7785f68": "Carregando refs...",
+  "787e925407d92d3b": "Nenhum bookmark encontrado.",
+  "b74a326b1d579acb": "Nenhuma ref encontrada.",
+  "3815dbd8675c80ed": "Criar workspace a partir do remoto",
   "8dfc8635a4ea9bc3": "Carregando mais refs...",
   "669c523c18fcea29": [
     [
@@ -6531,11 +6878,16 @@
       }
     ]
   ],
+  "081f8e87de0b2deb": "Falha ao copiar o nome do bookmark",
   "476a92fc75aeca50": "Falha ao copiar o nome do branch",
+  "9ec503d2e7adc5eb": "Copiar nome do bookmark",
   "620720c79310b6cc": "Copiar nome do branch",
   "9cfd588a0efbbefe": "Ação indisponível",
+  "a4aa194f2a2bf82b": "Esta conexão não pode mudar o bookmark da thread.",
   "1a50da7907b4246c": "Esta conexão não pode mudar o branch da thread.",
+  "2b61b5ff6889a59a": "Falha ao trocar de bookmark.",
   "b3b403f3da9bdafa": "Falha ao trocar de ref.",
+  "dd6da00d6a46783e": "Falha ao criar e trocar de bookmark.",
   "ea8f9e590847b239": "Falha ao criar e trocar de ref.",
   "a4a93c4de965adfb": [
     "Fazer checkout ",
@@ -6549,7 +6901,16 @@
       }
     ]
   ],
+  "e30db105bfe798d5": ["Bookmark: ", ["bookmark"]],
   "cfda2965d282afc2": ["Branch: ", ["branch"]],
+  "a19f118c6f2b089c": [
+    "Criar novo bookmark \"",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "\""
+  ],
   "56e37d3423dd9ed7": [
     "Criar nova ref \"",
     {
@@ -6699,6 +7060,7 @@
   "0d6d366bbbfd7ebe": "Voltando a conversa",
   "5fe8a6634a3529f6": "Enviando feedback",
   "67a503b54c93e830": "Carregando mensagens",
+  "c625f80c556fe02c": "Preparando o workspace",
   "1d71de619ed453a1": "Preparando o worktree",
   "14e47f82040ceff1": "A API da área de transferência não está disponível ao copiar o comando.",
   "fe23c9028563a843": "Falha ao copiar o comando para a área de transferência.",
@@ -6958,6 +7320,7 @@
   "db284bdce8444503": "Recolher diff",
   "7dab178ea6843399": "Automático",
   "6e8e98131150825a": ["Commit ", ["sha"]],
+  "3084fd3b8658047f": "Cópia de trabalho",
   "dd2bf8db8f44ab76": "Sem commit",
   "bdad1a43dd00bd8f": "Alterações",
   "47e42af053fd291e": ["Turno ", ["count"]],
@@ -6966,6 +7329,7 @@
   "44ef16f15cee8fc2": "Pasta do projeto",
   "e1672565cc9545a3": "Carregando o diff da chamada de ferramenta...",
   "fe4b289ff5686116": "Carregando o diff do checkpoint...",
+  "c1a286b8060f20ea": "Carregando alterações da cópia de trabalho...",
   "8fa199f02cb1cd36": "Carregando alterações sem commit...",
   "77db329b7ed9ed27": "Carregando commit...",
   "3f0383fb3807f7e0": "Carregando alterações...",
@@ -7044,6 +7408,7 @@
   "5b7b7366f302e12a": "Redimensionar arquivos de Alterações",
   "9223c987b1aa4fd1": ["Arquivos de ", ["section"]],
   "3e9ddb26c2c59bcc": "Alterações",
+  "d5da364f3ffb7fa7": "Cópia de trabalho",
   "d293587abc871e7c": "Sem commit",
   "8f3906e1adcda127": "Último turno",
   "c35ff689e28afdcf": "Turno",
@@ -7059,8 +7424,10 @@
   "847e680908469878": "Nenhum commit neste branch.",
   "fb8a1e48976d91c6": "Todos os repositórios",
   "b05ec52a0eda3bc3": "vs",
+  "b38cd05cd752f331": "Bookmark",
   "9c21691ac8882b97": "Branch",
   "b829a31946e29c7d": "Remoto",
+  "823188dc52f6bc3a": "Nenhum bookmark correspondente.",
   "9cc4c84be333328c": "Nenhuma ref correspondente.",
   "98ff214e63fcf542": "Automático",
   "e5463739226a8465": "Só remoto",
@@ -7080,203 +7447,9 @@
   "e72aa4c8d6e56a06": "Estação de trabalho",
   "02f954df6654aca8": "Fazendo pull das alterações mais recentes...",
   "d200c02e56cb9211": "Iniciando ação de controle de versão...",
-  "ee305820609daa52": [
-    "Criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitação de alteração",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "fc9af00a3347422a": "HEAD desanexado: faça checkout de um branch antes de fazer push.",
-  "0e4a55bdfb0b9fb0": [
-    "HEAD desanexado: faça checkout de um branch antes de criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um merge request",
-        "other": "um pull request"
-      }
-    ],
-    "."
-  ],
-  "3c4da94a008519d5": [
-    "Adicione um remote \"origin\" antes de criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um merge request",
-        "other": "um pull request"
-      }
-    ],
-    "."
-  ],
-  "65cef200492b607e": [
-    "Não há commits locais para incluir em ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um merge request",
-        "other": "um pull request"
-      }
-    ],
-    "."
-  ],
-  "189b1a906df3d964": [
-    "O branch está atrás do upstream. Faça pull/rebase antes de criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um merge request",
-        "other": "um pull request"
-      }
-    ],
-    "."
-  ],
-  "0dd8d1a75035a47b": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Criar solicitação de alteração",
-        "mr": "Criar merge request",
-        "other": "Criar pull request"
-      }
-    ],
-    " não está disponível no momento."
-  ],
-  "b87a3af9ef659e2f": [
-    "Crie uma ref e faça checkout dela antes de fazer push ou abrir ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um merge request",
-        "other": "um pull request"
-      }
-    ],
-    "."
-  ],
-  "3df90f5b06721f36": [
-    "Commit, push e ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitação de alteração",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "c81b748d11429657": "Publicar repositório",
-  "7f15d170cbbd82d3": [
-    "Push e criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitação de alteração",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "6078e9c80c32167c": "Sincronizar ref",
-  "351b04db6c0f7bf3": "Fazer pull",
-  "8d21a36c50817d28": "Fazer commit e push na ref padrão?",
-  "af57c02fba4796eb": [
-    "Esta ação vai fazer commit e push das alterações em \"",
-    ["branch"],
-    "\". Você pode continuar nesta ref ou criar uma ref de feature e executar a mesma ação nela."
-  ],
-  "5f4980dd0a7a9aaf": "Fazer push na ref padrão?",
-  "732da04597899d56": [
-    "Esta ação vai fazer push dos commits locais em \"",
-    ["branch"],
-    "\". Você pode continuar nesta ref ou criar uma ref de feature e executar a mesma ação nela."
-  ],
-  "50530ad975161ce8": [
-    "Fazer commit, push e criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um MR",
-        "other": "um PR"
-      }
-    ],
-    " a partir da ref padrão?"
-  ],
-  "a4f25ab910bc2f7d": [
-    "Esta ação vai fazer commit, push e criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um merge request",
-        "other": "um pull request"
-      }
-    ],
-    " em \"",
-    ["branch"],
-    "\". Você pode continuar nesta ref ou criar uma ref de feature e executar a mesma ação nela."
-  ],
-  "18592efd7024bc8e": [
-    "Commit, push e criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitação de alteração",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
-  "65af7e4aff7b9ddf": [
-    "Fazer push e criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um MR",
-        "other": "um PR"
-      }
-    ],
-    " a partir da ref padrão?"
-  ],
-  "69977e7278a417ed": [
-    "Esta ação vai fazer push dos commits locais e criar ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "uma solicitação de alteração",
-        "mr": "um merge request",
-        "other": "um pull request"
-      }
-    ],
-    " em \"",
-    ["branch"],
-    "\". Você pode continuar nesta ref ou criar uma ref de feature e executar a mesma ação nela."
-  ],
   "4baef1042216985d": [
     "Não há alterações para fazer commit, então não é possível nomear um branch de feature. Crie um branch você mesmo ou continue em ",
     ["branch"],
@@ -7347,8 +7520,11 @@
     ],
     "."
   ],
+  "b6e89492541f644b": ["Ações do Jujutsu para ", ["name"]],
+  "f2ab5f369a754e72": "Ações do Jujutsu",
   "dd0d376a9100cb49": ["Ações do Git para ", ["name"]],
   "2baafdd458681dbe": "Ações do Git",
+  "43d7e36b9d6e8f72": "Opções de ações do Jujutsu",
   "ef55448144914e38": "Opções de ações do Git",
   "8f4547d7366e4b98": "(HEAD desanexado)",
   "3e3cc42a6d8bb601": "Incluir todos os arquivos",
@@ -7356,6 +7532,7 @@
   "303ee22b55e168c0": ["Incluir ", ["path"]],
   "89a3fea6475d9385": ["Abrir ", ["path"], " no editor"],
   "b8d3d9ed62bb71cf": "Deixe vazio para gerar automaticamente",
+  "1b8c003e9de4dffd": "Executar a ação no bookmark padrão?",
   "63a7449d504a9ef5": "Executar a ação no branch padrão?",
   "2c9f15303f6643dd": "Provedor",
   "662ee5f0f9e31760": "Visibilidade",
@@ -7387,9 +7564,12 @@
   "895e269833827873": "Atrás do upstream. Faça pull/rebase primeiro.",
   "f1f3d81d2a97f0ed": "Inicializando...",
   "463a465f7da99e88": "Inicializar Git",
+  "13d2cf887fc33d97": "Opções de ações do Jujutsu",
   "f138b297bd462725": "Opções de ações do Git",
+  "6b1f64f80b56431a": "O Jujutsu não executa hooks do Git.",
   "2f138fe15b316411": "Carregando totais",
   "52a49c91029053f0": "Pasta",
+  "dac42612dc4e6847": "Bookmark padrão",
   "49ab62abc64e7594": "Branch padrão",
   "105f99a4e5b6c362": "Arquivos",
   "72c74536ea4cbbb4": "Concluído",
@@ -7397,9 +7577,11 @@
   "f780864e3218484a": "nenhum",
   "df6dad594cd78417": "Excluído",
   "983426d3b3735ae3": "Mensagem do commit (opcional)",
+  "e8587e532e4f95c3": "Fazer commit em um novo bookmark",
   "bc8c52fd255ea8d0": "Fazer commit em um novo branch",
   "0bafdf01b3799538": "Fazer commit",
   "2d786f6466f42ba1": "Abortar",
+  "f41393f892e8a1c6": "Fazer checkout do bookmark de feature e continuar",
   "809d74fd98dd8b0f": "Fazer checkout do branch de feature e continuar",
   "cfb1a85746fe42a4": "Dando estrela…",
   "567b7f461cf778d0": "Obrigado pela estrela!",
@@ -7489,6 +7671,7 @@
   "b811b5f23bd8c714": ["As permissões de ", ["label"], " mudaram"],
   "84e3d9146dd3e79f": "Esta conexão ainda usa as permissões antigas, então algumas ações podem não estar mais disponíveis. Pareie novamente usando um novo link com as permissões de que você precisa.",
   "0456cc6a5159b7f9": "Abrir Compartilhamento e acesso",
+  "314e15c1bf4ab9b5": "Workspace anterior",
   "5f1f54e42cd5b57a": "Worktree anterior",
   "68b22e747355ffc4": ["Clonando ", ["name"]],
   "744985ab3a0d1e4e": "Cancelar",
@@ -7736,6 +7919,7 @@
   ],
   "599453e38fabc528": "Preparando local...",
   "409d4e3b30b7277b": "Local",
+  "1140a3745f641757": "Preparando o workspace...",
   "114edde9e2c5b90c": "Preparando o worktree...",
   "c9f1f42e42062d68": "Worktree",
   "342fce3f0f370020": [
@@ -7926,8 +8110,12 @@
   "feb74aaaa671c005": "Esse horário já passou. Escolha outro horário.",
   "9fc9c45ad6a9bd17": "Ação de thread indisponível",
   "c09ae2eda0c0bdb5": "Esta conexão não pode alterar uma ou mais das threads selecionadas.",
+  "0ecab3834681f829": "A API da área de transferência não está disponível ao copiar o nome da ref.",
+  "ec4821d7e1e8e042": "Falha ao copiar o nome da ref para a área de transferência.",
   "b80b9f86f2172c46": "Todos os projetos",
   "7f1ecb85ce32596b": "Falha ao copiar o branch",
+  "a6720546faae15a0": "Falha ao copiar o bookmark",
+  "780ca41f5b41028b": "Falha ao copiar a ref",
   "373e4ba119612e4e": "Falha ao copiar o ID da thread",
   "98fc8937fe327596": "O título da thread não pode ficar vazio",
   "44d341907571bd4f": "Falha ao renomear a thread",
@@ -8468,7 +8656,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitação de alteração",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8477,7 +8669,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitações de alteração",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8527,6 +8723,7 @@
   "f438fadd0a448d3c": ["Ocultar terminal (", ["shortcut"], ")"],
   "e78f574e0e98f656": "Ocultar terminal",
   "9b1326a11cfe3308": "Ainda não há sessões de terminal nesta thread.",
+  "93c8835b6285fb9c": "Dispensar aviso de fallback do repositório",
   "f49a87f1d9610d58": "Executado quando uma thread em worktree começa e quando a pasta dela é restaurada",
   "98afc858aabb8604": "Executado quando o worktree de uma thread é removido",
   "7e8476e7306acabe": "Permitir que este projeto execute seus comandos de worktree?",
@@ -8696,8 +8893,10 @@
   "ac049cf1be6726fc": "Comando",
   "7de9d2f24736adbc": "URL de pré-visualização (opcional)",
   "70b6c86afbdf0aad": "Abre esta URL na pré-visualização do app quando a ação é executada.",
+  "a0dcb3109c107bca": "Executar automaticamente ao criar um workspace",
   "77653142b03d1f67": "Executar automaticamente ao criar um worktree",
   "14b0d0551eb4b4dc": "Aguardar o término antes de o agente começar",
+  "12e260b7de8d2e31": "Executar no workspace da thread quando ela for concluída",
   "7f8696ec0b38b0db": "Executar no worktree da thread quando ela for concluída",
   "0396d0a4da08cc4f": "Parar esta ação quando a thread for concluída",
   "186de0880630db0b": "Abrir a pré-visualização automaticamente quando a ação for executada",
@@ -8712,6 +8911,8 @@
     " usam seu próprio login e o limite de taxa menor dele."
   ],
   "00170ec99e166656": "Instalar",
+  "2fb5af555ebc9fcf": "Ref",
+  "f809b897dc2a7595": "Bookmark",
   "6a8b89b94e69fc3b": "Copiar",
   "c5fc2d75a8e09dbd": "Caminho",
   "e33e526a47f7ef55": "Branch",
@@ -9031,10 +9232,15 @@
   "705d2c620bd5c963": "Thread excluída, mas a navegação falhou",
   "4c0c891c91aca1dd": "Não foi possível marcar a thread como não lida",
   "e7948a6f2bea1555": "Falha ao desfazer o arquivamento",
+  "b18c3ad04a6e4627": "Esta é a única thread vinculada a este workspace:",
   "99a1e8b0fadf39c2": "Esta é a única thread vinculada a este worktree:",
+  "88bf2863cbf84144": "Excluir o workspace também?",
   "82c8341b89d7abbf": "Excluir o worktree também?",
+  "7f488f1eb1bfd88a": "Esta conexão não pode mais remover workspaces.",
   "0ee960d023f87dd9": "Esta conexão não pode mais remover worktrees.",
+  "670fd19296402e1c": "Falha ao excluir o workspace",
   "e0cbb5c79ac6b295": "Falha ao excluir o worktree",
+  "05501f85b10b48ac": "Workspace excluído, mas a atualização do status do Jujutsu falhou",
   "3599d3336a5a308f": "Worktree excluído, mas a atualização do status do Git falhou",
   "172d26ad9ab3c6e3": ["Não foi possível remover ", ["path"], ". ", ["message"]],
   "397b79de870fa784": "1 thread fixada",
@@ -9647,7 +9853,9 @@
     },
     "?"
   ],
+  "8a764401800bd388": "Você tem alterações na cópia de trabalho. Elas permanecerão na alteração atual quando você trocar de bookmark. A troca pode ser recusada se deixar essa alteração sem bookmark.",
   "2ce5b965862599cc": "Você tem alterações sem commit. Elas vão junto para o outro branch ou bloqueiam a troca se houver conflito.",
+  "c12739b2ac8d609b": "Trocar de bookmark",
   "c4280e2f9ff0e319": "Trocar de branch",
   "2369e92930d2d529": "Editar a partir daqui?",
   "987f9aa263ef7cfd": "Volta o chat para antes desta mensagem. Seu prompt e seus anexos voltam para o editor de mensagens. “Reverter repositórios também” desfaz também suas próprias edições nos worktrees de repositório desta thread. Os arquivos na própria pasta do projeto permanecem como estão.",
@@ -9917,6 +10125,7 @@
   "e8077c880effb48e": "Clique para ocultar a conta",
   "6df4c22a9ae17336": "Gerenciar uso",
   "afdcf9a76edcdcff": [["additions"], " adições, ", ["deletions"], " remoções"],
+  "71d4c57bc8ca7c01": "(sem bookmark)",
   "4c363d865e9f082e": "Escolha um projeto",
   "348af08b0abfeedd": "Adicione um projeto",
   "1bbfd30a652f7e0f": "ou comece sem projeto",
@@ -10523,6 +10732,7 @@
   "2a2fa55f8a6965af": "Objetivo",
   "80de5b45f1bfe113": "Falha ao retomar o objetivo.",
   "7fd704ecd22e0262": "Falha ao limpar o objetivo.",
+  "c9ea15a499875d55": "Dispensar aviso de mudança de bookmark",
   "ec4a8e73f4673cde": "Dispensar aviso de mudança de branch",
   "c186a804cc67f057": "Abrir aprovação",
   "f7a70ef48552c98f": "Abrir pergunta",
@@ -10564,6 +10774,17 @@
     },
     "."
   ],
+  "47a493a93b6df230": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "Bookmark alterado de"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "baec24b57be07732": [
     {
       "t": "span",
@@ -10576,6 +10797,7 @@
     }
   ],
   "67571d84e5950239": "Restaurando...",
+  "92fafa9130e19712": "Restaurar bookmark",
   "8dc01c69f37e07bb": "Restaurar branch",
   "b2ca78e944d7f42b": "Não foi possível atualizar a automação",
   "31e1de387cb2bfdf": "Não foi possível executar a automação",
@@ -11183,6 +11405,7 @@
     ["scriptName"],
     ". Mostrar o progresso."
   ],
+  "8472bd032f8eab25": "Configurando o workspace…",
   "ff6edf13509031be": "Configurando o worktree…",
   "eb06160a98c4dd18": [
     "Trabalhando há ",
@@ -11353,14 +11576,22 @@
   "fc1ade45e18cea7e": ["Fase ", ["title"]],
   "44ac2acedecb3119": "Mostrar script completo",
   "24eea689f67a94a3": "Workflow iniciado",
+  "cbd1d9c9026f148c": "Configurando o workspace…",
   "9ec40be10697b223": "Configurando o worktree…",
+  "cf769ef68b305a8b": "Workspace pronto, falha no script de configuração",
   "46f608cd8fa95054": "Worktree pronto, falha no script de configuração",
+  "263179aed256fd5e": "Workspace pronto",
   "969bb2ebedd0a18d": "Worktree pronto",
+  "e475e9baface1801": "Falha ao configurar o workspace",
   "82be4cf064746ea6": "Falha ao configurar o worktree",
+  "8f1c1373dba46605": "Configuração do workspace cancelada",
   "c9be494877701d18": "Configuração do worktree cancelada",
+  "34eeb172f9757631": "Buscar o bookmark base",
   "0064c9cb5e658322": "pulada",
+  "fc00391641bc5c6a": "Configuração do workspace",
   "b45e82f739d3d83f": "Configuração do worktree",
   "8747248ce40d33be": "Branch",
+  "789fa47e843f482d": "Base",
   "6769d95831ddd2d2": "Base",
   "8a26eab2f53bfc4e": "Caminho",
   "dc60a55261658ce6": "Configuração",
@@ -11607,7 +11838,9 @@
   "ea46833a09cc8dd7": "Remova os anexos e o contexto e envie novamente.",
   "d55b31cfbd775004": "Não foi possível iniciar um chat paralelo.",
   "1bd98f59414358a4": "Atualize este servidor antes de iniciar vários modelos.",
+  "98432e843e29e6eb": "Escolha os modelos e um bookmark base",
   "98ff6ffef110f33d": "Escolha os modelos e um branch base",
+  "7977922e3abf7452": "Vários modelos exigem uma nova thread em um projeto Jujutsu. Cada um ganha o próprio workspace.",
   "7c4076aaba473d60": "Vários modelos exigem uma nova thread em um projeto Git. Cada um ganha o próprio worktree.",
   "84c79b5ed7054100": "Mensagem na fila não atualizada",
   "e18c29458a24c692": "Uma mensagem na fila não pode ir para um chat paralelo. Remova /side ou /btw para salvá-la.",
@@ -13726,7 +13959,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quer mesclar em ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Não foi possível salvar o acesso dos mantenedores",
   "0132728080519974": [
     "Falha ao copiar o link ",
@@ -14179,6 +14422,7 @@
       }
     }
   ],
+  "84261f36df7a589e": "Em um workspace separado",
   "443742ebc45e90e4": "Em um worktree separado",
   "6035b70e92f126e3": "Pasta e thread próprias. Nada do que você tem aberto muda de lugar.",
   "0611af5c77d01f62": "Neste repositório",
@@ -14377,6 +14621,49 @@
   ],
   "22c11a0a71dcce05": "Checkout feito aqui",
   "08fe3f80641d31db": "Checkout feito",
+  "4806a1ab03d11578": [
+    "Este repositório está no ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "bookmark",
+        "other": "branch"
+      }
+    ],
+    " ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "da solicitação de alteração",
+        "mr": "do merge request",
+        "other": "do pull request"
+      }
+    ],
+    ", com uma thread aberta nele."
+  ],
+  "38e6c67898709650": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "A solicitação de alteração está no próprio",
+        "mr": "O merge request está no próprio",
+        "other": "O pull request está no próprio"
+      }
+    ],
+    " ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "workspace",
+        "other": "worktree"
+      }
+    ],
+    ", com uma thread aberta nele."
+  ],
   "24d1d792809b5562": [
     "Este repositório está no branch ",
     [
@@ -15395,7 +15682,14 @@
   "90084d8fffa782d8": "Vinculado por você",
   "d7ed527e069220cf": "Criado a partir desta thread",
   "8f6d43742110dd63": "Vinculado pelo agente",
-  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculado",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrado na pilha",
   "edd5611a96a67013": "Dispensado",
   "3d6039f3e56f6448": "Aguardando o estado do host",
@@ -15428,10 +15722,24 @@
   "5f029a6440de2840": "Itens vinculados indisponíveis",
   "f4c3f09d10b451b3": "O ambiente da thread não está disponível.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculado"], "other": [["count"], " vinculados"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculado"],
+        "other": [["count"], " vinculados"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " aberto"], "other": [["count"], " abertos"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aberto"],
+        "other": [["count"], " abertos"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Acompanhando: o agente é ativado quando as verificações terminam, alguém comenta ou o branch entra em conflito",
   "15a560968264b0ed": "Abrir",
@@ -16124,7 +16432,16 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -16136,16 +16453,24 @@
   "f9808ed6776e5b04": "Prefixo fixo",
   "902116e86a4329e5": "Prefixo semântico",
   "696d4f99ef8a6902": "Instruções personalizadas",
+  "6a03cecd83a7af25": "Nomes de bookmark dos workspaces",
   "79c878a421ba4f25": "Escolha como os branches dos novos worktrees são nomeados a partir da sua primeira mensagem.",
   "72d96966cdca1181": "O modelo escolhe um prefixo que descreve o trabalho, como feat/add-search, fix/login-timeout ou refactor/auth.",
+  "194c81ebe0de553e": "Redefinir a nomenclatura de bookmarks para o padrão",
   "5247ed94e26abd56": "Redefinir a nomenclatura de branches para o padrão",
+  "ddf3a898632f1ae2": "Prefixo do bookmark",
   "9a835a956650e76e": "Nomes de branch dos worktrees",
+  "3459872e892c15b3": "Escolha como os bookmarks dos novos workspaces são nomeados a partir da sua primeira mensagem.",
   "74676ac4a7cd9524": "Prefixo do branch",
   "19d337d9daa26d6c": "Por exemplo, t3 ou t3/ gera t3/add-search. Deixe vazio para não usar prefixo.",
+  "520becd274e2acfa": "Redefinir o prefixo de bookmark para o padrão",
   "d6f4fc131b68cf58": "Redefinir o prefixo de branch para o padrão",
   "b61b6fd318d4cd4c": "Sem prefixo",
+  "bc7981e855bb22dc": "Instruções para nomear bookmarks",
   "ea59a37d51ad7dd7": "Instruções para nomear branches",
+  "c31c52de3aabd00e": "Adicionadas ao prompt de nomeação. O modelo retorna o nome completo do bookmark; nenhum prefixo ou sufixo é adicionado.",
   "a8df2967c0a42400": "Adicionadas ao prompt de nomeação. O modelo retorna o nome completo do branch; nenhum prefixo ou sufixo é adicionado.",
+  "58699468eeee988f": "Redefinir as instruções de nomenclatura de bookmarks para o padrão",
   "70f2226cebb3a0b0": "Redefinir as instruções de nomenclatura de branches para o padrão",
   "fbda18083a6279a9": "Misto. Digite instruções para aplicar a todos os destinos selecionados.",
   "dbbca9164c6ebe4b": "Use julius/ seguido do ID da issue e de uma descrição curta.",
@@ -18022,6 +18347,7 @@
   "53504c3ce6a2d7d3": "Ações padrão",
   "863dde9b86f04626": "Herdadas por todo projeto deste ambiente, a menos que sejam substituídas.",
   "eafd7a8385a152ce": "Roda no checkout ou na worktree de cada projeto, com um atalho opcional.",
+  "8e46b51b1d271d09": "Executa nesta cópia de trabalho ou no workspace dela, com um atalho opcional.",
   "fc15ae821dce55c3": "Roda neste checkout ou na worktree dele, com um atalho opcional.",
   "35d8256c1b3e02ba": "Adicionar",
   "ad1f1aefc728e522": "Ações diferentes entre checkouts",
@@ -20373,25 +20699,44 @@
   "658e08b27c9e0eeb": "Última execução",
   "4b2f52e1b5de48cb": "Atualize os ambientes selecionados para usar a limpeza de armazenamento ou escolha uma máquina que a suporte.",
   "322ac4ef68a717f0": "Misto entre as máquinas selecionadas",
+  "47a4f995a6d07649": "Atualize as máquinas selecionadas para configurar a limpeza de workspaces do projeto.",
   "5fbcb53641bf6fa4": "Atualize as máquinas selecionadas para configurar a limpeza de worktrees do projeto.",
+  "392aa7454410cd23": "Limpeza automática de workspaces",
   "ad35914203cbbcf8": "Limpeza automática de worktrees",
+  "f715ba8d7be57012": "Mantém os workspaces deste projeto até você excluí-los manualmente.",
   "a086e2c3cf2cb8b4": "Mantém os worktrees deste projeto até você excluí-los manualmente.",
+  "b45220912843497c": "Usa estas regras para este projeto. Alterações e commits sem bookmark são mantidos.",
   "aefb897336d83a00": "Usa estas regras neste projeto.",
+  "03ed84c98a2818e2": "Usa as configurações de limpeza de workspaces de cada máquina. Alterações e commits sem bookmark são mantidos.",
   "4b79ca149209a529": "Usa as configurações de limpeza de worktrees de cada máquina.",
   "7d8ffe2859155d11": "Personalizado",
+  "4d055242a866c8a9": "Excluir workspaces de threads excluídas",
   "152b32038c047f5d": "Excluir worktrees de threads excluídas",
+  "1389e91d3e612e0f": "Remove workspaces não usados quando threads ativas ou arquivadas são excluídas. Alterações da cópia de trabalho, conflitos e commits não alcançáveis a partir de um bookmark ou bookmark remoto são mantidos. Os arquivos locais seguem a regra de manutenção abaixo.",
   "b56e53355a6f79d5": "Remove worktrees sem uso quando threads ativas ou arquivadas são excluídas. Worktrees com alterações locais são mantidos.",
+  "90aa3cf8a395c975": "Excluir workspaces mesclados",
   "cc60f718e80871cf": "Excluir worktrees mesclados",
+  "55d8deeeff8202d8": "Remove workspaces cujo pull request foi mesclado e cujas alterações estão incluídas no bookmark padrão.",
   "a13c935d29f2427f": "Remove worktrees cujo pull request foi mesclado e cujos commits estão incluídos no branch padrão.",
+  "cde31767ff9bfb77": "Excluir workspaces inativos",
   "bea353d916b41c16": "Excluir worktrees inativos",
+  "1d0432ed22d1c90e": "Remove workspaces depois que suas threads ficam inativas por esta quantidade de dias. As alterações e o histórico das threads são mantidos.",
   "637c45d691822ab4": "Remove worktrees depois que as threads deles ficam inativas por esta quantidade de dias. Os branches e o histórico das threads são mantidos.",
+  "a787cc4c2d33dd2b": "Excluir workspaces concluídos",
   "7050cd507ede0fab": "Excluir worktrees concluídos",
   "9ecd713745bf4623": "Máquinas offline não receberão esta configuração",
+  "73ef358bef4493d3": "Remove workspaces esta quantidade de dias após a conclusão da thread. Defina 0 dias para removê-los na próxima limpeza. As alterações e o histórico das threads são mantidos.",
   "3d0e295b86d9e213": "Remove worktrees esta quantidade de dias após a thread deles ser concluída. Defina 0 dias para removê-los na próxima limpeza. Os branches e o histórico das threads são mantidos.",
+  "28c04c625c0cb2ec": "Excluir workspaces sem alterações",
   "4b1741f3c194a123": "Excluir worktrees sem alterações",
+  "ead0fe3de79404af": "Remove workspaces sem alterações além do bookmark padrão.",
   "c05ccb338ab7c6a5": "Remove worktrees sem commits além do branch padrão.",
+  "416b1605ceff72e5": "Manter workspaces com alterações locais",
+  "d021aa6caf3bc28d": "Quaisquer arquivos locais inclui arquivos ignorados, exceto node_modules. Arquivos não rastreados, conflitos e alterações não alcançáveis a partir de bookmarks ou bookmarks remotos são mantidos.",
   "3a8efe91af5691da": "Inclui arquivos ignorados, exceto node_modules.",
+  "bb01977218c775ac": "Exclui arquivos não rastreados e ignorados, incluindo .env. Edições rastreadas, conflitos e alterações não alcançáveis a partir de bookmarks ou bookmarks remotos são mantidos.",
   "57b6da999c6ba69d": "Exclui arquivos não rastreados e ignorados, incluindo .env.",
+  "35abbd279481fc4c": "Mantém edições e arquivos não rastreados. Exclui arquivos ignorados, incluindo .env. Conflitos e alterações não alcançáveis a partir de bookmarks ou bookmarks remotos são mantidos.",
   "1076a32182269155": "Mantém edições e arquivos não rastreados. Exclui arquivos ignorados, incluindo .env.",
   "574584b1cd0a6a88": "Manter worktrees com alterações locais",
   "4c9d23857ae8ff93": "Artefatos e logs",
@@ -21157,10 +21502,13 @@
   ],
   "625f25278bc683ba": "Ambiente escolhido (indisponível)",
   "e69e34d4f44d4136": "Integrado",
+  "a5cf8c0ae8e3eea9": "Usa a alteração mais recente do bookmark remoto rastreado pelo bookmark base, mesmo que o nome seja diferente. Caso contrário, usa o bookmark de mesmo nome no origin ou o seu bookmark local se esse bookmark remoto não existir.",
   "cddc988a3dec56bf": "Usa o commit mais recente do branch remoto rastreado pelo branch base, mesmo que o nome seja diferente. Caso contrário, usa o branch de mesmo nome no origin. Usa seu branch local se esse branch remoto não existir.",
   "16c4d5f3c37666d0": "Redefinir \"Novos worktrees começam a partir do remoto\" para o padrão",
+  "7a7e83c2bab68149": "Iniciar novos workspaces do remoto por padrão",
   "d013fecdabd3c75f": "Iniciar novos worktrees do remoto por padrão",
   "f679a90b37c71003": "Criação",
+  "f75948ebb1afa828": "Bookmarks",
   "c7dc5fc7033b8b8f": "Branches",
   "91cc78b8513ee55c": [["domains"], " e ", ["last"]],
   "ef7f1a8e77e6e07d": [
@@ -21319,11 +21667,11 @@
   "b35682794f0edef1": "Conexões",
   "b9ffed6cd6a28aed": ["Contas e token do ", ["label"]],
   "867dca6444e71536": ["Credenciais do ", ["label"]],
-  "02c2801b9dccd002": "quaisquer arquivos locais alterações sem commit arquivos rastreados editados ignorados env saída de build limpeza",
+  "9c845fe2d0f847b8": "quaisquer arquivos locais alterações sem commit arquivos rastreados editados ignorados env saída de build limpeza de workspace",
   "12c1de79bb31a6e0": "armazenamento limpeza executar agora resultados relatório removidos mantidos com falha",
   "97338960aeefa5d8": "Limpeza de worktrees",
-  "28bd74dbcf420b82": "disco armazenamento automático excluir excluídas threads arquivadas antigas inativas mescladas concluídas worktrees inalterados retenção dias projeto herdar desativado personalizado",
-  "f144f369ccedfeb3": "local do worktree pasta diretório caminho unidade disco externo",
+  "3132380bb70d2da3": "disco armazenamento automático excluir excluídas threads arquivadas antigas inativas mescladas concluídas worktrees workspaces inalterados retenção dias projeto herdar desativado personalizado",
+  "57d511b98676095b": "worktree workspace local pasta diretório caminho unidade disco externo",
   "4bd0a9f2670abf4d": "disco armazenamento excluir artefatos antigos do navegador capturas de tela logs rotacionados limpeza retenção",
   "86ec9e3898be8799": "Padrões e substituições do projeto",
   "f16215f14985b810": "modelo workspace ambientes projetos herança checkout",
@@ -21423,7 +21771,7 @@
   "bc2c491bd598d957": "Submódulos",
   "8eebb69fcd317398": "git submódulo init recursivo nível superior nenhum worktree t3.json",
   "1e665270ce85b8a5": "Iniciar a partir do remoto",
-  "67470327cb21eb7f": "novos worktrees começar remoto origin mais recente branch buscado local",
+  "d0f8e8191b662731": "novos worktrees workspaces iniciar remoto origin mais recente buscado correspondente branch bookmark local",
   "00c6864b8b2efc98": "Adicionar projeto começa em",
   "c7b97f0636ba5228": "diretório base pasta navegador caminho home",
   "3328b44c964ef58d": "ghq clonar destino host proprietário repositório raiz layout",
@@ -21486,8 +21834,8 @@
   "8741aa00df2aae1a": "linear jira issues rastreador equipe chave api conectar vincular projeto",
   "c3b53d05717c10dd": "Controle de versão",
   "21eb8942d936fa12": "Intervalo do git fetch",
-  "ae890328c0aa7f00": "automático remoto branch atualização em segundo plano credenciais chaves de segurança segundos desativado",
-  "da27e07cec27dd20": "estático semântico prefixo prompt personalizado instruções feat fix refactor chore",
+  "dd9198446e72015b": "automático remoto branch bookmark atualizar git jujutsu jj segundo plano credenciais segurança chaves segundos desativado",
+  "b77d0437b53ce655": "estático semântico prefixo prompt personalizado instruções feat fix refactor chore bookmark workspace jujutsu jj",
   "52956114bc9bcded": "repositório convenções conventional commits instruções personalizadas mensagens de commit alteração pr pull request merge request títulos descrições corpo estilo prompt escrever o meu",
   "d94420806147a40b": "repositório pr pull request merge request solicitação de alteração descrição estrutura",
   "415cc4ee0699084f": "substituir commit gerado solicitação de alteração pr títulos descrições branch bookmark",
@@ -21495,7 +21843,7 @@
   "6dcb9d27a381bc78": "pull request pr revisão guiada guia tour beta experimental",
   "e8e2f9a0ecbe0493": "pull request pr revisão guiada guia resumo mantenedor",
   "2188f8c4a49df39f": "pull request pr revisão guiada guia preferências gosto prompt personalizado",
-  "461a015c5a76d153": "comandos scripts setup executar servidor dev checkout worktree t3.json importar",
+  "853278529dfe387f": "comandos scripts setup executar servidor dev checkout worktree jujutsu jj bookmark workspace alteração change t3.json importar",
   "fa837fdbe5649031": "pastas rastreadas multi repo workspace code-workspace reescanear adicionar pasta",
   "56530cce23d87a06": "Ícone do ambiente",
   "1101a5eddb2993e3": "máquina glifo barra lateral mac mini studio notebook desktop servidor nuvem vm",
@@ -21727,7 +22075,9 @@
   "2e39e8c8279662d7": "Despertar thread agora",
   "a8f30f631e2b010e": "Aguardando sincronização com o ambiente",
   "374dac09151d4578": "Pendente",
+  "0f41162f28bd117f": "Você está com outro bookmark em checkout no momento.",
   "aca5896600bf173e": "Você está com outro branch em checkout no momento.",
+  "e9f410aac665eada": "O checkout atual difere da ref desta thread.",
   "f3e8ac2b1320c301": [
     "Transferida de ",
     {
@@ -23835,8 +24185,21 @@
   "a0a40e4f3b7652dd": ["Entradas do ", ["label"]],
   "6bfbb7478e35f0f6": "dicionário",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "c626556267b04869": "O ditado não foi enviado. Proteja ou remova as chaves do rascunho original e envie novamente.",
@@ -23860,11 +24223,21 @@
     " nas configurações de Controle de versão."
   ],
   "a21254b9f28477f8": ["Conta do ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Padrão (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Padrão (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Padrão",
   "9074ac3bf0bf490a": [
     "Este login não está mais conectado, então ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa a conta padrão."
   ],
   "4e1b110c75783939": "Remover substituição",

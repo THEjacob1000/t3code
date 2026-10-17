@@ -1,3 +1,4 @@
+import type { VcsTerminology } from "@t3tools/shared/vcs";
 import type {
   EnvironmentId,
   OrchestrationV2PendingBackgroundTask,
@@ -400,6 +401,7 @@ function backgroundWorkNowItem(
 /** The local checkout moved off the branch this thread last ran on. */
 export function branchMismatchBannerItem(
   input: {
+    readonly terminology: VcsTerminology;
     readonly mismatchKey: string;
     readonly mismatch: { readonly threadBranch: string; readonly currentBranch: string };
     readonly restoreDisabled: boolean;
@@ -410,6 +412,7 @@ export function branchMismatchBannerItem(
   resolve: MessageResolver = mSource,
 ): ComposerBannerStackItem {
   const { mismatch } = input;
+  const isJj = input.terminology.refNoun === "bookmark";
   const branchTooltip = (
     <SharedTooltipTrigger
       render={
@@ -433,18 +436,35 @@ export function branchMismatchBannerItem(
     icon: <GitBranchIcon />,
     title: (
       <span className="flex min-w-0 items-baseline gap-1.5">
-        <T>
-          <span className="shrink-0 font-normal text-muted-foreground">Branch changed from</span>
-          <Var>{branchTooltip}</Var>
-        </T>
+        {isJj ? (
+          <T>
+            <span className="shrink-0 font-normal text-muted-foreground">
+              Bookmark changed from
+            </span>
+            <Var>{branchTooltip}</Var>
+          </T>
+        ) : (
+          <T>
+            <span className="shrink-0 font-normal text-muted-foreground">Branch changed from</span>
+            <Var>{branchTooltip}</Var>
+          </T>
+        )}
       </span>
     ),
     actions: (
       <Button size="xs" variant="ghost" disabled={input.restoreDisabled} onClick={input.onRestore}>
-        {input.restoring ? <T>Restoring...</T> : <T>Restore branch</T>}
+        {input.restoring ? (
+          <T>Restoring...</T>
+        ) : isJj ? (
+          <T>Restore bookmark</T>
+        ) : (
+          <T>Restore branch</T>
+        )}
       </Button>
     ),
-    dismissLabel: resolve(msg("Dismiss branch change notice")),
+    dismissLabel: resolve(
+      isJj ? msg("Dismiss bookmark change notice") : msg("Dismiss branch change notice"),
+    ),
     onDismiss: input.onDismiss,
   };
 }

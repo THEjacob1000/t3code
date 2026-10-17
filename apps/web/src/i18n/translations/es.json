@@ -3210,10 +3210,36 @@
   "83297c79d5753217": "Este entorno no está conectado.",
   "e97081b544864b59": "Hacer commit",
   "e7b903477a595cf7": "Hacer push",
-  "f6a09d428343a9b9": ["Ver ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Crear ", ["shortLabel"]],
+  "b329668ee463e6b0": [
+    "Ver ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "902f8c82a3c77c43": [
+    "Crear ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "b15000c0de465232": "Acción de Jujutsu en curso.",
   "cdaf8495788f5c45": "Acción de Git en curso.",
   "0b2a63f4f56a2294": "El estado de Git no está disponible.",
+  "73daafdb087e8eba": "El marcador está actualizado. No hace falta hacer nada.",
   "09afcdf63ff36582": [
     [
       "kind",
@@ -3231,7 +3257,19 @@
     ]
   ],
   "c8d546b7a4352f76": "Commit y push",
-  "8606cf0257c46069": ["Commit, push y ", ["shortLabel"]],
+  "d79e02ebb121954e": [
+    "Commit, push y ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
   "f6aa056be674d440": [
     [
       "kind",
@@ -3248,20 +3286,124 @@
       }
     ]
   ],
+  "aa2dd5c6260c6dee": "No hay cambios locales para hacer push.",
   "874f580f14f98712": "No hay commits locales para hacer push.",
-  "b13035c4c3e6ccae": ["Push y crear ", ["shortLabel"]],
+  "7fafa2cd536434c0": "Sincronizar marcador",
   "1c62465168172651": "Sincronizar rama",
+  "33358ecd84844f08": "El marcador ha divergido de upstream. Haz rebase o merge primero.",
   "a4cec41b7334e4c0": "La rama ha divergido de upstream. Haz rebase o merge primero.",
   "ffc50cdf55ade72c": "Hacer pull",
+  "4e69fa7ae1b8aaa8": [
+    "Push y crear ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "9a867fbbd2446ec7": "La copia de trabajo está limpia. Haz cambios antes de hacer commit.",
+  "12e0c97dee56c7cb": "El workspace está limpio. Haz cambios antes de hacer commit.",
   "773c05ddfc6e1fd3": "La rama está actualizada. No hace falta hacer nada.",
+  "12c28f25fda3cf43": [
+    "No hay ningún marcador aquí: crea uno antes de hacer push o abrir una ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "5760f69f95121c4e": [
+    "Crea una ref y haz checkout antes de hacer push o abrir una ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "No hay ningún marcador aquí: crea uno antes de hacer push o abrir una solicitud de cambios.",
+        "mr": "No hay ningún marcador aquí: crea uno antes de hacer push o abrir una MR.",
+        "other": [
+          "No hay ningún marcador aquí: crea uno antes de hacer push o abrir ",
+          ["changeRequest"],
+          "."
+        ],
+        "pr": "No hay ningún marcador aquí: crea uno antes de hacer push o abrir una PR."
+      }
+    ]
+  ],
   "4ff099da295322ea": "El worktree está limpio. Haz cambios antes de hacer commit.",
   "3185100fcff5e9b5": "El commit no está disponible en este momento.",
+  "44d9c3aed08dc908": "No hay ningún marcador aquí: crea uno antes de hacer push.",
   "208b09bf47d09af2": "HEAD desacoplado: haz checkout de una rama antes de hacer push.",
+  "767a8e43033f7de9": "Haz commit de los cambios locales antes de hacer push.",
   "4c0ada2e443d6ec8": "Haz commit o stash de los cambios locales antes de hacer push.",
+  "55f9dfb5073537e7": "El marcador está por detrás de upstream. Haz pull o rebase antes de hacer push.",
   "967be4590b4e8cee": "La rama está por detrás de upstream. Haz pull o rebase antes de hacer push.",
   "2f6451d740159f3f": "Añade un remoto \"origin\" antes de hacer push.",
   "ab6c5c4ec7614435": "El push no está disponible en este momento.",
   "e0080dcb2944e8cd": ["Ver ", ["shortLabel"], " no está disponible en este momento."],
+  "2a156d66a0912206": [
+    "No hay ningún marcador aquí: crea uno antes de crear una ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "a57fdfbc0310f724": [
+    "HEAD desacoplado: haz checkout de una rama antes de crear una ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "2b682194bb62d2e0": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "No hay ningún marcador aquí: crea uno antes de crear una solicitud de cambios.",
+        "mr": "No hay ningún marcador aquí: crea uno antes de crear una MR.",
+        "other": ["No hay ningún marcador aquí: crea uno antes de crear ", ["changeRequest"], "."],
+        "pr": "No hay ningún marcador aquí: crea uno antes de crear una PR."
+      }
+    ]
+  ],
   "c078adba3169f37a": [
     [
       "kind",
@@ -3278,6 +3420,20 @@
       }
     ]
   ],
+  "54103404ba692c41": [
+    "Añade un remoto \"origin\" antes de crear una ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
   "4fd533f92a56594a": [
     [
       "kind",
@@ -3290,115 +3446,287 @@
       }
     ]
   ],
-  "9e63c7a3ca9ae59d": [
+  "c10da66bbc5e89f8": [
+    "No hay ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "cambios",
+        "other": "commits"
+      }
+    ],
+    " locales para incluir en una ",
     [
       "kind",
       "select",
       {
-        "generic": "No hay commits locales que incluir en una solicitud de cambios.",
-        "mr": "No hay commits locales que incluir en una MR.",
-        "other": ["No hay commits locales que incluir en ", ["changeRequest"], "."],
-        "pr": "No hay commits locales que incluir en una PR."
+        "generic": "solicitud de cambios",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
       }
-    ]
+    ],
+    "."
   ],
-  "4fcad24f8b86e331": [
+  "b0a323eda8ceb911": [
+    "No hay ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "cambios",
+        "other": "commits"
+      }
+    ],
+    " locales para incluir en ",
     [
       "kind",
       "select",
       {
-        "generic": "La rama va por detrás del upstream. Haz pull o rebase antes de crear una solicitud de cambios.",
-        "mr": "La rama va por detrás del upstream. Haz pull o rebase antes de crear una MR.",
-        "other": [
-          "La rama va por detrás del upstream. Haz pull o rebase antes de crear ",
-          ["changeRequest"],
-          "."
-        ],
-        "pr": "La rama va por detrás del upstream. Haz pull o rebase antes de crear una PR."
+        "generic": "una solicitud de cambios",
+        "mr": "una MR",
+        "other": [["changeRequest"]],
+        "pr": "una PR"
       }
-    ]
+    ],
+    "."
+  ],
+  "7c61b554558428e9": [
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "El marcador",
+        "other": "La rama"
+      }
+    ],
+    " está por detrás de upstream. Haz pull o rebase antes de crear una ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "2dcf16a598378967": [
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "El marcador",
+        "other": "La rama"
+      }
+    ],
+    " está por detrás de upstream. Haz pull o rebase antes de crear ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "una solicitud de cambios",
+        "mr": "una MR",
+        "other": [["changeRequest"]],
+        "pr": "una PR"
+      }
+    ],
+    "."
   ],
   "c81b5fc1ee2bc0e6": ["Crear ", ["shortLabel"], " no está disponible en este momento."],
-  "bc98e8d56c68de29": "¿Hacer commit y push a la rama predeterminada?",
-  "7421576012c25066": [
-    "Esta acción hará commit y push de los cambios en \"",
+  "afb00218ccdc6984": [
+    "¿Hacer commit, push y crear ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ],
+    " desde ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "el marcador predeterminado",
+        "other": "la rama predeterminada",
+        "ref": "la ref predeterminada"
+      }
+    ],
+    "?"
+  ],
+  "bf9210c00a6409b5": [
+    "¿Hacer push y crear ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ],
+    " desde ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "el marcador predeterminado",
+        "other": "la rama predeterminada",
+        "ref": "la ref predeterminada"
+      }
+    ],
+    "?"
+  ],
+  "a3820ced827991ef": [
+    "¿Hacer commit y push a ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "el marcador predeterminado",
+        "other": "la rama predeterminada",
+        "ref": "la ref predeterminada"
+      }
+    ],
+    "?"
+  ],
+  "2e70188d88a2cf1a": [
+    "¿Hacer push a ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "el marcador predeterminado",
+        "other": "la rama predeterminada",
+        "ref": "la ref predeterminada"
+      }
+    ],
+    "?"
+  ],
+  "b4758a5767dd0105": [
+    "Esta acción hará commit, push y creará ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          "una ",
+          [
+            "kind",
+            "select",
+            {
+              "generic": "solicitud de cambios",
+              "mr": "merge request",
+              "other": [["requestNoun"]],
+              "pr": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "una solicitud de cambios",
+              "mr": "una MR",
+              "other": [["requestWithArticle"]],
+              "pr": "una PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " en \"",
     ["branch"],
-    "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
+    "\"."
+  ],
+  "a2482e9f7a74cc47": [
+    "Esta acción hará push de los ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "cambios",
+        "other": "commits"
+      }
+    ],
+    " locales y creará ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          "una ",
+          [
+            "kind",
+            "select",
+            {
+              "generic": "solicitud de cambios",
+              "mr": "merge request",
+              "other": [["requestNoun"]],
+              "pr": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "una solicitud de cambios",
+              "mr": "una MR",
+              "other": [["requestWithArticle"]],
+              "pr": "una PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " en \"",
+    ["branch"],
+    "\"."
+  ],
+  "d5468b49254a166a": ["Esta acción hará commit y push de los cambios en \"", ["branch"], "\"."],
+  "1def5c6cf5c1fef0": ["Esta acción hará push de los cambios locales en \"", ["branch"], "\"."],
+  "1c7dd615a07f9225": ["Esta acción hará push de los commits locales en \"", ["branch"], "\"."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "Puedes continuar en este marcador o crear un marcador de funcionalidad y ejecutar allí la misma acción.",
+        "other": "Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción.",
+        "ref": "Puedes continuar en esta ref o crear una ref de funcionalidad y ejecutar allí la misma acción."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": [
+    "Commit, push y crear ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "solicitud de cambios",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
   ],
   "cf48122cc0de72b7": ["Commit y push a ", ["branch"]],
-  "c6a62a801b7b9054": "¿Hacer push a la rama predeterminada?",
-  "01717a8c21b9b8f8": [
-    "Esta acción hará push de los commits locales en \"",
-    ["branch"],
-    "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-  ],
   "3e12875cfcd4c782": ["Push a ", ["branch"]],
-  "f4f6ceda3c10578f": [
-    "¿Hacer commit, push y crear ",
-    ["shortLabel"],
-    " desde la rama predeterminada?"
-  ],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Esta acción hará commit, push y creará una solicitud de cambios en \"",
-          ["branch"],
-          "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-        ],
-        "mr": [
-          "Esta acción hará commit, push y creará una MR en \"",
-          ["branch"],
-          "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-        ],
-        "other": [
-          "Esta acción hará commit, push y creará ",
-          ["changeRequest"],
-          " en \"",
-          ["branch"],
-          "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-        ],
-        "pr": [
-          "Esta acción hará commit, push y creará una PR en \"",
-          ["branch"],
-          "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-        ]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": ["Commit, push y crear ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["¿Hacer push y crear ", ["shortLabel"], " desde la rama predeterminada?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Esta acción hará push de los commits locales y creará una solicitud de cambios en \"",
-          ["branch"],
-          "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-        ],
-        "mr": [
-          "Esta acción hará push de los commits locales y creará una MR en \"",
-          ["branch"],
-          "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-        ],
-        "other": [
-          "Esta acción hará push de los commits locales y creará ",
-          ["changeRequest"],
-          " en \"",
-          ["branch"],
-          "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-        ],
-        "pr": [
-          "Esta acción hará push de los commits locales y creará una PR en \"",
-          ["branch"],
-          "\". Puedes continuar en esta rama o crear una rama de funcionalidad y ejecutar allí la misma acción."
-        ]
-      }
-    ]
+  "e014317329d3cd9a": [
+    "No hay cambios para hacer commit, así que no se puede poner nombre a un marcador de funcionalidad. Crea un marcador tú mismo o continúa en ",
+    ["branch"],
+    "."
   ],
   "12ebc88b678d7a97": "Todavía no se pueden explorar las issues de este host.",
   "bee6095ec0820dd2": "Sin conexión. Añade tu clave de API personal para listar sus issues.",
@@ -3553,6 +3881,7 @@
   "b0ae5317e8dcfc58": [["count"], " inactivos"],
   "0c09a0edd1762e4d": "No informado",
   "c9e7bc311a041f09": "Proyecto",
+  "9017233b3f82122c": "Marcador",
   "d842d00ea0b81447": "Rama",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Espacio de trabajo",
@@ -6482,25 +6811,36 @@
   "9cf217639b7829ef": "Mostrar u ocultar la barra lateral principal",
   "5a5871ff4f304d82": ["Mostrar u ocultar la barra lateral principal (", ["shortcut"], ")"],
   "3d57efc5e941cd4b": "Hilos",
+  "f6e122a23cfde4c9": "Buscar marcadores...",
   "9ca05b5fe661652d": "Buscar refs...",
+  "b696dd3e62b4a8c1": "Cargando marcadores...",
   "ed84bc1fcb047d58": "Iniciar el worktree desde el remoto",
+  "e61105f91dc3c604": "Cargando más marcadores...",
   "abe09be0859888d6": "actual",
+  "c32b56da0ff8bdc9": "workspace",
   "35305496295eb206": "worktree",
   "741ff4e0a092e805": "remota",
   "1dc0cb0161f8c271": "predeterminada",
-  "4a293e5eccd4847d": "No se encontraron refs.",
   "24f207ab3dee1a15": "Iniciar desde el remoto",
+  "c28daecb69f902b8": "Usa el cambio más reciente del marcador remoto rastreado por el marcador base, aunque su nombre sea distinto. Si no, usa el marcador con el mismo nombre en origin, o tu marcador local si falta ese marcador remoto.",
   "4cc01e8063a057e9": "Usa el último commit de la rama remota a la que sigue la rama base, aunque su nombre sea distinto. Si no, usa la rama con el mismo nombre en origin. Usa tu rama local si falta esa rama remota.",
+  "9cdc47e548dd330a": "Nuevo workspace",
+  "cd11632eaf78e43a": "Copia de trabajo actual",
   "688481c7d3782a33": "Nuevo worktree",
   "83a00a8b00f571db": "Checkout actual",
   "a54a9f0d562e75b2": "Recursivo",
   "6da640c1bb806b85": "Solo el nivel superior",
   "c9b52596d9e065c0": "Omitir",
+  "5a62c0033b61dd88": "Workspace actual",
   "3156e97be5954f86": "Worktree actual",
   "cd3933c4d1740135": "Worktree",
+  "9dd12bd4b66467c6": "Copia de trabajo local",
   "beb2286a4d9c291d": "Checkout local",
+  "88767bf513fe51bd": ["Workspace anterior (", ["branch"], ")"],
+  "28051d13f86562db": "Workspace anterior",
   "b1c1e5a7e24221a9": ["Worktree anterior (", ["branch"], ")"],
   "f21a2cf51b1d4f5b": "Worktree anterior",
+  "67797475817d03a1": "Seleccionar marcador",
   "08313078e159e90b": "Seleccionar ref",
   "f652df7b3176c9d3": ["Desde ", ["branch"], " (remota)"],
   "26219f91e1ed3059": ["Desde ", ["branch"]],
@@ -6513,13 +6853,20 @@
   "094778b30d68d027": "Cada modelo empieza en su propio worktree.",
   "a1ebe663f55465b5": "Ejecutar en",
   "3ee53199085cd423": ["Contexto de ejecución: ", ["context"]],
+  "10e855d9b3f29865": "Cada modelo empieza en su propio workspace.",
   "e7fa4b36cd271dda": "Equilibrio automático",
   "0835c108d19201de": "Ejecutar en",
   "b969a1b480d68ad4": "Espacio de trabajo",
   "7c2184e604649f63": "Detén el turno actual para cambiar de worktree.",
+  "a21b6d19289b61aa": "La API del portapapeles no está disponible al copiar el nombre del marcador.",
   "780bf019846f3721": "La API del portapapeles no está disponible al copiar el nombre de la rama.",
+  "c71703f56842cde4": "No se pudo copiar el nombre del marcador al portapapeles.",
   "3dad39d8368e9841": "No se pudo copiar el nombre de la rama al portapapeles.",
+  "cfe91ba703567828": ["Mostrando ", ["shown"], " de ", ["total"], " marcadores"],
   "707019ccc7785f68": "Cargando refs...",
+  "787e925407d92d3b": "No se encontraron marcadores.",
+  "b74a326b1d579acb": "No se encontraron refs.",
+  "3815dbd8675c80ed": "Iniciar el workspace desde el remoto",
   "8dfc8635a4ea9bc3": "Cargando más refs...",
   "669c523c18fcea29": [
     [
@@ -6531,11 +6878,16 @@
       }
     ]
   ],
+  "081f8e87de0b2deb": "No se pudo copiar el nombre del marcador",
   "476a92fc75aeca50": "No se pudo copiar el nombre de la rama",
+  "9ec503d2e7adc5eb": "Copiar nombre del marcador",
   "620720c79310b6cc": "Copiar nombre de la rama",
   "9cfd588a0efbbefe": "Acción no disponible",
+  "a4aa194f2a2bf82b": "Esta conexión no puede cambiar el marcador del hilo.",
   "1a50da7907b4246c": "Esta conexión no puede cambiar la rama del hilo.",
+  "2b61b5ff6889a59a": "No se pudo cambiar de marcador.",
   "b3b403f3da9bdafa": "No se pudo cambiar de ref.",
+  "dd6da00d6a46783e": "No se pudo crear el marcador y cambiar a él.",
   "ea8f9e590847b239": "No se pudo crear la ref y cambiar a ella.",
   "a4a93c4de965adfb": [
     [
@@ -6548,7 +6900,16 @@
       }
     ]
   ],
+  "e30db105bfe798d5": ["Marcador: ", ["bookmark"]],
   "cfda2965d282afc2": ["Rama: ", ["branch"]],
+  "a19f118c6f2b089c": [
+    "Crear marcador nuevo \"",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "\""
+  ],
   "56e37d3423dd9ed7": [
     "Crear la ref \"",
     {
@@ -6692,6 +7053,7 @@
   "0d6d366bbbfd7ebe": "Volviendo atrás en la conversación",
   "5fe8a6634a3529f6": "Enviando comentarios",
   "67a503b54c93e830": "Cargando mensajes",
+  "c625f80c556fe02c": "Preparando el workspace",
   "1d71de619ed453a1": "Preparando el worktree",
   "14e47f82040ceff1": "La API del portapapeles no está disponible al copiar el comando.",
   "fe23c9028563a843": "No se pudo copiar el comando al portapapeles.",
@@ -6956,6 +7318,7 @@
   "db284bdce8444503": "Contraer diff",
   "7dab178ea6843399": "Automático",
   "6e8e98131150825a": ["Commit ", ["sha"]],
+  "3084fd3b8658047f": "Copia de trabajo",
   "dd2bf8db8f44ab76": "Sin commit",
   "bdad1a43dd00bd8f": "Cambios",
   "47e42af053fd291e": ["Turno ", ["count"]],
@@ -6964,6 +7327,7 @@
   "44ef16f15cee8fc2": "Carpeta del proyecto",
   "e1672565cc9545a3": "Cargando el diff de la llamada a herramienta...",
   "fe4b289ff5686116": "Cargando el diff del punto de control...",
+  "c1a286b8060f20ea": "Cargando cambios de la copia de trabajo...",
   "8fa199f02cb1cd36": "Cargando cambios sin commit...",
   "77db329b7ed9ed27": "Cargando commit...",
   "3f0383fb3807f7e0": "Cargando cambios...",
@@ -7042,6 +7406,7 @@
   "5b7b7366f302e12a": "Cambiar el tamaño de los archivos de Cambios",
   "9223c987b1aa4fd1": ["Archivos de ", ["section"]],
   "3e9ddb26c2c59bcc": "Cambios",
+  "d5da364f3ffb7fa7": "Copia de trabajo",
   "d293587abc871e7c": "Sin commit",
   "8f3906e1adcda127": "Último turno",
   "c35ff689e28afdcf": "Turno",
@@ -7057,8 +7422,10 @@
   "847e680908469878": "No hay commits en esta rama.",
   "fb8a1e48976d91c6": "Todos los repositorios",
   "b05ec52a0eda3bc3": "vs.",
+  "b38cd05cd752f331": "Marcador",
   "9c21691ac8882b97": "Rama",
   "b829a31946e29c7d": "Remoto",
+  "823188dc52f6bc3a": "No hay marcadores que coincidan.",
   "9cc4c84be333328c": "No hay refs que coincidan.",
   "98ff214e63fcf542": "Automático",
   "e5463739226a8465": "Solo remota",
@@ -7078,204 +7445,9 @@
   "e72aa4c8d6e56a06": "Estación de trabajo",
   "02f954df6654aca8": "Obteniendo los últimos cambios...",
   "d200c02e56cb9211": "Iniciando la acción de control de versiones...",
-  "ee305820609daa52": [
-    "Crear ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "fc9af00a3347422a": "HEAD desacoplado: haz checkout de una rama antes de hacer push.",
-  "0e4a55bdfb0b9fb0": [
-    "HEAD desacoplado: haz checkout de una rama antes de crear una ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    "."
-  ],
-  "3c4da94a008519d5": [
-    "Añade un remoto \"origin\" antes de crear una ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    "."
-  ],
-  "65cef200492b607e": [
-    "No hay commits locales que incluir en una ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    "."
-  ],
-  "189b1a906df3d964": [
-    "La rama va por detrás del upstream. Haz pull o rebase antes de crear una ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    "."
-  ],
-  "0dd8d1a75035a47b": [
-    "Crear una ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    " no está disponible ahora mismo."
-  ],
-  "b87a3af9ef659e2f": [
-    "Crea una ref y haz checkout antes de hacer push o abrir una ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    "."
-  ],
-  "3df90f5b06721f36": [
-    "Commit, push y ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "c81b748d11429657": "Publicar repositorio",
-  "7f15d170cbbd82d3": [
-    "Push y crear ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "6078e9c80c32167c": "Sincronizar ref",
-  "351b04db6c0f7bf3": "Hacer pull",
-  "8d21a36c50817d28": "¿Hacer commit y push a la ref predeterminada?",
-  "af57c02fba4796eb": [
-    "Esta acción hará commit y push de los cambios en \"",
-    ["branch"],
-    "\". Puedes continuar en esta ref o crear una ref de funcionalidad y ejecutar allí la misma acción."
-  ],
-  "5f4980dd0a7a9aaf": "¿Hacer push a la ref predeterminada?",
-  "732da04597899d56": [
-    "Esta acción hará push de los commits locales en \"",
-    ["branch"],
-    "\". Puedes continuar en esta ref o crear una ref de funcionalidad y ejecutar allí la misma acción."
-  ],
-  "50530ad975161ce8": [
-    "¿Hacer commit, push y crear ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ],
-    " desde la ref predeterminada?"
-  ],
-  "a4f25ab910bc2f7d": [
-    "Esta acción hará commit, push y creará una ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    " en \"",
-    ["branch"],
-    "\". Puedes continuar en esta ref o crear una ref de funcionalidad y ejecutar allí la misma acción."
-  ],
-  "18592efd7024bc8e": [
-    "Commit, push y crear ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
-  "65af7e4aff7b9ddf": [
-    "¿Hacer push y crear ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ],
-    " desde la ref predeterminada?"
-  ],
-  "69977e7278a417ed": [
-    "Esta acción hará push de los commits locales y creará una ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "solicitud de cambios",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    " en \"",
-    ["branch"],
-    "\". Puedes continuar en esta ref o crear una ref de funcionalidad y ejecutar allí la misma acción."
-  ],
   "4baef1042216985d": [
     "No hay cambios para hacer commit, así que no se puede poner nombre a una rama de funcionalidad. Crea una rama tú mismo o continúa en ",
     ["branch"],
@@ -7347,8 +7519,11 @@
     ],
     "."
   ],
+  "b6e89492541f644b": ["Acciones de Jujutsu para ", ["name"]],
+  "f2ab5f369a754e72": "Acciones de Jujutsu",
   "dd0d376a9100cb49": ["Acciones de Git para ", ["name"]],
   "2baafdd458681dbe": "Acciones de Git",
+  "43d7e36b9d6e8f72": "Opciones de acciones de Jujutsu",
   "ef55448144914e38": "Opciones de acciones de Git",
   "8f4547d7366e4b98": "(HEAD desacoplado)",
   "3e3cc42a6d8bb601": "Incluir todos los archivos",
@@ -7356,6 +7531,7 @@
   "303ee22b55e168c0": ["Incluir ", ["path"]],
   "89a3fea6475d9385": ["Abrir ", ["path"], " en el editor"],
   "b8d3d9ed62bb71cf": "Déjalo vacío para generarlo automáticamente",
+  "1b8c003e9de4dffd": "¿Ejecutar la acción en el marcador predeterminado?",
   "63a7449d504a9ef5": "¿Ejecutar la acción en la rama predeterminada?",
   "2c9f15303f6643dd": "Proveedor",
   "662ee5f0f9e31760": "Visibilidad",
@@ -7387,9 +7563,12 @@
   "895e269833827873": "Por detrás de upstream. Haz pull o rebase primero.",
   "f1f3d81d2a97f0ed": "Inicializando...",
   "463a465f7da99e88": "Inicializar Git",
+  "13d2cf887fc33d97": "Opciones de acciones de Jujutsu",
   "f138b297bd462725": "Opciones de acciones de Git",
+  "6b1f64f80b56431a": "Jujutsu no ejecuta los hooks de Git.",
   "2f138fe15b316411": "Cargando totales",
   "52a49c91029053f0": "Carpeta",
+  "dac42612dc4e6847": "Marcador predeterminado",
   "49ab62abc64e7594": "Rama predeterminada",
   "105f99a4e5b6c362": "Archivos",
   "72c74536ea4cbbb4": "Listo",
@@ -7397,9 +7576,11 @@
   "f780864e3218484a": "ninguno",
   "df6dad594cd78417": "Excluido",
   "983426d3b3735ae3": "Mensaje del commit (opcional)",
+  "e8587e532e4f95c3": "Hacer commit en un marcador nuevo",
   "bc8c52fd255ea8d0": "Hacer commit en una rama nueva",
   "0bafdf01b3799538": "Hacer commit",
   "2d786f6466f42ba1": "Abortar",
+  "f41393f892e8a1c6": "Hacer checkout del marcador de funcionalidad y continuar",
   "809d74fd98dd8b0f": "Hacer checkout de la rama de funcionalidad y continuar",
   "cfb1a85746fe42a4": "Dando estrella…",
   "567b7f461cf778d0": "¡Gracias por la estrella!",
@@ -7489,6 +7670,7 @@
   "b811b5f23bd8c714": ["Los permisos de ", ["label"], " han cambiado"],
   "84e3d9146dd3e79f": "Esta conexión aún usa los permisos anteriores, así que puede que algunas acciones ya no estén disponibles. Vuelve a emparejar con un enlace nuevo que tenga los permisos que necesitas.",
   "0456cc6a5159b7f9": "Abrir Compartir y acceso",
+  "314e15c1bf4ab9b5": "Workspace anterior",
   "5f1f54e42cd5b57a": "Worktree anterior",
   "68b22e747355ffc4": ["Clonando ", ["name"]],
   "744985ab3a0d1e4e": "Cancelar",
@@ -7736,6 +7918,7 @@
   ],
   "599453e38fabc528": "Preparando local...",
   "409d4e3b30b7277b": "Local",
+  "1140a3745f641757": "Preparando el workspace...",
   "114edde9e2c5b90c": "Preparando el worktree...",
   "c9f1f42e42062d68": "Worktree",
   "342fce3f0f370020": [
@@ -7926,8 +8109,12 @@
   "feb74aaaa671c005": "Esa hora para posponer ya pasó. Elige otra.",
   "9fc9c45ad6a9bd17": "Acción de hilo no disponible",
   "c09ae2eda0c0bdb5": "Esta conexión no puede cambiar uno o más de los hilos seleccionados.",
+  "0ecab3834681f829": "La API del portapapeles no está disponible al copiar el nombre de la ref.",
+  "ec4821d7e1e8e042": "No se pudo copiar el nombre de la ref al portapapeles.",
   "b80b9f86f2172c46": "Todos los proyectos",
   "7f1ecb85ce32596b": "No se pudo copiar la rama",
+  "a6720546faae15a0": "No se pudo copiar el marcador",
+  "780ca41f5b41028b": "No se pudo copiar la ref",
   "373e4ba119612e4e": "No se pudo copiar el ID del hilo",
   "98fc8937fe327596": "El título del hilo no puede estar vacío",
   "44d341907571bd4f": "No se pudo cambiar el nombre del hilo",
@@ -8436,7 +8623,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitud de cambios",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8445,7 +8636,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitudes de cambios",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8495,6 +8690,7 @@
   "f438fadd0a448d3c": ["Ocultar terminal (", ["shortcut"], ")"],
   "e78f574e0e98f656": "Ocultar terminal",
   "9b1326a11cfe3308": "Aún no hay sesiones de terminal en este hilo.",
+  "93c8835b6285fb9c": "Descartar el aviso de repositorio alternativo",
   "f49a87f1d9610d58": "Se ejecuta cuando empieza un hilo en un worktree y cuando se restaura su carpeta",
   "98afc858aabb8604": "Se ejecuta cuando se elimina el worktree de un hilo",
   "7e8476e7306acabe": "¿Permitir que este proyecto ejecute sus comandos de worktree?",
@@ -8668,8 +8864,10 @@
   "ac049cf1be6726fc": "Comando",
   "7de9d2f24736adbc": "URL de vista previa (opcional)",
   "70b6c86afbdf0aad": "Abre esta URL en la vista previa de la app cuando se ejecute esta acción.",
+  "a0dcb3109c107bca": "Ejecutar automáticamente al crear el workspace",
   "77653142b03d1f67": "Ejecutar automáticamente al crear el worktree",
   "14b0d0551eb4b4dc": "Esperar a que termine antes de que empiece el agente",
+  "12e260b7de8d2e31": "Ejecutar en el workspace del hilo cuando el hilo se resuelva",
   "7f8696ec0b38b0db": "Ejecutar en el worktree del hilo cuando el hilo se resuelva",
   "0396d0a4da08cc4f": "Detener esta acción cuando el hilo se resuelva",
   "186de0880630db0b": "Abrir la vista previa automáticamente cuando se ejecute esta acción",
@@ -8684,6 +8882,8 @@
     " usan tu propio inicio de sesión y su límite de frecuencia más bajo."
   ],
   "00170ec99e166656": "Instalar",
+  "2fb5af555ebc9fcf": "Ref",
+  "f809b897dc2a7595": "Marcador",
   "6a8b89b94e69fc3b": "Copiar",
   "c5fc2d75a8e09dbd": "Ruta",
   "e33e526a47f7ef55": "Rama",
@@ -8994,10 +9194,15 @@
   "705d2c620bd5c963": "Hilo eliminado, pero falló la navegación",
   "4c0c891c91aca1dd": "No se pudo marcar el hilo como no leído",
   "e7948a6f2bea1555": "No se pudo deshacer el archivado",
+  "b18c3ad04a6e4627": "Este hilo es el único vinculado a este workspace:",
   "99a1e8b0fadf39c2": "Este hilo es el único vinculado a este worktree:",
+  "88bf2863cbf84144": "¿Eliminar también el workspace?",
   "82c8341b89d7abbf": "¿Eliminar también el worktree?",
+  "7f488f1eb1bfd88a": "Esta conexión ya no puede quitar workspaces.",
   "0ee960d023f87dd9": "Esta conexión ya no puede quitar worktrees.",
+  "670fd19296402e1c": "No se pudo eliminar el workspace",
   "e0cbb5c79ac6b295": "No se pudo eliminar el worktree",
+  "05501f85b10b48ac": "Workspace eliminado, pero falló la actualización del estado de Jujutsu",
   "3599d3336a5a308f": "Worktree eliminado, pero falló la actualización del estado de Git",
   "172d26ad9ab3c6e3": ["No se pudo quitar ", ["path"], ". ", ["message"]],
   "397b79de870fa784": "Se fijó 1 hilo",
@@ -9607,7 +9812,9 @@
     },
     "?"
   ],
+  "8a764401800bd388": "Tienes cambios en la copia de trabajo. Se quedarán en el cambio actual cuando cambies de marcador. El cambio de marcador puede rechazarse si dejaría ese cambio sin marcador.",
   "2ce5b965862599cc": "Tienes cambios sin commit. Pasarán a la otra rama, o bloquearán el cambio si hay conflictos.",
+  "c12739b2ac8d609b": "Cambiar de marcador",
   "c4280e2f9ff0e319": "Cambiar de rama",
   "2369e92930d2d529": "¿Editar desde aquí?",
   "987f9aa263ef7cfd": "Vuelve atrás en el chat hasta antes de este mensaje. Tu prompt y tus adjuntos vuelven al cuadro de mensaje. «Revertir también los repositorios» también deshace tus propias ediciones en los worktrees de repositorio de este hilo. Los archivos de la propia carpeta del proyecto se quedan como están.",
@@ -9877,6 +10084,7 @@
   "e8077c880effb48e": "Clic para ocultar la cuenta",
   "6df4c22a9ae17336": "Gestionar uso",
   "afdcf9a76edcdcff": [["additions"], " adiciones, ", ["deletions"], " eliminaciones"],
+  "71d4c57bc8ca7c01": "(sin marcador)",
   "4c363d865e9f082e": "Elige un proyecto",
   "348af08b0abfeedd": "Añade un proyecto",
   "1bbfd30a652f7e0f": "o empieza sin proyecto",
@@ -10482,6 +10690,7 @@
   "2a2fa55f8a6965af": "Objetivo",
   "80de5b45f1bfe113": "No se pudo reanudar el objetivo.",
   "7fd704ecd22e0262": "No se pudo borrar el objetivo.",
+  "c9ea15a499875d55": "Descartar el aviso de cambio de marcador",
   "ec4a8e73f4673cde": "Descartar el aviso de cambio de rama",
   "c186a804cc67f057": "Abrir aprobación",
   "f7a70ef48552c98f": "Abrir pregunta",
@@ -10523,6 +10732,17 @@
     },
     "."
   ],
+  "47a493a93b6df230": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "El marcador cambió desde"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "baec24b57be07732": [
     {
       "t": "span",
@@ -10535,6 +10755,7 @@
     }
   ],
   "67571d84e5950239": "Restaurando...",
+  "92fafa9130e19712": "Restaurar marcador",
   "8dc01c69f37e07bb": "Restaurar rama",
   "b2ca78e944d7f42b": "No se pudo actualizar la automatización",
   "31e1de387cb2bfdf": "No se pudo ejecutar la automatización",
@@ -11143,6 +11364,7 @@
     ["scriptName"],
     ". Mostrar el progreso."
   ],
+  "8472bd032f8eab25": "Configurando el workspace…",
   "ff6edf13509031be": "Configurando el worktree…",
   "eb06160a98c4dd18": [
     "Trabajando durante ",
@@ -11313,14 +11535,22 @@
   "fc1ade45e18cea7e": ["Fase ", ["title"]],
   "44ac2acedecb3119": "Mostrar el script completo",
   "24eea689f67a94a3": "Flujo de trabajo iniciado",
+  "cbd1d9c9026f148c": "Configurando el workspace…",
   "9ec40be10697b223": "Configurando el worktree…",
+  "cf769ef68b305a8b": "Workspace listo, falló el script de configuración",
   "46f608cd8fa95054": "Worktree listo, falló el script de configuración",
+  "263179aed256fd5e": "Workspace listo",
   "969bb2ebedd0a18d": "Worktree listo",
+  "e475e9baface1801": "Falló la configuración del workspace",
   "82be4cf064746ea6": "Falló la configuración del worktree",
+  "8f1c1373dba46605": "Se canceló la configuración del workspace",
   "c9be494877701d18": "Se canceló la configuración del worktree",
+  "34eeb172f9757631": "Obtener el marcador base",
   "0064c9cb5e658322": "omitido",
+  "fc00391641bc5c6a": "Configuración del workspace",
   "b45e82f739d3d83f": "Configuración del worktree",
   "8747248ce40d33be": "Rama",
+  "789fa47e843f482d": "Base",
   "6769d95831ddd2d2": "Base",
   "8a26eab2f53bfc4e": "Ruta",
   "dc60a55261658ce6": "Configuración",
@@ -11571,7 +11801,9 @@
   "ea46833a09cc8dd7": "Quita los adjuntos y el contexto, y vuelve a enviarlo.",
   "d55b31cfbd775004": "No se pudo iniciar un chat lateral.",
   "1bd98f59414358a4": "Actualiza este servidor antes de iniciar varios modelos.",
+  "98432e843e29e6eb": "Elige los modelos y un marcador base",
   "98ff6ffef110f33d": "Elige los modelos y una rama base",
+  "7977922e3abf7452": "Varios modelos necesitan un hilo nuevo en un proyecto Jujutsu. Cada uno tiene su propio workspace.",
   "7c4076aaba473d60": "Varios modelos necesitan un hilo nuevo en un proyecto Git. Cada uno tiene su propio worktree.",
   "84c79b5ed7054100": "Mensaje en cola no actualizado",
   "e18c29458a24c692": "Un mensaje en cola no puede pasar a un chat lateral. Quita /side o /btw para guardarlo.",
@@ -13688,7 +13920,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quiere fusionar en ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quiere fusionar en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "No se pudo guardar el acceso de los mantenedores",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
@@ -14142,6 +14384,7 @@
       }
     }
   ],
+  "84261f36df7a589e": "En un workspace separado",
   "443742ebc45e90e4": "En un worktree separado",
   "6035b70e92f126e3": "Su propia carpeta y su propio hilo. No se mueve nada de lo que tienes abierto.",
   "0611af5c77d01f62": "En este repositorio",
@@ -14342,6 +14585,50 @@
   ],
   "22c11a0a71dcce05": "Checkout hecho aquí",
   "08fe3f80641d31db": "Checkout hecho",
+  "4806a1ab03d11578": [
+    "Este repositorio está en ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "el marcador",
+        "other": "la rama"
+      }
+    ],
+    " de la ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "solicitud de cambios",
+        "mr": "merge request",
+        "other": "pull request"
+      }
+    ],
+    ", con un hilo abierto allí."
+  ],
+  "38e6c67898709650": [
+    "La ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "solicitud de cambios",
+        "mr": "merge request",
+        "other": "pull request"
+      }
+    ],
+    " está en su propio ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "workspace",
+        "other": "worktree"
+      }
+    ],
+    ", con un hilo abierto en él."
+  ],
   "24d1d792809b5562": [
     "Este repositorio está en la rama de la ",
     [
@@ -15355,7 +15642,14 @@
   "90084d8fffa782d8": "Vinculada por ti",
   "d7ed527e069220cf": "Creada desde este hilo",
   "8f6d43742110dd63": "Vinculada por el agente",
-  "a3d03da7c8b9912e": ["vinculada", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrada en la pila",
   "edd5611a96a67013": "Descartada",
   "3d6039f3e56f6448": "Esperando el estado del host",
@@ -15388,10 +15682,24 @@
   "5f029a6440de2840": "Elementos vinculados no disponibles",
   "f4c3f09d10b451b3": "El entorno del hilo no está disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculada"], "other": [["count"], " vinculadas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculada"],
+        "other": [["count"], " vinculadas"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " abierta"], "other": [["count"], " abiertas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " abierta"],
+        "other": [["count"], " abiertas"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Siguiendo: el agente se activa cuando terminan las comprobaciones, alguien comenta o la rama tiene conflictos",
   "15a560968264b0ed": "Abrir",
@@ -16084,7 +16392,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -16096,16 +16413,24 @@
   "f9808ed6776e5b04": "Prefijo fijo",
   "902116e86a4329e5": "Prefijo semántico",
   "696d4f99ef8a6902": "Instrucciones personalizadas",
+  "6a03cecd83a7af25": "Nombres de marcadores de los workspaces",
   "79c878a421ba4f25": "Elige cómo se nombran las ramas de los worktrees nuevos a partir de tu primer mensaje.",
   "72d96966cdca1181": "El modelo elige un prefijo que describe el trabajo, como feat/add-search, fix/login-timeout o refactor/auth.",
+  "194c81ebe0de553e": "Restablecer la nomenclatura de marcadores al valor predeterminado",
   "5247ed94e26abd56": "Restablecer la nomenclatura de ramas al valor predeterminado",
+  "ddf3a898632f1ae2": "Prefijo de marcador",
   "9a835a956650e76e": "Nombres de ramas de los worktrees",
+  "3459872e892c15b3": "Elige cómo se nombran los marcadores de los workspaces nuevos a partir de tu primer mensaje.",
   "74676ac4a7cd9524": "Prefijo de rama",
   "19d337d9daa26d6c": "Por ejemplo, t3 o t3/ produce t3/add-search. Déjalo vacío para no usar prefijo.",
+  "520becd274e2acfa": "Restablecer el prefijo de marcadores al valor predeterminado",
   "d6f4fc131b68cf58": "Restablecer el prefijo de ramas al valor predeterminado",
   "b61b6fd318d4cd4c": "Sin prefijo",
+  "bc7981e855bb22dc": "Instrucciones para nombrar marcadores",
   "ea59a37d51ad7dd7": "Instrucciones para nombrar ramas",
+  "c31c52de3aabd00e": "Se añaden al prompt de nombres. El modelo devuelve el nombre completo del marcador; no se añade prefijo ni sufijo.",
   "a8df2967c0a42400": "Se añaden al prompt de nombres. El modelo devuelve el nombre completo de la rama; no se añade prefijo ni sufijo.",
+  "58699468eeee988f": "Restablecer las instrucciones de nomenclatura de marcadores al valor predeterminado",
   "70f2226cebb3a0b0": "Restablecer las instrucciones de nomenclatura de ramas al valor predeterminado",
   "fbda18083a6279a9": "Mixto. Introduce instrucciones para aplicarlas a todos los destinos seleccionados.",
   "dbbca9164c6ebe4b": "Usa julius/ seguido del ID de la issue y una descripción breve.",
@@ -17984,6 +18309,7 @@
   "53504c3ce6a2d7d3": "Acciones predeterminadas",
   "863dde9b86f04626": "Las heredan todos los proyectos de este entorno, salvo que las sobrescriban.",
   "eafd7a8385a152ce": "Se ejecuta en el checkout o el worktree de cada proyecto, con un atajo opcional.",
+  "8e46b51b1d271d09": "Se ejecuta en esta copia de trabajo o en su workspace, con un atajo opcional.",
   "fc15ae821dce55c3": "Se ejecuta en este checkout o en su worktree, con un atajo opcional.",
   "35d8256c1b3e02ba": "Añadir",
   "ad1f1aefc728e522": "Acciones distintas entre checkouts",
@@ -20339,25 +20665,44 @@
   "658e08b27c9e0eeb": "Última ejecución",
   "4b2f52e1b5de48cb": "Actualiza los entornos seleccionados para usar la limpieza de almacenamiento, o elige una máquina que la admita.",
   "322ac4ef68a717f0": "Varía entre las máquinas seleccionadas",
+  "47a4f995a6d07649": "Actualiza las máquinas seleccionadas para configurar la limpieza de workspaces del proyecto.",
   "5fbcb53641bf6fa4": "Actualiza las máquinas seleccionadas para configurar la limpieza de worktrees del proyecto.",
+  "392aa7454410cd23": "Limpieza automática de workspaces",
   "ad35914203cbbcf8": "Limpieza automática de worktrees",
+  "f715ba8d7be57012": "Conserva los workspaces de este proyecto hasta que los elimines manualmente.",
   "a086e2c3cf2cb8b4": "Conserva los worktrees de este proyecto hasta que los elimines manualmente.",
+  "b45220912843497c": "Usa estas reglas para este proyecto. Se conservan los cambios y los commits sin marcador.",
   "aefb897336d83a00": "Usa estas reglas para este proyecto.",
+  "03ed84c98a2818e2": "Usa la configuración de limpieza de workspaces de cada máquina. Se conservan los cambios y los commits sin marcador.",
   "4b79ca149209a529": "Usa los ajustes de limpieza de worktrees de cada máquina.",
   "7d8ffe2859155d11": "Personalizado",
+  "4d055242a866c8a9": "Eliminar los workspaces de hilos eliminados",
   "152b32038c047f5d": "Eliminar los worktrees de hilos eliminados",
+  "1389e91d3e612e0f": "Quita los workspaces sin usar cuando se eliminan hilos activos o archivados. Se conservan los cambios de la copia de trabajo, los conflictos y los commits no alcanzables desde un marcador o marcador remoto. Los archivos locales siguen la regla de conservación de abajo.",
   "b56e53355a6f79d5": "Quita los worktrees sin uso cuando se eliminan hilos activos o archivados. Se conservan los worktrees con cambios locales.",
+  "90aa3cf8a395c975": "Eliminar los workspaces fusionados",
   "cc60f718e80871cf": "Eliminar los worktrees fusionados",
+  "55d8deeeff8202d8": "Quita los workspaces cuya pull request se ha fusionado y cuyos cambios están incluidos en el marcador predeterminado.",
   "a13c935d29f2427f": "Quita los worktrees cuya pull request se ha fusionado y cuyos commits están incluidos en la rama predeterminada.",
+  "cde31767ff9bfb77": "Eliminar los workspaces inactivos",
   "bea353d916b41c16": "Eliminar los worktrees inactivos",
+  "1d0432ed22d1c90e": "Quita los workspaces cuando sus hilos llevan inactivos este número de días. Se conservan los cambios y el historial del hilo.",
   "637c45d691822ab4": "Quita los worktrees cuando sus hilos llevan inactivos este número de días. Se conservan las ramas y el historial de los hilos.",
+  "a787cc4c2d33dd2b": "Eliminar los workspaces resueltos",
   "7050cd507ede0fab": "Eliminar los worktrees resueltos",
   "9ecd713745bf4623": "Las máquinas sin conexión no recibirán este ajuste",
+  "73ef358bef4493d3": "Quita los workspaces este número de días después de que su hilo se resuelva. Pon 0 días para quitarlos en la próxima limpieza. Se conservan los cambios y el historial del hilo.",
   "3d0e295b86d9e213": "Quita los worktrees este número de días después de que se resuelva su hilo. Pon 0 días para quitarlos en la siguiente limpieza. Se conservan las ramas y el historial de los hilos.",
+  "28c04c625c0cb2ec": "Eliminar los workspaces sin cambios",
   "4b1741f3c194a123": "Eliminar los worktrees sin cambios",
+  "ead0fe3de79404af": "Quita los workspaces sin cambios respecto al marcador predeterminado.",
   "c05ccb338ab7c6a5": "Quita los worktrees sin commits más allá de la rama predeterminada.",
+  "416b1605ceff72e5": "Conservar los workspaces con cambios locales",
+  "d021aa6caf3bc28d": "Cualquier archivo local incluye los archivos ignorados excepto node_modules. Se conservan los archivos sin seguimiento, los conflictos y los cambios no alcanzables desde marcadores o marcadores remotos.",
   "3a8efe91af5691da": "Incluye los archivos ignorados, excepto node_modules.",
+  "bb01977218c775ac": "Elimina los archivos sin seguimiento e ignorados, incluido .env. Se conservan las ediciones con seguimiento, los conflictos y los cambios no alcanzables desde marcadores o marcadores remotos.",
   "57b6da999c6ba69d": "Elimina los archivos sin seguimiento e ignorados, incluido .env.",
+  "35abbd279481fc4c": "Conserva las ediciones y los archivos sin seguimiento. Elimina los archivos ignorados, incluido .env. Se conservan los conflictos y los cambios no alcanzables desde marcadores o marcadores remotos.",
   "1076a32182269155": "Conserva las ediciones y los archivos sin seguimiento. Elimina los archivos ignorados, incluido .env.",
   "574584b1cd0a6a88": "Conservar los worktrees con cambios locales",
   "4c9d23857ae8ff93": "Artefactos y registros",
@@ -21124,10 +21469,13 @@
   ],
   "625f25278bc683ba": "Entorno elegido (no disponible)",
   "e69e34d4f44d4136": "Integrado",
+  "a5cf8c0ae8e3eea9": "Usa el cambio más reciente del marcador remoto rastreado por el marcador base, aunque su nombre sea distinto. Si no, usa el marcador con el mismo nombre en origin, o tu marcador local si falta ese marcador remoto.",
   "cddc988a3dec56bf": "Usa el último commit de la rama remota a la que sigue la rama base, aunque su nombre sea distinto. Si no, usa la rama con el mismo nombre en origin. Usa tu rama local si falta esa rama remota.",
   "16c4d5f3c37666d0": "Restablecer los worktrees nuevos empiezan desde el remoto al valor predeterminado",
+  "7a7e83c2bab68149": "Crear los workspaces nuevos desde el remoto por defecto",
   "d013fecdabd3c75f": "Crear los worktrees nuevos desde el remoto por defecto",
   "f679a90b37c71003": "Creación",
+  "f75948ebb1afa828": "Marcadores",
   "c7dc5fc7033b8b8f": "Ramas",
   "91cc78b8513ee55c": [["domains"], " y ", ["last"]],
   "ef7f1a8e77e6e07d": [
@@ -21280,11 +21628,11 @@
   "b35682794f0edef1": "Conexiones",
   "b9ffed6cd6a28aed": ["Cuentas y token de ", ["label"]],
   "867dca6444e71536": ["Credenciales de ", ["label"]],
-  "02c2801b9dccd002": "cualquier archivos locales cambios sin commit archivos con seguimiento editados ignorados env salida de compilación limpieza",
+  "9c845fe2d0f847b8": "cualquier archivos locales cambios sin commit archivos con seguimiento editados ignorados env salida de compilación limpieza workspace",
   "12c1de79bb31a6e0": "almacenamiento limpieza ejecutar ahora resultados informe eliminados conservados fallidos",
   "97338960aeefa5d8": "Limpieza de worktrees",
-  "28bd74dbcf420b82": "disco almacenamiento eliminar automáticamente eliminados archivados hilos antiguos inactivos fusionados resueltos sin cambios worktrees retención días proyecto heredar desactivado personalizado",
-  "f144f369ccedfeb3": "worktree ubicación carpeta directorio ruta unidad disco externo",
+  "3132380bb70d2da3": "disco almacenamiento eliminar automáticamente eliminados archivados hilos antiguos inactivos fusionados resueltos sin cambios worktrees workspaces retención días proyecto heredar desactivado personalizado",
+  "57d511b98676095b": "worktree workspace ubicación carpeta directorio ruta unidad disco externo",
   "4bd0a9f2670abf4d": "disco almacenamiento eliminar artefactos antiguos del navegador capturas de pantalla registros rotados limpieza retención",
   "86ec9e3898be8799": "Valores predeterminados y anulaciones del proyecto",
   "f16215f14985b810": "modelo espacio de trabajo entornos proyectos herencia checkout",
@@ -21384,7 +21732,7 @@
   "bc2c491bd598d957": "Submódulos",
   "8eebb69fcd317398": "git submódulo init recursivo nivel superior ninguno worktree t3.json",
   "1e665270ce85b8a5": "Iniciar desde el remoto",
-  "67470327cb21eb7f": "worktrees nuevos empiezan remoto origin última rama obtenida local",
+  "d0f8e8191b662731": "nuevos worktrees workspaces iniciar remoto origin más reciente obtenido coincidente rama marcador local",
   "00c6864b8b2efc98": "Añadir proyecto empieza en",
   "c7b97f0636ba5228": "directorio base carpeta explorador ruta inicio",
   "3328b44c964ef58d": "ghq clonar destino host propietario repositorio raíz estructura",
@@ -21447,8 +21795,8 @@
   "8741aa00df2aae1a": "linear jira issues gestor equipo clave api conectar vincular proyecto",
   "c3b53d05717c10dd": "Control de versiones",
   "21eb8942d936fa12": "Intervalo de git fetch",
-  "ae890328c0aa7f00": "automático remoto rama actualizar segundo plano credenciales llaves de seguridad segundos desactivado",
-  "da27e07cec27dd20": "estático semántico prefijo prompt personalizado instrucciones feat fix refactor chore",
+  "dd9198446e72015b": "automático remoto rama marcador actualizar git jujutsu jj segundo plano credenciales seguridad claves segundos desactivado",
+  "b77d0437b53ce655": "estático semántico prefijo prompt personalizado instrucciones feat fix refactor chore marcador workspace jujutsu jj",
   "52956114bc9bcded": "repositorio convenciones conventional commits instrucciones personalizadas mensajes de commit cambio pr pull request merge request títulos descripciones cuerpo estilo prompt escribir el mío",
   "d94420806147a40b": "repositorio pr pull request merge request solicitud de cambios descripción estructura",
   "415cc4ee0699084f": "anular commit generado solicitud de cambios pr títulos descripciones rama marcador",
@@ -21456,7 +21804,7 @@
   "6dcb9d27a381bc78": "pull request pr revisión guiada guía recorrido beta experimental",
   "e8e2f9a0ecbe0493": "pull request pr revisión guiada guía resumen mantenedor",
   "2188f8c4a49df39f": "pull request pr revisión guiada guía preferencias gusto prompt personalizado",
-  "461a015c5a76d153": "comandos scripts configuración ejecutar servidor de desarrollo checkout worktree t3.json importar",
+  "853278529dfe387f": "comandos scripts configuración ejecutar servidor de desarrollo checkout worktree jujutsu jj marcador workspace cambio t3.json importar",
   "fa837fdbe5649031": "carpetas seguidas multi repo espacio de trabajo code-workspace volver a escanear añadir carpeta",
   "56530cce23d87a06": "Icono del entorno",
   "1101a5eddb2993e3": "máquina glifo barra lateral mac mini studio portátil escritorio servidor nube vm",
@@ -21698,7 +22046,9 @@
   "2e39e8c8279662d7": "Reactivar hilo ahora",
   "a8f30f631e2b010e": "Esperando para sincronizar con su entorno",
   "374dac09151d4578": "Pendiente",
+  "0f41162f28bd117f": "Ahora mismo tienes otro marcador en el checkout.",
   "aca5896600bf173e": "Ahora mismo tienes otra rama en el checkout.",
+  "e9f410aac665eada": "El checkout actual difiere de la ref de este hilo.",
   "f3e8ac2b1320c301": [
     "Traspasado desde ",
     {
@@ -23826,8 +24176,21 @@
   "a0a40e4f3b7652dd": ["Entradas del ", ["label"]],
   "6bfbb7478e35f0f6": "diccionario",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" a través de ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " a través de ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "c626556267b04869": "No se envió el dictado. Guarda de forma segura o elimina las claves del borrador original y vuelve a enviarlo.",
@@ -23851,11 +24214,21 @@
     " en la configuración de Control de versiones."
   ],
   "a21254b9f28477f8": ["Cuenta de ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Predeterminada (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Predeterminada (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Predeterminada",
   "9074ac3bf0bf490a": [
     "Este inicio de sesión ya no está activo, así que ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa la cuenta predeterminada."
   ],
   "4e1b110c75783939": "Quitar anulación",

@@ -1,6 +1,15 @@
-import { type VcsStatusResult } from "@t3tools/contracts";
+import { SourceControlProviderKind, type VcsStatusResult } from "@t3tools/contracts";
+import { JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import { describe, expect, it } from "vite-plus/test";
-import { buildMenuItems, getGitActionDisabledReason, resolveQuickAction } from "./gitActions.ts";
+
+import { sourceControlClients } from "../sourceControlClients.ts";
+import {
+  buildMenuItems,
+  getGitActionDisabledReason,
+  resolveDefaultBranchActionDialogCopy,
+  resolveFeatureBranchUnavailableReason,
+  resolveQuickAction,
+} from "./gitActions.ts";
 
 function status(overrides: Partial<VcsStatusResult> = {}): VcsStatusResult {
   return {
@@ -17,6 +26,23 @@ function status(overrides: Partial<VcsStatusResult> = {}): VcsStatusResult {
     ...overrides,
   };
 }
+
+const gitLab = {
+  sourceControlProvider: {
+    kind: SourceControlProviderKind.make("gitlab"),
+    name: "GitLab",
+    baseUrl: "https://gitlab.com",
+  },
+};
+
+const openPr = {
+  number: 7,
+  title: "Feature",
+  url: "https://example.com/pr/7",
+  baseRef: "main",
+  headRef: "feature/test",
+  state: "open" as const,
+};
 
 describe("git action copy", () => {
   it("offers creating a PR after the feature branch has been fully pushed", () => {
@@ -45,7 +71,6 @@ describe("git action copy", () => {
       action: "push",
     });
   });
-
   it("disables push and PR actions when tracking a local branch with no remote", () => {
     const localTracking = status({ hasPrimaryRemote: false, hasUpstream: true, aheadCount: 1 });
     const items = buildMenuItems(localTracking, false, false);
@@ -76,5 +101,91 @@ describe("git action copy", () => {
         false,
       ),
     ).toMatchObject({ kind: "show_hint", disabled: true });
+  });
+
+  it("says PR for a GitHub ref", () => {
+    expect(resolveQuickAction(status({ aheadCount: 1 }), false).label).toBe("Push & create PR");
+    expect(resolveQuickAction(status({ pr: openPr }), false).label).toBe("View PR");
+    const [, , prItem] = buildMenuItems(status(), false);
+    expect(prItem?.label).toBe("Create PR");
+    expect(
+      getGitActionDisabledReason({
+        item: prItem!,
+        gitStatus: status(),
+        isBusy: false,
+        hasOriginRemote: true,
+      }),
+    ).toBe("No local commits to include in a PR.");
+  });
+
+  it("says MR for a GitLab ref", () => {
+    expect(resolveQuickAction(status({ ...gitLab, aheadCount: 1 }), false).label).toBe(
+      "Push & create MR",
+    );
+    expect(
+      resolveQuickAction(status({ ...gitLab, hasWorkingTreeChanges: true }), false).label,
+    ).toBe("Commit, push & MR");
+    expect(resolveQuickAction(status({ ...gitLab, pr: openPr }), false).label).toBe("View MR");
+    const [, , prItem] = buildMenuItems(status(gitLab), false);
+    expect(prItem?.label).toBe("Create MR");
+    expect(
+      getGitActionDisabledReason({
+        item: prItem!,
+        gitStatus: status(gitLab),
+        isBusy: false,
+        hasOriginRemote: true,
+      }),
+    ).toBe("No local commits to include in an MR.");
+  });
+
+  it("names the host's change request in the default-branch dialog", () => {
+    const input = { action: "commit_push_pr", branchName: "main", includesCommit: true } as const;
+    expect(
+      resolveDefaultBranchActionDialogCopy({
+        ...input,
+        terminology: sourceControlClients.get("github").changeRequest,
+      }).title,
+    ).toBe("Commit, push & create PR from default branch?");
+    expect(
+      resolveDefaultBranchActionDialogCopy({
+        ...input,
+        terminology: sourceControlClients.get("gitlab").changeRequest,
+      }).continueLabel,
+    ).toBe("Commit, push & create MR");
+  });
+});
+
+describe("Jujutsu default-ref confirmation", () => {
+  it("permits a feature bookmark for push-only actions with working copy changes", () => {
+    const input = {
+      action: "push",
+      branchName: "main",
+      hasWorkingTreeChanges: true,
+    } as const;
+    expect(resolveFeatureBranchUnavailableReason(input)).not.toBeNull();
+    expect(
+      resolveFeatureBranchUnavailableReason({ ...input, vcsTerminology: JJ_VCS_TERMINOLOGY }),
+    ).toBeNull();
+    expect(
+      resolveFeatureBranchUnavailableReason({
+        ...input,
+        vcsTerminology: JJ_VCS_TERMINOLOGY,
+        hasWorkingTreeChanges: false,
+      }),
+    ).toContain("There are no changes to commit");
+  });
+
+  it.each(["web", "mobile"] as const)("names the bookmark on %s", (surface) => {
+    for (const action of ["push", "create_pr", "commit_push", "commit_push_pr"] as const) {
+      const copy = resolveDefaultBranchActionDialogCopy({
+        action,
+        branchName: "main",
+        includesCommit: action === "commit_push" || action === "commit_push_pr",
+        surface,
+        vcsTerminology: JJ_VCS_TERMINOLOGY,
+      });
+      expect(copy.title).toContain("default bookmark");
+      expect(copy.description).toContain("this bookmark or create a feature bookmark");
+    }
   });
 });

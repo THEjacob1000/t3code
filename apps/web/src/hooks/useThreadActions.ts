@@ -9,6 +9,7 @@ import {
   scopeThreadRef,
   scopedThreadKey,
 } from "@t3tools/client-runtime/environment";
+import { resolveVcsTerminology } from "@t3tools/shared/vcs";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { canSnooze, threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
@@ -23,6 +24,7 @@ import {
 } from "@t3tools/contracts";
 import { resolveWorktreeCleanup } from "@t3tools/shared/projectSettings";
 import * as Cause from "effect/Cause";
+import { readCachedCheckoutStatus } from "./cachedCheckoutStatus";
 import * as Schema from "effect/Schema";
 import { AsyncResult } from "effect/reactivity";
 import { type M, getMessages, useMessages, msg, part, plural } from "gt-react";
@@ -747,14 +749,23 @@ export function useThreadActions() {
     const automaticWorktreeCleanup = environmentSettings
       ? resolveWorktreeCleanup(environmentSettings, thread.projectId).worktreeOnDelete
       : false;
+    const vcsStatus =
+      canDeleteWorktree && orphanedWorktreePath
+        ? readCachedCheckoutStatus(threadRef.environmentId, orphanedWorktreePath)
+        : null;
+    const isJj = resolveVcsTerminology(vcsStatus).workspaceNoun === "workspace";
     if (canDeleteWorktree && localApi && !automaticWorktreeCleanup) {
       const confirmationResult = await settlePromise(() =>
         localApi.dialogs.confirm(
           [
-            m(msg("This thread is the only one linked to this worktree:")),
+            m(
+              isJj
+                ? msg("This thread is the only one linked to this workspace:")
+                : msg("This thread is the only one linked to this worktree:"),
+            ),
             displayWorktreePath ?? orphanedWorktreePath,
             "",
-            m(msg("Delete the worktree too?")),
+            m(isJj ? msg("Delete the workspace too?") : msg("Delete the worktree too?")),
           ].join("\n"),
           { variant: "destructive" },
         ),
@@ -875,7 +886,11 @@ export function useThreadActions() {
       : AsyncResult.failure(
           Cause.fail(
             new EnvironmentAuthorizationError({
-              message: m(msg("This connection can no longer remove worktrees.")),
+              message: m(
+                isJj
+                  ? msg("This connection can no longer remove workspaces.")
+                  : msg("This connection can no longer remove worktrees."),
+              ),
               requiredScope: AuthSourceControlWriteScope,
             }),
           ),
@@ -907,8 +922,12 @@ export function useThreadActions() {
         stackedThreadToast({
           type: "error",
           title: removalFailed
-            ? m(msg("Failed to delete worktree"))
-            : m(msg("Worktree deleted, but Git status refresh failed")),
+            ? m(isJj ? msg("Failed to delete workspace") : msg("Failed to delete worktree"))
+            : m(
+                isJj
+                  ? msg("Workspace deleted, but Jujutsu status refresh failed")
+                  : msg("Worktree deleted, but Git status refresh failed"),
+              ),
           description: removalFailed
             ? m(
                 msg`Could not remove ${{ path: displayWorktreePath ?? orphanedWorktreePath }}. ${{ message }}`,

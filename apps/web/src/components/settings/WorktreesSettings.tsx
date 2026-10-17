@@ -1,3 +1,5 @@
+import { JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
+import { useScopedVcsTerminology } from "./useScopedVcsTerminology";
 import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
 import { useGT } from "gt-react";
 
@@ -16,7 +18,7 @@ import { useSearchableSetting } from "./settingsSearch";
 import { WorktreeCleanupSection, WorktreesDirectoryRow } from "./StorageSettings";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
-function StartFromRemoteRow() {
+function StartFromRemoteRow({ isJj }: { isJj: boolean }) {
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const settings = useScopedSettings();
@@ -26,7 +28,11 @@ function StartFromRemoteRow() {
       serverScoped
       settingKeys={["newWorktreesStartFromOrigin"]}
       {...searchableSetting("start-from-origin")}
-      description={gt`Uses the latest commit of the base branch’s tracked remote branch, even if its name differs. Otherwise uses the same-named branch on origin. Uses your local branch if that remote branch is missing.`}
+      description={
+        isJj
+          ? gt`Uses the latest change from the base bookmark’s tracked remote bookmark, even if its name differs. Otherwise uses the same-named bookmark on origin, or your local bookmark if that remote bookmark is missing.`
+          : gt`Uses the latest commit of the base branch’s tracked remote branch, even if its name differs. Otherwise uses the same-named branch on origin. Uses your local branch if that remote branch is missing.`
+      }
       resetAction={
         settings.newWorktreesStartFromOrigin !==
         DEFAULT_UNIFIED_SETTINGS.newWorktreesStartFromOrigin ? (
@@ -47,7 +53,11 @@ function StartFromRemoteRow() {
           onCheckedChange={(checked) =>
             updateSettings({ newWorktreesStartFromOrigin: Boolean(checked) })
           }
-          aria-label={gt`Start new worktrees from remote by default`}
+          aria-label={
+            isJj
+              ? gt`Start new workspaces from remote by default`
+              : gt`Start new worktrees from remote by default`
+          }
         />
       }
     />
@@ -58,6 +68,8 @@ export function WorktreesSettingsPanel() {
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
   const { scope } = useSettingsScope();
+  const terminology = useScopedVcsTerminology();
+  const isJj = terminology === JJ_VCS_TERMINOLOGY;
   const isProjectScope = scope.kind === "project" || scope.kind === "checkout";
 
   return (
@@ -67,15 +79,15 @@ export function WorktreesSettingsPanel() {
         title={gt({ context: "settings section about creating worktrees" })`Creation`}
       >
         {!isProjectScope && <WorktreesDirectoryRow />}
-        <StartFromRemoteRow />
+        <StartFromRemoteRow isJj={isJj} />
         <AdvancedSettings targetIds={[searchableSetting("worktree-submodules").id]}>
           <WorktreeSubmodulesRow />
         </AdvancedSettings>
       </SettingsSection>
-      <SettingsSection id="worktree-branches" title={gt`Branches`}>
-        <BranchNamingSettings />
+      <SettingsSection id="worktree-branches" title={isJj ? gt`Bookmarks` : gt`Branches`}>
+        <BranchNamingSettings terminology={terminology} />
       </SettingsSection>
-      <WorktreeCleanupSection />
+      <WorktreeCleanupSection terminology={terminology} />
     </SettingsPageContainer>
   );
 }

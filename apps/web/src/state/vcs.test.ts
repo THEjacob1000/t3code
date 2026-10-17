@@ -1,13 +1,20 @@
-import type { VcsStatusResult } from "@t3tools/contracts";
+import { GIT_VCS_TERMINOLOGY, JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
+import { EnvironmentId, type VcsStatusResult } from "@t3tools/contracts";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { chatGitStatusAtom } from "./vcs";
+import { chatGitStatusAtom, useVcsTerminology } from "./vcs";
 
+const state = vi.hoisted(() => ({ status: vi.fn(() => ({})), query: vi.fn(), fullQuery: vi.fn() }));
+
+vi.mock("./query", () => ({
+  useEnvironmentQuerySelector: state.query,
+  useEnvironmentQuery: state.fullQuery,
+}));
 vi.mock("../connection/runtime", () => ({ connectionAtomRuntime: {} }));
 vi.mock("@t3tools/client-runtime/state/vcs", () => ({
   createVcsActionManager: () => ({}),
-  createVcsEnvironmentAtoms: () => ({}),
+  createVcsEnvironmentAtoms: () => ({ status: state.status }),
   createVcsStatusRevalidationAtomFamily: () => () => null,
 }));
 
@@ -63,6 +70,46 @@ describe("chatGitStatusAtom", () => {
     // A new object with the same data, as each remote status refresh sends.
     registry.set(source, status({ ...linked, pr: pr() }));
     expect(notified).toHaveLength(3);
+
+    registry.set(source, status({ ...linked, pr: pr(), vcs: { kind: "jj" } }));
+    expect(notified).toHaveLength(4);
     unsubscribe();
+  });
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  state.query.mockImplementation(
+    (
+      _atom: unknown,
+      select: (result: AsyncResult.AsyncResult<VcsStatusResult, unknown>) => unknown,
+    ) => select(status({ vcs: { kind: "jj" } })),
+  );
+});
+
+describe("passive VCS terminology", () => {
+  it("reads local status through a stable terminology selector", () => {
+    const environmentId = EnvironmentId.make("environment");
+    expect(useVcsTerminology(environmentId, "/repo")).toBe(JJ_VCS_TERMINOLOGY);
+    expect(state.query).toHaveBeenCalledOnce();
+    expect(state.fullQuery).not.toHaveBeenCalled();
+    expect(state.status).toHaveBeenCalledWith({
+      environmentId,
+      input: { cwd: "/repo", includeRemote: false },
+    });
+    const selector = state.query.mock.calls[0]?.[1];
+    useVcsTerminology(environmentId, "/repo");
+    expect(state.query.mock.calls[1]?.[1]).toBe(selector);
+    expect(selector(status({ vcs: { kind: "jj" }, aheadCount: 3 }))).toBe(JJ_VCS_TERMINOLOGY);
+    expect(selector(AsyncResult.initial())).toBe(GIT_VCS_TERMINOLOGY);
+  });
+
+  it.each([
+    [null, "/repo"],
+    [EnvironmentId.make("environment"), null],
+  ])("does not request status for an incomplete target", (environmentId, cwd) => {
+    useVcsTerminology(environmentId, cwd);
+    expect(state.status).not.toHaveBeenCalled();
+    expect(state.query).toHaveBeenCalledWith(null, expect.any(Function));
   });
 });

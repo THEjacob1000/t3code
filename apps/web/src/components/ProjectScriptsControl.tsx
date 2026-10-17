@@ -22,6 +22,7 @@ import { textDirection } from "~/textDirection";
 import { shortcutLabelForCommand } from "~/keybindings";
 import { serverEnvironment } from "~/state/server";
 import { readEnvironmentScope } from "~/state/session";
+import { useVcsTerminology } from "~/state/vcs";
 import {
   EMPTY_PROJECT_SCRIPT_INPUT,
   editorRequestForScript,
@@ -68,6 +69,7 @@ interface ProjectScriptsControlProps {
   presentation?: "toolbar" | "menu";
   onRequestMenuClose?: () => void;
   environmentId: EnvironmentId;
+  workspaceRoot?: string | null;
   scripts: ReadonlyArray<ProjectScript>;
   fileScripts?: ReadonlyArray<T3ProjectFileScript>;
   onActionsMenuOpen?: () => void;
@@ -90,6 +92,7 @@ export default function ProjectScriptsControl({
   presentation = "toolbar",
   onRequestMenuClose,
   environmentId,
+  workspaceRoot = null,
   scripts,
   fileScripts = NO_FILE_SCRIPTS,
   onActionsMenuOpen,
@@ -99,6 +102,7 @@ export default function ProjectScriptsControl({
   onUpdateScript,
   onDeleteScript,
 }: ProjectScriptsControlProps) {
+  const vcsTerminology = useVcsTerminology(environmentId, workspaceRoot);
   const gt = useGT();
   const messages = useMessages();
   const isPanel = displayMode === "panel";
@@ -516,6 +520,7 @@ export default function ProjectScriptsControl({
 
       <ProjectScriptEditorDialog
         environmentId={environmentId}
+        workspaceNoun={vcsTerminology.workspaceNoun}
         request={editorRequest}
         scripts={scripts}
         onSubmit={submitScript}

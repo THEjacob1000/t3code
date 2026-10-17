@@ -6,6 +6,8 @@ import {
 } from "@t3tools/client-runtime/thread-pull-requests";
 import type { ThreadPullRequestLink, VcsStatusResult } from "@t3tools/contracts";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
+import { resolveVcsTerminology, resolveVcsUnsupportedReason } from "@t3tools/shared/vcs";
+import type { GitQuickAction } from "@t3tools/client-runtime/state/vcs";
 import { mSource, msg, part, plural } from "gt-react-native";
 
 import type { AppSymbolName, SFSymbol } from "../../components/ui/AppSymbol";
@@ -140,4 +142,67 @@ export function compactMenuStatus(
   }
 
   return parts.join(" · ");
+}
+
+/**
+ * The git menu's VCS nouns and gating. An unsupported repository disables every action and
+ * shows its reason in place of the status line.
+ */
+export function resolveThreadGitVcsMenu(
+  gitStatus: VcsStatusResult | null,
+  context: {
+    readonly hasThread: boolean;
+    readonly isRepo: boolean;
+    readonly repositoriesOnly: boolean;
+    readonly tracksRepositories: boolean;
+  },
+  resolve: MessageResolver = mSource,
+) {
+  const usesBookmarks = resolveVcsTerminology(gitStatus).refNoun === "bookmark";
+  const unsupportedReason = resolveVcsUnsupportedReason(gitStatus);
+  const actionsSupported = unsupportedReason === null;
+  const afterFirstMessage = resolve(msg("Available after the first message"));
+  const unavailableQuickAction: GitQuickAction | null =
+    unsupportedReason === null
+      ? null
+      : {
+          label: usesBookmarks
+            ? resolve(msg("Jujutsu unavailable"))
+            : resolve(msg("Git unavailable")),
+          disabled: true,
+          kind: "show_hint",
+          hint: unsupportedReason,
+        };
+  return {
+    usesBookmarks,
+    unsupportedReason,
+    actionsSupported,
+    unavailableQuickAction,
+    title: usesBookmarks ? resolve(msg("Jujutsu controls")) : resolve(msg("Git controls")),
+    review: {
+      disabled:
+        !actionsSupported || !(context.isRepo || context.repositoriesOnly) || !context.hasThread,
+      subtitle: !context.hasThread
+        ? afterFirstMessage
+        : context.repositoriesOnly
+          ? resolve(msg("Turn diffs"))
+          : usesBookmarks
+            ? resolve(msg("Turn diffs and workspace changes"))
+            : resolve(msg("Turn diffs and worktree changes")),
+    },
+    more: {
+      disabled: !actionsSupported || !context.hasThread,
+      subtitle: !context.hasThread
+        ? afterFirstMessage
+        : context.repositoriesOnly
+          ? resolve(msg("Repositories"))
+          : context.tracksRepositories
+            ? usesBookmarks
+              ? resolve(msg("Commit, bookmarks, repositories"))
+              : resolve(msg("Commit, branches, repositories"))
+            : usesBookmarks
+              ? resolve(msg("Commit, files, bookmarks"))
+              : resolve(msg("Commit, files, branches")),
+    },
+  };
 }

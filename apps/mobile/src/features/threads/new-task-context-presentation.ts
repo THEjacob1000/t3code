@@ -7,6 +7,8 @@ import { mSource, msg, select, part } from "gt-react-native";
 import type { MessageResolver } from "../../i18n/messages";
 import type { ComposerDraftWorkspaceSelection } from "../../state/use-composer-drafts";
 
+import { GIT_VCS_TERMINOLOGY, type VcsTerminology } from "@t3tools/shared/vcs";
+
 type WorkspaceMode = "local" | "worktree";
 
 export function resolveNewTaskWorkspaceSelection(input: {
@@ -35,9 +37,16 @@ export function resolveNewTaskWorkspaceLabel(
   input: {
     readonly workspaceMode: WorkspaceMode;
     readonly worktreePath: string | null;
+    readonly terminology?: VcsTerminology;
   },
   resolve: MessageResolver = mSource,
 ): string {
+  if ((input.terminology ?? GIT_VCS_TERMINOLOGY).workspaceNoun === "workspace") {
+    if (input.workspaceMode === "worktree") return resolve(msg("New workspace"));
+    return input.worktreePath
+      ? resolve(msg("Current workspace"))
+      : resolve(msg("Current working copy"));
+  }
   if (input.workspaceMode === "worktree") {
     return resolve(msg("New worktree"));
   }
@@ -97,6 +106,7 @@ export function resolveNewTaskBranchLabel(
     readonly startFromOrigin: boolean;
     readonly workspaceMode: WorkspaceMode;
     readonly pullRequestReference?: string;
+    readonly terminology?: VcsTerminology;
   },
   resolve: MessageResolver = mSource,
 ): string {
@@ -115,7 +125,9 @@ export function resolveNewTaskBranchLabel(
       );
   }
   if (!input.branchName) {
-    return resolve(msg("Choose branch"));
+    return resolve(
+      input.terminology?.refNoun === "bookmark" ? msg("Choose bookmark") : msg("Choose branch"),
+    );
   }
 
   if (input.workspaceMode === "local") {

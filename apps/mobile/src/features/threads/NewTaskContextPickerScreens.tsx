@@ -5,7 +5,10 @@ import * as Dialog from "../../components/ui/Dialog";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { SelectionRow } from "../../components/ui/SelectionRow";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { shouldCheckoutNewTaskBranch } from "./new-task-context-presentation";
+import {
+  resolveNewTaskBranchWorktreePath,
+  shouldCheckoutNewTaskBranch,
+} from "./new-task-context-presentation";
 import type { VcsRef } from "@t3tools/client-runtime/state/vcs";
 import {
   AuthSourceControlWriteScope,
@@ -35,11 +38,12 @@ import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { cn } from "../../lib/cn";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { vcsEnvironment } from "../../state/vcs";
+
 import { useRefreshBranchesOnFocus } from "./use-refresh-branches-on-focus";
 import { useSearchToolbarInset } from "../../components/ui/useBarInset";
 import type { AppBarSearch } from "../../components/ui/AppBar";
 import { branchBadgeLabel, useNewTaskFlow } from "./new-task-flow-provider";
+import { useVcsActionSupport, useVcsTerminology, vcsEnvironment } from "../../state/vcs";
 import { checkoutNewTaskBranch } from "./checkout-new-task-branch";
 import { filterNewTaskBranches } from "./new-task-context-presentation";
 import { useDebouncedValue, usePaginatedBranches } from "../../state/queries";
@@ -170,6 +174,7 @@ function ToggleRow(props: {
   readonly title: string;
   readonly value: boolean;
   readonly onValueChange: (value: boolean) => void;
+  readonly disabled?: boolean;
 }) {
   return (
     <View className="min-h-14 flex-row items-center gap-3 bg-grouped-card px-4 py-3">
@@ -184,6 +189,7 @@ function ToggleRow(props: {
       </Text>
       <ThemedSwitch
         accessibilityLabel={props.title}
+        disabled={props.disabled}
         onValueChange={props.onValueChange}
         value={props.value}
       />
@@ -308,7 +314,21 @@ export function NewTaskBranchPickerRouteScreen() {
     branchState.refresh();
   };
 
+  const usesBookmarks = flow.vcsTerminology.refNoun === "bookmark";
   const selectBranch = async (branch: VcsRef) => {
+    const project = flow.selectedProject;
+    if (
+      !project ||
+      !flow.canUseVcsActions(
+        resolveNewTaskBranchWorktreePath({
+          workspaceMode: flow.workspaceMode,
+          projectCwd: project.workspaceRoot,
+          branchWorktreePath: branch.worktreePath,
+        }),
+      )
+    ) {
+      return;
+    }
     const needsCheckout = shouldCheckoutNewTaskBranch({
       branchIsCurrent: branch.current,
       branchWorktreePath: branch.worktreePath,
@@ -320,11 +340,6 @@ export function NewTaskBranchPickerRouteScreen() {
     selectingBranchNameRef.current = branch.name;
     void Haptics.selectionAsync();
 
-    const project = flow.selectedProject;
-    if (!project) {
-      selectingBranchNameRef.current = null;
-      return;
-    }
     setSwitchingBranchName(branch.name);
     // The guard belongs to this checkout: back actions are refused while it is
     // in flight, and our own goBack runs after it is lifted.
@@ -344,8 +359,11 @@ export function NewTaskBranchPickerRouteScreen() {
       if (navigation.isFocused() && !isAtomCommandInterrupted(result)) {
         const error = squashAtomCommandFailure(result);
         Dialog.alert(
-          gt`Could not switch branch`,
-          errorDisplayMessage(error, m) ?? gt`The branch could not be checked out.`,
+          usesBookmarks ? gt`Could not switch bookmark` : gt`Could not switch branch`,
+          errorDisplayMessage(error, m) ??
+            (usesBookmarks
+              ? gt`The bookmark could not be switched.`
+              : gt`The branch could not be checked out.`),
         );
       }
       return;
@@ -363,7 +381,15 @@ export function NewTaskBranchPickerRouteScreen() {
 
   return (
     <BranchPickerScreen
-      title={flow.workspaceMode === "worktree" ? gt`Base branch` : gt`Branch`}
+      title={
+        flow.workspaceMode === "worktree"
+          ? usesBookmarks
+            ? gt`Base bookmark`
+            : gt`Base branch`
+          : usesBookmarks
+            ? gt`Bookmark`
+            : gt`Branch`
+      }
       project={flow.selectedProject}
       branches={filterNewTaskBranches(branchState.refs, branchQuery)}
       selectedBranchName={
@@ -380,7 +406,7 @@ export function NewTaskBranchPickerRouteScreen() {
       hasMore={branchState.data?.nextCursor !== null && branchState.data?.nextCursor !== undefined}
       onRefresh={refreshBranches}
       onLoadMore={branchState.loadNext}
-      selectionDisabled={switchingBranchName !== null}
+      selectionDisabled={switchingBranchName !== null || !flow.vcsActionsSupported}
       onSelect={selectBranch}
       worktree={
         flow.workspaceMode === "worktree"
@@ -517,11 +543,20 @@ export function BranchPickerScreen(props: {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   useRefreshBranchesOnFocus(props.project?.environmentId, props.project?.workspaceRoot);
+  const vcsTerminology = useVcsTerminology(
+    props.project?.environmentId ?? null,
+    props.project?.workspaceRoot ?? null,
+  );
+  const vcsActionSupport = useVcsActionSupport(
+    props.project?.environmentId ?? null,
+    props.project?.workspaceRoot ?? null,
+  );
+  const usesBookmarks = vcsTerminology.refNoun === "bookmark";
   const search: AppBarSearch = {
     value: props.query,
     onChangeText: props.onQueryChange,
-    placeholder: gt`Find a branch`,
-    clearAccessibilityLabel: gt`Clear branch search`,
+    placeholder: usesBookmarks ? gt`Find a bookmark` : gt`Find a branch`,
+    clearAccessibilityLabel: usesBookmarks ? gt`Clear bookmark search` : gt`Clear branch search`,
     mode: "inline",
     compactToolbar: true,
   };
@@ -544,12 +579,17 @@ export function BranchPickerScreen(props: {
   const renderBranch = ({ item, index }: { readonly item: VcsRef; readonly index: number }) => (
     <SelectionRow
       icon="arrow.triangle.branch"
-      disabled={props.selectionDisabled ?? false}
+      disabled={Boolean(props.selectionDisabled) || !vcsActionSupport.supported}
       isFirst={index === 0}
       isLast={index === props.branches.length - 1}
-      onPress={() => props.onSelect(item)}
+      onPress={() => {
+        if (!props.selectionDisabled && vcsActionSupport.canUseVcsActions()) props.onSelect(item);
+      }}
       selected={selectedBranchName === item.name}
-      subtitle={branchBadgeLabel({ branch: item, project: props.project }, m)?.toUpperCase()}
+      subtitle={branchBadgeLabel(
+        { branch: item, project: props.project, terminology: vcsTerminology },
+        m,
+      )?.toUpperCase()}
       title={item.name}
     />
   );
@@ -562,6 +602,7 @@ export function BranchPickerScreen(props: {
       )}
     >
       <ToggleRow
+        disabled={props.selectionDisabled || !vcsActionSupport.supported}
         onValueChange={props.worktree.onChangeStartFromOrigin}
         title={gt`Start from remote`}
         value={props.worktree.startFromOrigin}
@@ -588,12 +629,18 @@ export function BranchPickerScreen(props: {
           {props.loading ? <AppActivityIndicator /> : null}
           <Text className="text-center text-sm text-foreground-muted">
             {props.loading
-              ? gt`Loading branches…`
+              ? usesBookmarks
+                ? gt`Loading bookmarks…`
+                : gt`Loading branches…`
               : props.error
                 ? props.error
                 : props.query
-                  ? gt`No matching branches`
-                  : gt`No branches available`}
+                  ? usesBookmarks
+                    ? gt`No matching bookmarks`
+                    : gt`No matching branches`
+                  : usesBookmarks
+                    ? gt`No bookmarks available`
+                    : gt`No branches available`}
           </Text>
           {!props.loading && props.error ? (
             <View className="self-center">
@@ -640,7 +687,14 @@ export function BranchPickerScreen(props: {
         onBack={() => navigation.goBack()}
         search={search}
       />
-      <ScreenContent avoidsKeyboard>{branchContent}</ScreenContent>
+      <ScreenContent avoidsKeyboard>
+        {vcsActionSupport.unsupportedReason !== null ? (
+          <Text accessibilityRole="alert" className="px-4 py-2 text-sm text-foreground-muted">
+            {vcsActionSupport.unsupportedReason}
+          </Text>
+        ) : null}
+        {branchContent}
+      </ScreenContent>
     </View>
   );
 }

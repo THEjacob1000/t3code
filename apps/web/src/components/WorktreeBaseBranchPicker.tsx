@@ -1,3 +1,4 @@
+import { JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import { trimAsciiWhitespace, type EnvironmentId } from "@t3tools/contracts";
 import type { AsyncResult } from "effect/reactivity";
 import { useGT, useMessages, plural, part } from "gt-react";
@@ -7,7 +8,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { usePaginatedBranches } from "../state/queries";
 import { useEnvironmentQuery, useEnvironmentQuerySelector } from "../state/query";
 import { useAtomCommand } from "../state/use-atom-command";
-import { vcsEnvironment } from "../state/vcs";
+import { selectVcsActionsSupported, selectVcsTerminology, vcsEnvironment } from "../state/vcs";
 import { BranchPicker, BranchPickerRefItem } from "./BranchPicker";
 import {
   resolveBranchTriggerLabel,
@@ -44,7 +45,15 @@ export function WorktreeBaseBranchPicker({
   const messages = useMessages();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  if (disabled && open) {
+  const status =
+    cwd !== null
+      ? vcsEnvironment.status({ environmentId, input: { cwd, includeRemote: false } })
+      : null;
+  const terminology = useEnvironmentQuerySelector(status, selectVcsTerminology);
+  const isJj = terminology === JJ_VCS_TERMINOLOGY;
+  const vcsActionsSupported = useEnvironmentQuerySelector(status, selectVcsActionsSupported);
+  const canOpen = !disabled && cwd !== null && vcsActionsSupported;
+  if (!canOpen && open) {
     setOpen(false);
     setQuery("");
   }
@@ -53,7 +62,7 @@ export function WorktreeBaseBranchPicker({
   });
   // Status events carry the refs revision, so a fetch while the menu is open reloads its refs.
   const statusReady = useEnvironmentQuerySelector(
-    open && cwd !== null ? vcsEnvironment.status({ environmentId, input: { cwd } }) : null,
+    open && canOpen ? status : null,
     hasStatusSnapshot,
   );
   const reconcileRefs = useEffectEvent(() => {
@@ -66,7 +75,7 @@ export function WorktreeBaseBranchPicker({
   const branches = usePaginatedBranches(
     {
       environmentId,
-      cwd: open ? cwd : null,
+      cwd: open && canOpen ? cwd : null,
       query: sanitizeNewRefName(query),
     },
     messages,
@@ -75,7 +84,7 @@ export function WorktreeBaseBranchPicker({
     ? branches.refs.find((branch) => branch.name === value)
     : undefined;
   const selectedRefQuery = useEnvironmentQuery(
-    cwd && value && startFromOrigin && listedSelectedRef === undefined
+    vcsActionsSupported && cwd && value && startFromOrigin && listedSelectedRef === undefined
       ? vcsEnvironment.listRefs({
           environmentId,
           input: { cwd, query: value, limit: 10 },
@@ -93,6 +102,7 @@ export function WorktreeBaseBranchPicker({
       startFromOrigin,
     },
     messages,
+    terminology,
   );
   const branchByName = new Map(branches.refs.map((branch) => [branch.name, branch]));
   const items = [...branchByName.keys()];
@@ -111,28 +121,33 @@ export function WorktreeBaseBranchPicker({
   const statusText =
     branches.error ??
     (hasNextPage
-      ? gt`${plural(
-          { total },
-          {
-            one: part`Showing ${{ shown }} of ${{ total }} refs`,
-            other: part`Showing ${{ shown }} of ${{ total }} refs`,
-          },
-        )}`
+      ? isJj
+        ? gt`Showing ${{ shown }} of ${{ total }} bookmarks`
+        : gt`${plural(
+            { total },
+            {
+              one: part`Showing ${{ shown }} of ${{ total }} refs`,
+              other: part`Showing ${{ shown }} of ${{ total }} refs`,
+            },
+          )}`
       : null);
   const handleOpenChange = (next: boolean) => {
+    if (next && !canOpen) return;
     setOpen(next);
     if (!next) setQuery("");
   };
   return (
     <BranchPicker
+      terminology={terminology}
       items={items}
       filteredItems={filteredItems}
       value={value || null}
       query={query}
       onQueryChange={setQuery}
-      open={open}
+      open={open && canOpen}
       onOpenChange={handleOpenChange}
       onSelectItem={(name) => {
+        if (!canOpen) return;
         onValueChange(name);
         handleOpenChange(false);
       }}
@@ -147,10 +162,12 @@ export function WorktreeBaseBranchPicker({
         const branch = branchByName.get(name);
         return branch ? (
           <BranchPickerRefItem
+            terminology={terminology}
             branch={branch}
             projectCwd={cwd}
             index={index}
             onClick={() => {
+              if (!canOpen) return;
               onValueChange(branch.name);
               handleOpenChange(false);
             }}
@@ -160,7 +177,7 @@ export function WorktreeBaseBranchPicker({
     >
       <ComboboxTrigger
         id={id}
-        disabled={disabled || !cwd}
+        disabled={!canOpen}
         render={<Button variant="outline" size="sm" />}
         className="w-full justify-between "
       >

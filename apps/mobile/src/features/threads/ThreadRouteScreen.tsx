@@ -58,6 +58,7 @@ import { useEnvironmentShellReadiness, useShellRemovedThread } from "../../state
 import { restoredNewTaskDraftKey } from "../../state/new-task-draft-key";
 import { clearPendingThreadCreationOutcome } from "../../state/pending-thread-creation";
 import { recoverFailedThreadDraft } from "../../state/recover-failed-thread-draft";
+import { resolveVcsUnsupportedReason } from "@t3tools/shared/vcs";
 import { useEnvironmentQuery } from "../../state/query";
 import { dismissGitActionResult, useGitActionProgress } from "../../state/use-vcs-action-state";
 import { vcsEnvironment } from "../../state/vcs";
@@ -1683,6 +1684,7 @@ function ThreadRouteContent(
           worktreeSetup
             ? {
                 snapshot: worktreeSetup,
+                unsupportedReason: resolveVcsUnsupportedReason(gitStatus.data),
                 turnStarted: setupTurnStartedAt !== null,
                 onCancel: () => void handleCancelWorktreeSetup(),
                 onWorkLocally: setupMessage && selectedThreadProject ? handleWorkLocally : null,

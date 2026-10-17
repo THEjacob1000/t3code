@@ -5,6 +5,7 @@ import type {
   ScopedThreadRef,
   ThreadId,
 } from "@t3tools/contracts";
+import type { VcsTerminology } from "@t3tools/shared/vcs";
 import { rewindFileRestore } from "@t3tools/client-runtime/state/thread-repositories";
 import { useAtomValue } from "@effect/atom-react";
 import { T, Var } from "gt-react";
@@ -78,6 +79,7 @@ export function PullRequestThreadDialogHost(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly cwd: string | null;
+  readonly vcsActionsSupported: boolean;
   readonly onPrepared: (input: {
     branch: string;
     worktreePath: string | null;
@@ -85,7 +87,7 @@ export function PullRequestThreadDialogHost(props: {
   }) => Promise<void> | void;
 }) {
   const state = useThreadOverlay(pullRequestThreadDialogAtom, props.threadKey);
-  if (state === null) return null;
+  if (state === null || !props.vcsActionsSupported) return null;
   // A checkout can finish after its dialog was replaced or its route left; ignore it then.
   const isCurrent = () => appAtomRegistry.get(pullRequestThreadDialogAtom)?.value === state;
   return (
@@ -154,6 +156,7 @@ export function BranchRestoreConfirmHost(props: {
   readonly threadKey: string | null;
   readonly threadBranch: string;
   readonly canWriteSourceControl: boolean;
+  readonly terminology: VcsTerminology;
   readonly onConfirm: () => void;
 }) {
   const open = useThreadOverlay(branchRestoreConfirmAtom, props.threadKey) !== null;
@@ -176,10 +179,18 @@ export function BranchRestoreConfirmHost(props: {
             </T>
           </AlertDialogTitle>
           <AlertDialogDescription>
-            <T>
-              You have uncommitted changes. They'll carry over to the other branch, or block the
-              switch if they conflict.
-            </T>
+            {props.terminology.refNoun === "bookmark" ? (
+              <T>
+                You have working copy changes. They'll stay in the current change when you switch
+                bookmarks. The switch may be refused if it would leave that change without a
+                bookmark.
+              </T>
+            ) : (
+              <T>
+                You have uncommitted changes. They'll carry over to the other branch, or block the
+                switch if they conflict.
+              </T>
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -194,7 +205,11 @@ export function BranchRestoreConfirmHost(props: {
               props.onConfirm();
             }}
           >
-            <T>Switch branch</T>
+            {props.terminology.refNoun === "bookmark" ? (
+              <T>Switch bookmark</T>
+            ) : (
+              <T>Switch branch</T>
+            )}
           </Button>
         </AlertDialogFooter>
       </AlertDialogPopup>
@@ -214,6 +229,7 @@ export function openRevertConfirm(threadKey: string, pending: PendingRevert): vo
 }
 
 export function RevertConfirmHost(props: {
+  readonly vcsActionsSupported: boolean;
   readonly threadKey: string;
   readonly environmentId: EnvironmentId;
   /** The thread's worktree, which may be a task folder. */
@@ -239,7 +255,9 @@ export function RevertConfirmHost(props: {
   );
   const fileRestore =
     // The server refuses file restore outside an isolated worktree.
-    props.projection === null || props.worktreePath === null
+    (!props.vcsActionsSupported && taskFolderQuery.data?.taskFolder == null) ||
+    props.projection === null ||
+    props.worktreePath === null
       ? null
       : rewindFileRestore({
           projection: props.projection,

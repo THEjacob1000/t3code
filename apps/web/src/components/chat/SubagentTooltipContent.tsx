@@ -6,6 +6,7 @@ import type {
   ProviderDriverKind,
   ProviderInstanceId,
   OrchestrationV2Subagent,
+  EnvironmentId,
 } from "@t3tools/contracts";
 import {
   resolveSubagentMetadata,
@@ -15,7 +16,7 @@ import { formatSelectedEffort } from "@t3tools/client-runtime/state/thread-execu
 import { resolveSelectableModel } from "@t3tools/shared/model";
 import { getTraitsSpeedDisplay, TraitsSpeedIcon } from "./TraitsSpeed";
 import { useGT, useMessages } from "gt-react";
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import {
   BotIcon,
   CheckIcon,
@@ -30,8 +31,10 @@ import { MiddleTruncate } from "../ui/middle-truncate";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { cn } from "~/lib/utils";
 import { deriveProviderInstanceEntries, shouldShowInstanceBadge } from "../../providerInstances";
+import { useVcsTerminology, VcsTerminologyContext } from "../../state/vcs";
 
 export function SubagentTooltipContent(props: {
+  environmentId?: EnvironmentId | undefined;
   title: string;
   model: string | null;
   providerInstanceId: ProviderInstanceId;
@@ -56,15 +59,22 @@ export function SubagentTooltipContent(props: {
   const childSelection =
     props.modelSelection ??
     (props.origin === "app_owned" ? props.childThread?.modelSelection : undefined);
+  const inheritedTerminology = use(VcsTerminologyContext);
+  const childProjectChanged =
+    props.childProject !== undefined && props.childProject.id !== props.parentThread?.projectId;
+  const childTerminology = useVcsTerminology(
+    props.environmentId ?? null,
+    childProjectChanged
+      ? (props.childThread?.worktreePath ?? props.childProject?.workspaceRoot ?? null)
+      : null,
+  );
+  const terminology =
+    childProjectChanged && props.environmentId ? childTerminology : inheritedTerminology;
   const {
     modelLabel,
     modelSlug,
     workspace: metadata,
-  } = resolveSubagentMetadata({ ...props, modelSelection: childSelection }, messages);
-  const hasProjectRow =
-    props.parentThread !== undefined &&
-    props.childProject !== undefined &&
-    props.childProject.id !== props.parentThread.projectId;
+  } = resolveSubagentMetadata({ ...props, modelSelection: childSelection, terminology }, messages);
   const preview = subagentCardPreview(props);
   const providerModel = props.provider?.models.find((candidate) => candidate.slug === modelSlug);
   const childModel = props.provider
@@ -197,11 +207,10 @@ export function SubagentTooltipContent(props: {
         </span>
         {props.elapsed}
       </div>
-      {metadata.map(({ label, value }, index) => {
-        const Icon =
-          props.childThread?.branch && !(hasProjectRow && index === 0) ? GitBranchIcon : FolderIcon;
+      {metadata.map(({ kind, label, value }) => {
+        const Icon = kind === "ref" ? GitBranchIcon : FolderIcon;
         return (
-          <div key={label} className="flex min-w-0 items-center gap-2">
+          <div key={kind} className="flex min-w-0 items-center gap-2">
             <Icon aria-hidden className="size-3 shrink-0" />
             <span className="sr-only">{label}</span>
             <MiddleTruncate value={value} className="flex" showTitle={false} />

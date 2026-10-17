@@ -3,6 +3,7 @@ import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 
 import { AssetCreateUrlResult, AttachmentCreateUploadUrlResult } from "./assets.ts";
+import { VcsStatusStreamEvent } from "./git.ts";
 import { ORCHESTRATION_V2_WS_METHODS } from "./orchestrationV2.ts";
 import { WS_METHODS, WsRpcGroup } from "./rpc.ts";
 
@@ -78,5 +79,30 @@ describe("WebSocket RPC contracts", () => {
 
     expect(Exit.isSuccess(decode({ ...request, path: null }))).toBe(true);
     expect(Exit.isFailure(decode({ ...request, path: "/repo/.git/hooks" }))).toBe(true);
+  });
+});
+
+describe("VCS status stream", () => {
+  it.each([
+    undefined,
+    { kind: "jj" },
+    { kind: "jj", unsupportedReason: "Not a colocated repository." },
+    { kind: "git", notice: "Using Git." },
+  ] as const)("preserves VCS detection across the wire: %j", (vcs) => {
+    const codec = Schema.toCodecJson(VcsStatusStreamEvent);
+    const snapshot = {
+      _tag: "snapshot",
+      local: {
+        isRepo: true,
+        hasPrimaryRemote: false,
+        isDefaultRef: false,
+        refName: null,
+        hasWorkingTreeChanges: false,
+        workingTree: { files: [], insertions: 0, deletions: 0 },
+        ...(vcs ? { vcs } : {}),
+      },
+      remote: null,
+    } as const satisfies VcsStatusStreamEvent;
+    expect(Schema.decodeSync(codec)(Schema.encodeSync(codec)(snapshot))).toEqual(snapshot);
   });
 });

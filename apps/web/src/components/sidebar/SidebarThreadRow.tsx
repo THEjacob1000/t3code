@@ -1,6 +1,7 @@
 import { formatModelSlugName } from "@t3tools/shared/model";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
+import { readCachedCheckoutStatus } from "../../hooks/cachedCheckoutStatus";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
 import { ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
@@ -357,6 +358,11 @@ function SidebarThreadTooltip({
 }) {
   const driverKind = providerEntry?.driverKind ?? null;
   const worktreePath = thread.worktreePath?.trim();
+  const checkoutPath = worktreePath || project?.workspaceRoot;
+  const checkoutStatus =
+    branchMismatch && checkoutPath
+      ? readCachedCheckoutStatus(thread.environmentId, checkoutPath)
+      : null;
   const previousProviderNames = thread.providerInstanceHistory
     .filter((instanceId) => instanceId !== modelInstanceId)
     .map((instanceId) => providerEntryByInstanceId.get(instanceId)?.displayName ?? instanceId);
@@ -428,7 +434,13 @@ function SidebarThreadTooltip({
           <div className="flex min-w-0 items-start gap-2 text-warning">
             <CircleAlertIcon aria-hidden className="mt-0.5 size-3 shrink-0 stroke-current" />
             <div className="min-w-0 flex-1 wrap-break-word">
-              <T>You're currently checked out on another branch.</T>
+              {checkoutStatus?.vcs?.kind === "jj" ? (
+                <T>You're currently checked out on another bookmark.</T>
+              ) : checkoutStatus ? (
+                <T>You're currently checked out on another branch.</T>
+              ) : (
+                <T>The current checkout differs from this thread’s ref.</T>
+              )}
             </div>
           </div>
         ) : null}

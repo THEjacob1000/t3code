@@ -1,7 +1,8 @@
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { trimMessageText } from "@t3tools/shared/model";
 import { changeRequestTermKind } from "../lib/changeRequestTerm";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { errorDisplayMessage, gitCommandErrorDetail } from "@t3tools/client-runtime/errors";
+import { readVcsUnsupportedReason } from "./vcs";
 import * as Dialog from "../components/ui/Dialog";
 import {
   type EnvironmentProject,
@@ -759,7 +760,10 @@ function reportCommandFailure(
   });
   return {
     action,
-    message: errorDisplayMessage(error, m) ?? m(msg("The message could not be sent.")),
+    message:
+      gitCommandErrorDetail(error) ??
+      errorDisplayMessage(error, m) ??
+      m(msg("The message could not be sent.")),
   };
 }
 
@@ -1173,6 +1177,17 @@ export function createThreadOutboxDelivery(): {
       currentConfig.providers,
     );
     if (!hasAccess()) return;
+    const workspaceUnsupportedReason = (worktreePath: string | null) =>
+      creation.workspaceMode === "worktree" || creation.pullRequestReference
+        ? (readVcsUnsupportedReason(queuedMessage.environmentId, projectCwd) ??
+          (worktreePath
+            ? readVcsUnsupportedReason(queuedMessage.environmentId, worktreePath)
+            : null))
+        : null;
+    const unsupportedReason = workspaceUnsupportedReason(creation.worktreePath);
+    if (unsupportedReason !== null) {
+      return yield* restoreQueuedMessage(persistedMessage, unsupportedReason);
+    }
     let workspace = creation;
     const launched = launchedCreations.get(persistedMessage.messageId);
     if (launched?.revision === deliveryRevision) {
@@ -1223,6 +1238,10 @@ export function createThreadOutboxDelivery(): {
         worktreePath: checkout.value.worktreePath,
         startFromOrigin: false,
       };
+    }
+    const resolvedWorkspaceUnsupportedReason = workspaceUnsupportedReason(workspace.worktreePath);
+    if (resolvedWorkspaceUnsupportedReason !== null) {
+      return yield* restoreQueuedMessage(persistedMessage, resolvedWorkspaceUnsupportedReason);
     }
     launchedCreations.set(persistedMessage.messageId, { revision: deliveryRevision, workspace });
     const deliveryResult = yield* deliveryCommand(threadEnvironment.startTurn, {

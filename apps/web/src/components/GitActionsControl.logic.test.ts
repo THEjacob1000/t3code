@@ -1,3 +1,4 @@
+import { JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import { type VcsStatusResult } from "@t3tools/contracts";
 import { resolveAutoFeatureBranchName } from "@t3tools/shared/git";
 import { assert, describe, it } from "vite-plus/test";
@@ -5,6 +6,7 @@ import {
   buildMenuItems,
   requiresDefaultBranchConfirmation,
   resolveChangesTotals,
+  resolveDefaultBranchActionDialogCopy,
   resolveLiveThreadBranchUpdate,
   resolveQuickAction,
   getMenuActionDisabledReason,
@@ -246,5 +248,33 @@ describe("resolveChangesTotals", () => {
       ),
       { insertions: 7, deletions: 2, baseRef: null, breakdown: null },
     );
+  });
+});
+
+describe("Jujutsu source control actions", () => {
+  it("reports a missing bookmark without blocking local commits", () => {
+    const jj = status({ refName: null, hasWorkingTreeChanges: true, vcs: { kind: "jj" } });
+    assert.equal(buildMenuItems(jj, false).find((item) => item.id === "commit")?.disabled, false);
+    assert.equal(pushDisabledReason(jj), "No bookmark here: create one before pushing.");
+  });
+
+  it("blocks source control actions for an unsupported repository", () => {
+    const reason = "Jujutsu is unavailable.";
+    const jj = status({
+      hasWorkingTreeChanges: true,
+      vcs: { kind: "jj", unsupportedReason: reason },
+    });
+    assert.isTrue(buildMenuItems(jj, false).every((item) => item.disabled));
+    assert.deepInclude(resolveQuickAction(jj, false), { disabled: true, hint: reason });
+  });
+
+  it("uses the bookmark when confirming a push to the default ref", () => {
+    const copy = resolveDefaultBranchActionDialogCopy({
+      action: "push",
+      branchName: "main",
+      includesCommit: false,
+      vcsTerminology: JJ_VCS_TERMINOLOGY,
+    });
+    assert.equal(copy.title, "Push to default bookmark?");
   });
 });

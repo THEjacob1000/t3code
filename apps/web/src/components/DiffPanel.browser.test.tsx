@@ -53,6 +53,8 @@ const state = vi.hoisted(() => ({
   checkpointDiffReads: 0,
   turnItemDetailReads: 0,
   editorOpens: [] as string[],
+  previewCalls: 0,
+  commitCalls: 0,
 }));
 
 vi.mock("~/state/server", () => ({
@@ -60,9 +62,14 @@ vi.mock("~/state/server", () => ({
 }));
 vi.mock("~/state/review", () => ({
   reviewEnvironment: {
-    diffPreview: ({ input }: { input: { baseRef?: string } }) =>
-      state.previews.get(input.baseRef ?? null)!,
-    branchCommits: () => state.commits,
+    diffPreview: ({ input }: { input: { baseRef?: string } }) => {
+      state.previewCalls += 1;
+      return state.previews.get(input.baseRef ?? null)!;
+    },
+    branchCommits: () => {
+      state.commitCalls += 1;
+      return state.commits;
+    },
     diffFilePatch: () => state.patch,
     diffFileContents: {},
   },
@@ -229,6 +236,8 @@ function setup(failedBaseRef: string | null) {
   state.checkpointDiffReads = 0;
   state.turnItemDetailReads = 0;
   state.editorOpens = [];
+  state.previewCalls = 0;
+  state.commitCalls = 0;
   const patch = Atom.make<AsyncResult.AsyncResult<ReviewDiffPreviewSource, Error>>(
     AsyncResult.initial(),
   );
@@ -715,6 +724,95 @@ it("skips diff, patch, status, checkpoint, and ref queries while hidden and load
 
   await userEvent.click(screen.getByRole("button", { name: /^Diff scope:/ }));
   await vi.waitFor(() => expect(commitReads).toBeGreaterThan(0));
+});
+
+it("refuses scope changes from an open menu once the checkout becomes unsupported", async () => {
+  using context = setup(null);
+  // Choosing a scope also changes the default scope later tests start from.
+  const { defaultScope } = useDiffPanelStore.getState();
+  using _restoreDefaultScope = {
+    [Symbol.dispose]: () => useDiffPanelStore.getState().setDefaultScope(defaultScope),
+  };
+  const threadFolderStatus = AsyncResult.getOrThrow(context.registry.get(state.status));
+  const status = Atom.make<AsyncResult.AsyncResult<VcsStatusResult, Error>>(
+    AsyncResult.success(threadFolderStatus),
+  );
+  state.status = status;
+  state.checkpoints = [
+    {
+      runId: RunId.make("run-1"),
+      checkpointTurnCount: 1,
+      checkpointRef: CheckpointRef.make("refs/t3/root-1"),
+      status: "ready",
+      files: [],
+      assistantMessageId: null,
+      completedAt: "2026-01-01T00:00:00Z",
+    },
+  ];
+  // A listed repository keeps the header, and so the open menu, mounted after support is lost.
+  state.project = { ...state.project, trackedFolders: [{}] };
+  state.taskFolder = Atom.make(
+    AsyncResult.success({
+      taskFolder: {
+        root: cwd,
+        repositories: [{ repositoryPath: `${cwd}/api`, name: "api", worktreePath: `${cwd}/api` }],
+      },
+    }),
+  );
+  await using screen = await render(
+    <RegistryContext.Provider value={context.registry}>
+      <div style={{ height: 600, display: "flex", flexDirection: "column" }}>
+        <DiffPanel
+          threadRef={context.threadRef}
+          composerDraftTarget={context.threadRef}
+          workspaceMutationId={null}
+          visible
+        />
+      </div>
+    </RegistryContext.Provider>,
+  );
+  const scopeButton = screen.getByRole("button", { name: /^Diff scope:/ });
+  await userEvent.click(scopeButton);
+  await vi.waitFor(() => expect(state.commitCalls).toBeGreaterThan(0));
+  expect(state.previewCalls).toBeGreaterThan(0);
+  await userEvent.click(page.getByRole("menuitemradio", { name: "Uncommitted" }));
+  const key = scopedThreadKey(context.threadRef);
+  await vi.waitFor(() =>
+    expect(useDiffPanelStore.getState().byThreadKey[key]).toMatchObject({ kind: "unstaged" }),
+  );
+  const selection = useDiffPanelStore.getState().byThreadKey[key];
+  await userEvent.click(scopeButton);
+  await expect.element(page.getByRole("menuitemradio", { name: "Changes" })).toBeVisible();
+
+  state.previewCalls = 0;
+  state.commitCalls = 0;
+  await act(() =>
+    context.registry.set(
+      status,
+      AsyncResult.success({
+        ...threadFolderStatus,
+        vcs: { kind: "jj", unsupportedReason: "Checkout is unavailable." },
+      }),
+    ),
+  );
+  await expect.element(page.getByRole("alert")).toHaveTextContent("Checkout is unavailable.");
+  await expect.element(page.getByRole("menuitemradio", { name: "Latest turn" })).toBeVisible();
+  await expect
+    .element(page.getByRole("menuitemradio", { name: "Changes" }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("menuitemradio", { name: "Working copy" }))
+    .not.toBeInTheDocument();
+  expect({ previewCalls: state.previewCalls, commitCalls: state.commitCalls }).toEqual({
+    previewCalls: 0,
+    commitCalls: 0,
+  });
+
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .element(page.getByRole("menuitemradio", { name: "Latest turn" }))
+    .not.toBeInTheDocument();
+  expect(useDiffPanelStore.getState().byThreadKey[key]).toBe(selection);
 });
 
 it("defers listRefs queries until the base-ref picker is opened", async () => {

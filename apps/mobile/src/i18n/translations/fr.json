@@ -7820,10 +7820,36 @@
   "83297c79d5753217": "Cet environnement n’est pas connecté.",
   "e97081b544864b59": "Commiter",
   "e7b903477a595cf7": "Pousser",
-  "f6a09d428343a9b9": ["Voir ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Créer ", ["shortLabel"]],
+  "b329668ee463e6b0": [
+    "Voir ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "la demande de modification",
+        "mr": "la MR",
+        "other": [["shortLabel"]],
+        "pr": "la PR"
+      }
+    ]
+  ],
+  "902f8c82a3c77c43": [
+    "Créer ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "une demande de modification",
+        "mr": "une MR",
+        "other": [["shortLabel"]],
+        "pr": "une PR"
+      }
+    ]
+  ],
+  "b15000c0de465232": "Action Jujutsu en cours.",
   "cdaf8495788f5c45": "Action Git en cours.",
   "0b2a63f4f56a2294": "Le statut Git est indisponible.",
+  "73daafdb087e8eba": "Le signet est à jour. Aucune action nécessaire.",
   "09afcdf63ff36582": [
     [
       "kind",
@@ -7841,7 +7867,20 @@
     ]
   ],
   "c8d546b7a4352f76": "Commiter et pousser",
-  "8606cf0257c46069": ["Commiter, pousser et ", ["shortLabel"]],
+  "d79e02ebb121954e": [
+    "Commiter, pousser et ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "demande de modification",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "c81b748d11429657": "Publier le dépôt",
   "f6aa056be674d440": [
     [
       "kind",
@@ -7858,20 +7897,126 @@
       }
     ]
   ],
+  "aa2dd5c6260c6dee": "Aucune modification locale à pousser.",
   "874f580f14f98712": "Aucun commit local à pousser.",
-  "b13035c4c3e6ccae": ["Pousser et créer ", ["shortLabel"]],
+  "7fafa2cd536434c0": "Synchroniser le signet",
+  "6078e9c80c32167c": "Synchroniser la ref",
   "1c62465168172651": "Synchroniser la branche",
+  "33358ecd84844f08": "Le signet a divergé de l’upstream. Faites d’abord un rebase ou un merge.",
   "a4cec41b7334e4c0": "La branche a divergé de l’upstream. Faites d’abord un rebase ou un merge.",
   "ffc50cdf55ade72c": "Tirer",
+  "4e69fa7ae1b8aaa8": [
+    "Pousser et créer ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "une demande de modification",
+        "mr": "une MR",
+        "other": [["shortLabel"]],
+        "pr": "une PR"
+      }
+    ]
+  ],
+  "9a867fbbd2446ec7": "La copie de travail est propre. Apportez des modifications avant de commiter.",
+  "12e0c97dee56c7cb": "Le workspace est propre. Apportez des modifications avant de commiter.",
   "773c05ddfc6e1fd3": "La branche est à jour. Aucune action nécessaire.",
+  "12c28f25fda3cf43": [
+    "Aucun signet ici : créez-en un avant de pousser ou d’ouvrir une ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "demande de modification",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "5760f69f95121c4e": [
+    "Créez une ref et basculez dessus avant de pousser ou d’ouvrir une ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "demande de modification",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Aucun signet ici : créez-en un avant de pousser ou d’ouvrir une demande de modification.",
+        "mr": "Aucun signet ici : créez-en un avant de pousser ou d’ouvrir une MR.",
+        "other": [
+          "Aucun signet ici : créez-en un avant de pousser ou d’ouvrir ",
+          ["changeRequest"],
+          "."
+        ],
+        "pr": "Aucun signet ici : créez-en un avant de pousser ou d’ouvrir une PR."
+      }
+    ]
+  ],
   "4ff099da295322ea": "Le worktree est propre. Apportez des modifications avant de commiter.",
   "3185100fcff5e9b5": "Le commit est actuellement indisponible.",
+  "44d9c3aed08dc908": "Aucun signet ici : créez-en un avant de pousser.",
+  "fc9af00a3347422a": "HEAD détachée : basculez sur une branche avant de pousser.",
   "208b09bf47d09af2": "HEAD détachée : basculez sur une branche avant de pousser.",
+  "767a8e43033f7de9": "Commitez les modifications locales avant de pousser.",
   "4c0ada2e443d6ec8": "Commitez ou mettez de côté les modifications locales avant de pousser.",
+  "55f9dfb5073537e7": "Le signet est en retard sur l’upstream. Faites un pull ou un rebase avant de pousser.",
   "967be4590b4e8cee": "La branche est en retard sur l’upstream. Faites un pull ou un rebase avant de pousser.",
   "2f6451d740159f3f": "Ajoutez un remote « origin » avant de pousser.",
   "ab6c5c4ec7614435": "Le push est actuellement indisponible.",
   "e0080dcb2944e8cd": ["Voir ", ["shortLabel"], " est actuellement indisponible."],
+  "2a156d66a0912206": [
+    "Aucun signet ici : créez-en un avant de créer une ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "demande de modification",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "a57fdfbc0310f724": [
+    "HEAD détachée : basculez sur une branche avant de créer une ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "demande de modification",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "2b682194bb62d2e0": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Aucun signet ici : créez-en un avant de créer une demande de modification.",
+        "mr": "Aucun signet ici : créez-en un avant de créer une MR.",
+        "other": ["Aucun signet ici : créez-en un avant de créer ", ["changeRequest"], "."],
+        "pr": "Aucun signet ici : créez-en un avant de créer une PR."
+      }
+    ]
+  ],
   "c078adba3169f37a": [
     [
       "kind",
@@ -7888,6 +8033,20 @@
       }
     ]
   ],
+  "54103404ba692c41": [
+    "Ajoutez un remote « origin » avant de créer une ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "demande de modification",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
   "4fd533f92a56594a": [
     [
       "kind",
@@ -7900,115 +8059,305 @@
       }
     ]
   ],
-  "9e63c7a3ca9ae59d": [
+  "c10da66bbc5e89f8": [
+    "Aucun ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "change",
+        "other": "commit"
+      }
+    ],
+    " local à inclure dans une ",
     [
       "kind",
       "select",
       {
-        "generic": "Aucun commit local à inclure dans une demande de modification.",
-        "mr": "Aucun commit local à inclure dans une MR.",
-        "other": ["Aucun commit local à inclure dans ", ["changeRequest"], "."],
-        "pr": "Aucun commit local à inclure dans une PR."
+        "generic": "demande de modification",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
       }
-    ]
+    ],
+    "."
   ],
-  "4fcad24f8b86e331": [
+  "b0a323eda8ceb911": [
+    "Aucun ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "change",
+        "other": "commit"
+      }
+    ],
+    " local à inclure dans ",
     [
       "kind",
       "select",
       {
-        "generic": "La branche est en retard sur l’upstream. Faites un pull ou un rebase avant de créer une demande de modification.",
-        "mr": "La branche est en retard sur l’upstream. Faites un pull ou un rebase avant de créer une MR.",
-        "other": [
-          "La branche est en retard sur l’upstream. Faites un pull ou un rebase avant de créer ",
-          ["changeRequest"],
-          "."
-        ],
-        "pr": "La branche est en retard sur l’upstream. Faites un pull ou un rebase avant de créer une PR."
+        "generic": "une demande de modification",
+        "mr": "une MR",
+        "other": [["changeRequest"]],
+        "pr": "une PR"
       }
-    ]
+    ],
+    "."
+  ],
+  "7c61b554558428e9": [
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "Le signet est",
+        "other": "La branche est"
+      }
+    ],
+    " en retard sur l’upstream. Faites un pull ou un rebase avant de créer une ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "demande de modification",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "2dcf16a598378967": [
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "Le signet est",
+        "other": "La branche est"
+      }
+    ],
+    " en retard sur l’upstream. Faites un pull ou un rebase avant de créer ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "une demande de modification",
+        "mr": "une MR",
+        "other": [["changeRequest"]],
+        "pr": "une PR"
+      }
+    ],
+    "."
   ],
   "c81b5fc1ee2bc0e6": ["Créer ", ["shortLabel"], " est actuellement indisponible."],
-  "bc98e8d56c68de29": "Commiter et pousser sur la branche par défaut ?",
-  "7421576012c25066": [
+  "afb00218ccdc6984": [
+    "Commiter, pousser et créer ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "une demande de modification",
+        "mr": "une MR",
+        "other": [["shortLabel"]],
+        "pr": "une PR"
+      }
+    ],
+    " depuis ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "le signet par défaut",
+        "other": "la branche par défaut",
+        "ref": "la ref par défaut"
+      }
+    ],
+    " ?"
+  ],
+  "bf9210c00a6409b5": [
+    "Pousser et créer ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "une demande de modification",
+        "mr": "une MR",
+        "other": [["shortLabel"]],
+        "pr": "une PR"
+      }
+    ],
+    " depuis ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "le signet par défaut",
+        "other": "la branche par défaut",
+        "ref": "la ref par défaut"
+      }
+    ],
+    " ?"
+  ],
+  "a3820ced827991ef": [
+    "Commiter et pousser sur ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "le signet par défaut",
+        "other": "la branche par défaut",
+        "ref": "la ref par défaut"
+      }
+    ],
+    " ?"
+  ],
+  "2e70188d88a2cf1a": [
+    "Pousser sur ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "le signet par défaut",
+        "other": "la branche par défaut",
+        "ref": "la ref par défaut"
+      }
+    ],
+    " ?"
+  ],
+  "b4758a5767dd0105": [
+    "Cette action va commiter, pousser et créer ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          "une ",
+          [
+            "kind",
+            "select",
+            {
+              "generic": "demande de modification",
+              "mr": "merge request",
+              "other": [["requestNoun"]],
+              "pr": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "une demande de modification",
+              "mr": "une MR",
+              "other": [["requestWithArticle"]],
+              "pr": "une PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " sur « ",
+    ["branch"],
+    " »."
+  ],
+  "a2482e9f7a74cc47": [
+    "Cette action va pousser les ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "changes",
+        "other": "commits"
+      }
+    ],
+    " locaux et créer ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          "une ",
+          [
+            "kind",
+            "select",
+            {
+              "generic": "demande de modification",
+              "mr": "merge request",
+              "other": [["requestNoun"]],
+              "pr": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "une demande de modification",
+              "mr": "une MR",
+              "other": [["requestWithArticle"]],
+              "pr": "une PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " sur « ",
+    ["branch"],
+    " »."
+  ],
+  "d5468b49254a166a": [
     "Cette action va commiter et pousser les modifications sur « ",
     ["branch"],
-    " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
+    " »."
+  ],
+  "1def5c6cf5c1fef0": [
+    "Cette action va pousser les modifications locales sur « ",
+    ["branch"],
+    " »."
+  ],
+  "1c7dd615a07f9225": ["Cette action va pousser les commits locaux sur « ", ["branch"], " »."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "Vous pouvez continuer sur ce signet ou créer un signet de fonctionnalité et y lancer la même action.",
+        "other": "Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action.",
+        "ref": "Vous pouvez continuer sur cette ref ou créer une ref de fonctionnalité et y lancer la même action."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": [
+    "Commiter, pousser et créer ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "une demande de modification",
+        "mr": "une MR",
+        "other": [["shortLabel"]],
+        "pr": "une PR"
+      }
+    ]
   ],
   "cf48122cc0de72b7": ["Commiter et pousser sur ", ["branch"]],
-  "c6a62a801b7b9054": "Pousser sur la branche par défaut ?",
-  "01717a8c21b9b8f8": [
-    "Cette action va pousser les commits locaux sur « ",
-    ["branch"],
-    " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-  ],
   "3e12875cfcd4c782": ["Pousser sur ", ["branch"]],
-  "f4f6ceda3c10578f": [
-    "Commiter, pousser et créer ",
-    ["shortLabel"],
-    " depuis la branche par défaut ?"
+  "e014317329d3cd9a": [
+    "Il n’y a aucune modification à commiter ; impossible de nommer un signet de fonctionnalité. Créez un signet vous-même ou continuez sur ",
+    ["branch"],
+    "."
   ],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Cette action va commiter, pousser et créer une demande de modification sur « ",
-          ["branch"],
-          " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-        ],
-        "mr": [
-          "Cette action va commiter, pousser et créer une MR sur « ",
-          ["branch"],
-          " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-        ],
-        "other": [
-          "Cette action va commiter, pousser et créer ",
-          ["changeRequest"],
-          " sur « ",
-          ["branch"],
-          " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-        ],
-        "pr": [
-          "Cette action va commiter, pousser et créer une PR sur « ",
-          ["branch"],
-          " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-        ]
-      }
-    ]
+  "4baef1042216985d": [
+    "Il n’y a aucune modification à commiter ; impossible de nommer une branche de fonctionnalité. Créez une branche vous-même ou continuez sur ",
+    ["branch"],
+    "."
   ],
-  "736e4e2ee18a6b47": ["Commiter, pousser et créer ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["Pousser et créer ", ["shortLabel"], " depuis la branche par défaut ?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Cette action va pousser les commits locaux et créer une demande de modification sur « ",
-          ["branch"],
-          " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-        ],
-        "mr": [
-          "Cette action va pousser les commits locaux et créer une MR sur « ",
-          ["branch"],
-          " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-        ],
-        "other": [
-          "Cette action va pousser les commits locaux et créer ",
-          ["changeRequest"],
-          " sur « ",
-          ["branch"],
-          " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-        ],
-        "pr": [
-          "Cette action va pousser les commits locaux et créer une PR sur « ",
-          ["branch"],
-          " ». Vous pouvez continuer sur cette branche ou créer une branche de fonctionnalité et y lancer la même action."
-        ]
-      }
-    ]
+  "84dcdb4105742ccf": [
+    "Cette action ne commite pas vos modifications ; impossible de nommer une branche de fonctionnalité. Créez une branche vous-même ou continuez sur ",
+    ["branch"],
+    "."
   ],
   "12ebc88b678d7a97": "Les tickets de cet hôte ne peuvent pas encore être consultés.",
   "bee6095ec0820dd2": "Non connecté. Ajoutez votre clé d’API personnelle pour lister ses tickets.",
@@ -8161,6 +8510,7 @@
   "6b5f4968cdc321b8": [["count"], " arrêté(s)"],
   "b0ae5317e8dcfc58": [["count"], " inactif(s)"],
   "c9e7bc311a041f09": "Projet",
+  "9017233b3f82122c": "Signet",
   "d842d00ea0b81447": "Branche",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Espace de travail",
@@ -11315,6 +11665,9 @@
   "c10c63f28bc019af": "Impossible de restaurer les messages en file d’attente.",
   "25ea9413fd563724": "Échec de l’appairage avec l’environnement.",
   "ba2b444c4aebc6ec": "Cette connexion ne peut pas mettre à jour la branche du fil.",
+  "2b9e386444921021": "Changement de signet",
+  "8e33d4954f95bafe": "Création du signet",
+  "bfc92da437152da5": "Création du workspace",
   "9ca21d8f7622f31a": "Les pièces jointes ne sont pas prêtes",
   "e8e508394f9ae7ab": "Attendez la fin des envois, ou relancez les envois échoués.",
   "7f900c33fec31cf9": [
@@ -12229,6 +12582,8 @@
   "0bfb32fa43486ac7": "Masquer les fichiers modifiés",
   "e8ca66826fa1869f": "Afficher les fichiers modifiés",
   "2801b4df3a4d8ab8": "Sélectionner un diff",
+  "cfe42a0870a66989": "Par rapport au signet de base",
+  "3084fd3b8658047f": "Copie de travail",
   "7a5d1c9379d91c1d": "Dernier tour",
   "7e1351b99dc87a64": "Tour",
   "5278f972c1aa05e9": "Dépôt",
@@ -12254,6 +12609,8 @@
   "ceaff808ba0d18b9": ["Revue de la PR #", ["number"]],
   "b0de4bd3441de464": "Revue",
   "1dfec1c0298657df": "ligne",
+  "2b362f89b0c7cc02": "Modifications de la copie de travail",
+  "9bfc203d9ca75f3b": "Signet de base indisponible",
   "c48d0a86cc82958b": "L’aperçu du fichier dépasse la limite de taille. Les compteurs incluent toutes les modifications.",
   "71ad2e0105adec60": "Impossible d’afficher l’aperçu du fichier.",
   "2c5bf0d0534bc852": "Impossible de charger le diff. Sélectionnez le fichier pour réessayer.",
@@ -12875,7 +13232,15 @@
   "19074843c7d134dc": "Pas encore de transcription.",
   "49c9b8a07b7e7cf2": ["Masquer les détails de connexion de ", ["title"]],
   "c13537d20c3ff6a9": ["Afficher les détails de connexion de ", ["title"]],
+  "a5aa8316181a45c8": "Impossible de changer de signet",
+  "86ecd602ddfb6da7": "Le signet n’a pas pu être changé.",
+  "88cf597b78645bdf": "Signet",
+  "c426978fb66c89f9": "Rechercher un signet",
+  "65a2b0f9c15ee7eb": "Effacer la recherche de signets",
   "dd4665158847ac53": "Effacer la recherche de branches",
+  "a87851a6249ac8e0": "Chargement des signets…",
+  "41bd6135dcf849d6": "Aucun signet correspondant",
+  "d81e2f41b8395216": "Aucun signet disponible",
   "7428cee66ea1309a": [
     "Prochaine reconnexion à ",
     {
@@ -12898,16 +13263,21 @@
     " ou retirez-le du brouillon."
   ],
   "355c1fda8a1cc178": "Impossible de mettre la tâche en file d’attente",
+  "29fdba73f0886653": "Choisissez un signet de base avant de créer un workspace.",
   "5ed58f4bd714f5b2": "La tâche n’a pas pu être enregistrée dans la boîte d’envoi.",
   "e5a6480346fec1d3": "Choisissez une branche de base avant de créer un worktree.",
   "b36dbdd5a03a16ad": "Attendez la fin de l’import du contenu partagé.",
   "e6c73e602ae27cbf": "Ouvre le sélecteur de projet",
   "55c1f1fbda09abfe": ["Projet : ", ["project"]],
+  "6650848e98b37b95": "Passe à un nouveau workspace",
   "38b8880647a409b9": "Passe à un nouveau worktree",
+  "2e7ee35b72d34aae": "Passe à la copie de travail actuelle",
   "7c5f3c52380bc996": "Passe au checkout actuel",
   "53d01f19a9e8e793": "Choisit les dépôts que contient le nouveau worktree",
   "720e66619feea1db": ["Dépôts dans le nouveau worktree : ", ["selection"]],
+  "36929ad72f37498e": ["Signet de base : ", ["bookmark"]],
   "d9c09b63603efb6d": ["Branche de base : ", ["branch"]],
+  "e30db105bfe798d5": ["Signet : ", ["bookmark"]],
   "cfda2965d282afc2": ["Branche : ", ["branch"]],
   "64338d507e708bef": "Le contenu partagé n’est plus dans la boîte de réception. Vous pouvez continuer à modifier ce brouillon de tâche.",
   "c5b11890aa7f406f": "Sur quoi travaille-t-on ?",
@@ -13094,6 +13464,12 @@
   "ded43a280aed9f20": "Ouvrir le fil",
   "5097fdc4275cdf52": "Automatisation",
   "7635dd64bbbe10ec": "Ouvrir l’automatisation",
+  "cccd903e36cbc6b2": "Aucun signet",
+  "872428ab749eef57": "Jujutsu indisponible",
+  "edd859b4fe8a5a6a": "Contrôles Jujutsu",
+  "12c1c634d8c79131": "Diffs des tours et modifications du workspace",
+  "a2b645420155fd85": "Commit, signets, dépôts",
+  "80603c8403b5792d": "Commit, fichiers, signets",
   "36e611becc48c0fc": "Aucun script de projet",
   "e4cc0c9d2dab4b7a": "Ce projet n’a pas encore de script enregistré",
   "ff14af278ec777a8": ["Ignorer le message de ", ["guestName"]],
@@ -13216,6 +13592,7 @@
   "6837963e9a802a65": "Dossier actuel",
   "e3c5b4c1821c139f": "Impossible de copier la demande. Réessayez.",
   "e2dd1df33d37f171": "Limite d’utilisation ChatGPT atteinte",
+  "93c8835b6285fb9c": "Ignorer l’avis de repli du dépôt",
   "10521545b6e92148": "Le projet sélectionné n’est pas disponible. Reconnectez-vous et réessayez.",
   "d34728de093178e2": "Le serveur n’a pas indiqué si ce projet est à la racine du dépôt, ce worktree ne peut donc pas être réutilisé en toute sécurité. Mettez à jour le serveur ou choisissez une autre branche.",
   "19884bc2089327b0": "Ce projet est un sous-répertoire du dépôt. Choisissez une autre branche ou ajoutez la racine du dépôt comme projet pour réutiliser ce worktree.",
@@ -13264,7 +13641,12 @@
       }
     ]
   ],
+  "9cdc47e548dd330a": "Nouveau workspace",
+  "5a62c0033b61dd88": "Workspace actuel",
+  "cd11632eaf78e43a": "Copie de travail actuelle",
   "3156e97be5954f86": "Worktree actuel",
+  "15d4782af21c102c": "Choisir un signet",
+  "595e34e2fb4687cd": "workspace",
   "f7f2709e6c390635": "Impossible de changer de machine",
   "432b9348e3be0d06": "Le serveur n’a pas pu préparer le tri.",
   "d709f5b9ca38b7d9": "Envoi…",
@@ -13426,6 +13808,14 @@
   "c200964be0b383bb": "Arrêté avant que l’agent ne confirme la lecture. Le message n’a peut-être pas été remis.",
   "ad7ed8b0d622f0f2": "A réorienté le tour actif",
   "90005ecaf617a07c": "Initialement en file d’attente, puis promu pour réorienter le tour actif",
+  "30189d8a2711dc6a": "Vérifier le projet et le signet de base",
+  "34eeb172f9757631": "Récupérer le signet de base",
+  "cbd1d9c9026f148c": "Configuration du workspace…",
+  "8f1c1373dba46605": "Configuration du workspace annulée",
+  "e475e9baface1801": "Échec de la configuration du workspace",
+  "263179aed256fd5e": "Workspace prêt",
+  "fc00391641bc5c6a": "Configuration du workspace",
+  "e879cb315a562b25": "Détails de la configuration du workspace",
   "94e2249f07c5618b": "Détails de la configuration du worktree",
   "f4863adc6ba72b82": "Script de configuration",
   "573cc24c455d486e": [
@@ -13433,7 +13823,9 @@
     ["scriptName"],
     ". Afficher la progression."
   ],
+  "cf769ef68b305a8b": "Workspace prêt, échec du script de configuration",
   "6bbcee8617171c8e": [["label"], ". Afficher les détails de la configuration."],
+  "b47f52380c0d3cd1": "Annuler la configuration du workspace",
   "daa8d4e15cd5e730": "Annuler la configuration du worktree",
   "7df53f0457a7d8fa": [["label"], ", ", ["status"]],
   "dccefaab6417df17": "Sortie du script de configuration",
@@ -13673,7 +14065,11 @@
   "8a79c29136eccfc5": "Questions à se poser",
   "b626be04f15c5cbd": ["Ouvrir ", ["path"], " à la ligne ", ["line"], " dans le diff complet"],
   "a28a72ca7a62c2a7": "Impossible de démarrer le guide de revue.",
+  "6a03cecd83a7af25": "Nommage des signets de workspace",
+  "52d62fd240a55915": "Ajoutez votre préfixe au nom de signet généré.",
+  "ddf3a898632f1ae2": "Préfixe de signet",
   "74676ac4a7cd9524": "Préfixe de branche",
+  "bc7981e855bb22dc": "Instructions de nommage des signets",
   "ea59a37d51ad7dd7": "Instructions de nommage des branches",
   "2bc57a197d6e6d26": "Ajoute des instructions au prompt de nommage.",
   "e476c7992bc7bd3e": "Récupérer l’espace de la base de données",
@@ -13707,10 +14103,28 @@
     ["provider"],
     " lors de l’ajout ou de la publication d’un projet"
   ],
+  "9994100324bee7a1": "Signets et workspaces",
+  "7c3294e6e02d8f24": "Nouveau signet",
+  "26d95ea8c2758481": "Nom du nouveau signet",
   "7b43c9e41d7bb5eb": "Nom de la nouvelle branche",
+  "6dace5c5a4649558": "Créer et basculer",
+  "e6dc15ea696d2600": "Signet de base du workspace",
   "795d309da3ee9571": "Branche de base du worktree",
+  "7d99c2fe45d9a940": "Nommage des signets de workspace",
   "f85f86d550f7586e": "Nom de branche du worktree",
+  "953a39483d2b1317": "Créer un workspace",
+  "b41b9edc8d9c8ce9": "Signets existants",
+  "b696dd3e62b4a8c1": "Chargement des signets...",
+  "e82590936bd299ce": "Aucun signet local trouvé.",
+  "0c46dc37f3314a7e": "Actif dans cette conversation",
+  "ce203198388bce12": "Actif dans un autre workspace",
+  "30f982c224ef0702": "Signet par défaut",
+  "2cda0bcf00315765": "Signet local",
+  "71d4c57bc8ca7c01": "(aucun signet)",
   "cc6d02876c26af67": "Annuler le commit",
+  "1201e0a695dc71d1": "Commiter sur un nouveau signet",
+  "6b1f64f80b56431a": "Jujutsu n’exécute pas les hooks Git.",
+  "7c3e178b06179075": "Vous êtes sur le signet par défaut. Vous pouvez créer un nouveau signet lors du commit.",
   "7842a9e016fbdf50": "Vous êtes sur la branche par défaut. Vous pouvez créer une nouvelle branche lors du commit.",
   "2e463c1f880b8d56": "Message de commit",
   "9370fdce25dca815": "Laissez vide pour générer un message automatiquement.",
@@ -13736,6 +14150,8 @@
     }
   ],
   "3cfe94b56a7f1e0a": "Aucun fichier modifié à commiter.",
+  "1b8c003e9de4dffd": "Lancer l’action sur le signet par défaut ?",
+  "a18948828f1b8b7a": "Passer à un signet de fonctionnalité et continuer",
   "615c79bda1e1db07": [
     [
       "count",
@@ -13747,6 +14163,9 @@
     ]
   ],
   "7fc716a043339639": "Inspecter les diffs des tours",
+  "70f451940289feed": "Inspecter les modifications du workspace et les diffs des tours",
+  "78728278e4eef68d": "Changer de signet, créer un signet ou passer à un workspace",
+  "4c04e791ab206687": "Voir les signets et workspaces",
   "c8bdf26aca4d8003": [
     [
       "term",
@@ -14225,6 +14644,7 @@
   ],
   "172bd168010e1783": "Aucun modèle vocal ne correspond.",
   "15cf1e5f6faf65ee": "Aucune voix ne correspond.",
+  "0206894db6a3e678": "Signet de base",
   "2a2fa55f8a6965af": "Objectif",
   "a49ef781dc54ea85": "Copier l’objectif",
   "8a4854e7c82b6069": "Affiche l’objectif et l’utilisation",

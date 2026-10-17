@@ -1,3 +1,4 @@
+import { GIT_VCS_TERMINOLOGY, JJ_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import { act, render, type Screen } from "../../../test/render";
 import { RegistryProvider } from "@effect/atom-react";
 import { DEFAULT_SERVER_SETTINGS, type StorageCleanupReport } from "@t3tools/contracts";
@@ -13,6 +14,7 @@ const state = vi.hoisted(() => ({
   run: vi.fn(),
   update: vi.fn(),
   report: null as StorageCleanupReport | null,
+  checkout: false,
 }));
 
 vi.mock(import("../../state/server"), async (original) => {
@@ -49,17 +51,25 @@ vi.mock(import("./SettingsScopeContext"), async (original) => ({
             storageCleanup: true,
             storageCleanupRun: true,
             settledWorktreeCleanup: true,
+            projectWorktreeCleanup: true,
           },
         },
       },
     }));
     return {
-      scope: { kind: "all", environmentIds: environments.map((entry) => entry.environmentId) },
+      scope: state.checkout
+        ? { kind: "checkout" }
+        : { kind: "all", environmentIds: environments.map((entry) => entry.environmentId) },
       environment: environments.length === 1 ? environments[0]! : null,
       environments,
       connectedEnvironments: environments,
-      targets: state.targets,
-      target: null,
+      targets: state.targets.map((target) => ({
+        ...target,
+        sources: { worktreeCleanup: state.checkout ? "project" : "environment" },
+      })),
+      target: state.checkout
+        ? { settings: state.settings, sources: { worktreeCleanup: "project" } }
+        : null,
     };
   }) as never,
 }));
@@ -99,9 +109,10 @@ vi.mock(import("../ui/toast"), async (original) => {
 vi.mock("../chat/GlobalVoiceInputIndicator", () => ({ GlobalVoiceInputIndicator: () => null }));
 
 import { AppRouteModal } from "../AppRouteModal";
-import { StorageCleanupSections } from "./StorageSettings";
+import { StorageCleanupSections, WorktreeCleanupSection } from "./StorageSettings";
 
 function setup() {
+  state.checkout = false;
   state.settings = {
     ...DEFAULT_SERVER_SETTINGS,
     storageCleanup: {
@@ -261,3 +272,45 @@ it("saves a stepped first age only once it is committed", async () => {
   await userEvent.keyboard("{Enter}");
   expect(saves()).toEqual([{ browserArtifactsAfterDays: 10 }]);
 });
+
+it.each([GIT_VCS_TERMINOLOGY, JJ_VCS_TERMINOLOGY])(
+  "labels project cleanup using $workspaceNoun terminology",
+  async (terminology) => {
+    setup();
+    state.checkout = true;
+    state.settings = {
+      ...state.settings,
+      worktreeCleanup: {
+        mode: "custom",
+        rules: {
+          worktreeKeepWhen: "uncommitted-changes",
+          worktreeAfterDays: null,
+          worktreeSettledAfterDays: null,
+          worktreeOnMerge: false,
+          worktreeOnDelete: false,
+          worktreeUnchanged: false,
+        },
+      },
+    };
+    state.targets = state.targets.map((target) => ({ ...target, settings: state.settings }));
+    await using screen = await render(
+      <RegistryProvider>
+        <WorktreeCleanupSection terminology={terminology} />
+      </RegistryProvider>,
+    );
+    const { workspaceNoun, workspaceNounPlural } = terminology;
+    await expect
+      .element(screen.getByRole("combobox", { name: `Automatic ${workspaceNoun} cleanup` }))
+      .toBeVisible();
+    await expect
+      .element(
+        screen.getByRole("switch", { name: `Delete ${workspaceNounPlural} with deleted threads` }),
+      )
+      .toBeVisible();
+    if (terminology === JJ_VCS_TERMINOLOGY) {
+      await expect
+        .element(screen.getByText("Changes and unbookmarked commits are kept.", { exact: false }))
+        .toBeVisible();
+    }
+  },
+);

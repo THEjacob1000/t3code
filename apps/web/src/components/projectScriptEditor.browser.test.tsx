@@ -1,3 +1,4 @@
+import { AsyncResult } from "effect/reactivity";
 import { act, render, type Screen } from "../../test/render";
 import { EnvironmentId, type ProjectScript } from "@t3tools/contracts";
 import { StrictMode } from "react";
@@ -21,12 +22,13 @@ const onSubmit = vi.fn<Parameters<typeof ProjectScriptEditorDialog>[0]["onSubmit
 const onClose = vi.fn();
 const onDelete = vi.fn();
 
-const open = (screen: Screen, nextRequest: ProjectScriptEditorRequest) =>
+const open = (screen: Screen, nextRequest: ProjectScriptEditorRequest, workspaceNoun?: string) =>
   screen.rerender(
     <StrictMode>
       <ProjectScriptEditorDialog
         environmentId={EnvironmentId.make("test")}
         request={nextRequest}
+        {...(workspaceNoun === undefined ? {} : { workspaceNoun })}
         scripts={[]}
         onSubmit={onSubmit}
         onClose={onClose}
@@ -190,4 +192,33 @@ describe("project action editor removed elsewhere", () => {
     await expect.element(page.getByRole("alert").getByText("Script not found.")).toBeVisible();
     expect(onSubmit).not.toHaveBeenCalled();
   });
+});
+
+it("saves a settle action with the workspace label in Jujutsu", async () => {
+  setup();
+  onSubmit.mockResolvedValue(AsyncResult.success(undefined));
+  await using screen = await render(null);
+  await open(
+    screen,
+    {
+      scriptId: null,
+      initial: { ...EMPTY_PROJECT_SCRIPT_INPUT, name: "Build", command: "bun run build" },
+    },
+    "workspace",
+  );
+  const settle = page.getByRole("switch", {
+    name: "Run in the thread's workspace when the thread settles",
+  });
+  await expect.element(settle).toBeInTheDocument();
+  (settle.element() as HTMLElement).click();
+  await expect.element(settle).toBeChecked();
+  (page.getByRole("button", { name: "Save action", exact: true }).element() as HTMLElement).click();
+  await vi.waitFor(() =>
+    expect(onSubmit).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ runOnSettle: true }),
+      expect.any(Function),
+      false,
+    ),
+  );
 });

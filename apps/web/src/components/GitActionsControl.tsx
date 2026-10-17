@@ -1,3 +1,9 @@
+import {
+  JJ_VCS_TERMINOLOGY,
+  resolveVcsTerminology,
+  resolveVcsUnsupportedReason,
+  supportsVcsActions,
+} from "@t3tools/shared/vcs";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { sourceControlInstallHintText } from "@t3tools/client-runtime/contract-labels";
 import { mSource, msg, T, useGT, useMessages, Var, select } from "gt-react";
@@ -438,6 +444,7 @@ function GitActionSuccessButtonContent({ success }: { success: InlineGitActionSu
 }
 
 interface PublishRepositoryDialogProps {
+  readonly unsupportedReason: string | null;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly environmentId: ScopedThreadRef["environmentId"] | null;
@@ -562,6 +569,7 @@ function PublishRepositoryDialog(props: PublishRepositoryDialogProps) {
   const publishRepositoryOwner = publishRepositoryParts[0]?.trim() ?? "";
   const publishRepositoryName = publishRepositoryParts.slice(1).join("/").trim();
   const canSubmitPublishRepository =
+    props.unsupportedReason === null &&
     publishRepositoryAction.isAllowed &&
     hasReadyPublishProvider &&
     selectedPublishProviderReadiness.ready &&
@@ -649,6 +657,11 @@ function PublishRepositoryDialog(props: PublishRepositoryDialogProps) {
         </WizardHeader>
 
         <WizardPanel>
+          {props.unsupportedReason !== null && (
+            <p role="alert" className="text-sm text-warning">
+              {props.unsupportedReason}
+            </p>
+          )}
           <div className={cn("space-y-2", publishWizardStep !== 0 && "hidden")}>
             <span id="publish-provider-cards-label" className="text-xs font-medium text-foreground">
               <T>Provider</T>
@@ -1082,6 +1095,10 @@ function CheckoutGitActionsControl({
   const isRepo = gitStatus?.isRepo ?? true;
   const hasPrimaryRemote = gitStatus?.hasPrimaryRemote ?? false;
   const gitStatusForActions = gitStatus;
+  const vcsTerminology = resolveVcsTerminology(gitStatus);
+  const isJj = vcsTerminology === JJ_VCS_TERMINOLOGY;
+  const unsupportedReason = resolveVcsUnsupportedReason(gitStatus);
+  const vcsActionsSupported = supportsVcsActions(gitStatus);
   const ignoreWhitespaceSetting = useClientSettings((settings) => settings.diffIgnoreWhitespace);
   const ignoreWhitespace =
     useDiffPanelSessionStore((state) => state.ignoreWhitespace) ?? ignoreWhitespaceSetting;
@@ -1091,6 +1108,7 @@ function CheckoutGitActionsControl({
   const changesStatusRevision = branchChangesStatusRevision(gitStatusForActions) ?? null;
   const changesPreview = useEnvironmentQuery(
     showChanges &&
+      vcsActionsSupported &&
       isRepo &&
       canReadFiles &&
       changesStatusRevision !== null &&
@@ -1120,7 +1138,9 @@ function CheckoutGitActionsControl({
   const changesBreakdown = resolvedChangesTotals?.breakdown ?? null;
   const changesBaseLabel = resolvedChangesTotals
     ? resolvedChangesTotals.baseRef === null
-      ? gt`Uncommitted`
+      ? isJj
+        ? gt`Working copy`
+        : gt`Uncommitted`
       : gt`vs ${{ ref: resolvedChangesTotals.baseRef }}`
     : null;
 
@@ -1213,6 +1233,7 @@ function CheckoutGitActionsControl({
     quietUntilWork &&
     gitActionProgress === null &&
     !gitStatusError &&
+    vcsActionsSupported &&
     quickAction.disabled &&
     !changesTotals.insertions &&
     !changesTotals.deletions;
@@ -1223,6 +1244,7 @@ function CheckoutGitActionsControl({
           branchName: pendingDefaultBranchAction.branchName,
           includesCommit: pendingDefaultBranchAction.includesCommit,
           terminology: changeRequestTerminology,
+          vcsTerminology,
         },
         messages,
       )
@@ -1234,6 +1256,7 @@ function CheckoutGitActionsControl({
           action: pendingDefaultBranchAction.action,
           branchName: pendingDefaultBranchAction.branchName,
           hasWorkingTreeChanges: gitStatus?.hasWorkingTreeChanges ?? true,
+          vcsTerminology,
         },
         messages,
       )
@@ -1264,6 +1287,7 @@ function CheckoutGitActionsControl({
     )
       return false;
     const actionStatus = statusOverride ?? gitStatusForActions;
+    if (!vcsActionsSupported || !supportsVcsActions(actionStatus)) return false;
     const actionBranch = actionStatus?.refName ?? null;
     const actionIsDefaultBranch = featureBranch ? false : (actionStatus?.isDefaultRef ?? false);
     const actionCanCommit =
@@ -1387,7 +1411,7 @@ function CheckoutGitActionsControl({
   }
 
   const continuePendingDefaultBranchAction = (featureBranch: boolean) => {
-    if (!pendingDefaultBranchAction || !canWriteSourceControl) return;
+    if (!pendingDefaultBranchAction || !canWriteSourceControl || !vcsActionsSupported) return;
     if (featureBranch && (!canCreateFeatureBranch || featureBranchUnavailableReason !== null))
       return;
     const { action, branchName, commitMessage, onConfirmed, filePaths } =
@@ -1405,7 +1429,14 @@ function CheckoutGitActionsControl({
   };
 
   const runDialogAction = async (featureBranch: boolean) => {
-    if (!isCommitDialogOpen || !hasCurrentCommitFiles || noneSelected) return;
+    if (
+      !isCommitDialogOpen ||
+      !hasCurrentCommitFiles ||
+      noneSelected ||
+      !vcsActionsSupported ||
+      !supportsVcsActions(commitFilesStatus)
+    )
+      return;
     const commitMessage = dialogCommitMessage.trim();
 
     setIsCommitDialogOpen(false);
@@ -1428,6 +1459,7 @@ function CheckoutGitActionsControl({
   };
 
   const runQuickAction = () => {
+    if (!canWriteSourceControl || !vcsActionsSupported || quickAction.disabled) return;
     if (quickAction.kind === "open_publish") {
       setIsPublishDialogOpen(true);
       return;
@@ -1485,7 +1517,7 @@ function CheckoutGitActionsControl({
   };
 
   const openDialogForMenuItem = (item: GitActionMenuItem) => {
-    if (item.disabled) return;
+    if (item.disabled || !canWriteSourceControl || !vcsActionsSupported) return;
     if (item.dialogAction === "push") {
       void runGitActionWithToast({ action: "push" });
       return;
@@ -1526,7 +1558,11 @@ function CheckoutGitActionsControl({
   };
 
   const canPublishRepository =
-    canWriteSourceControl && isRepo && gitStatusForActions !== null && !hasPrimaryRemote;
+    canWriteSourceControl &&
+    vcsActionsSupported &&
+    isRepo &&
+    gitStatusForActions !== null &&
+    !hasPrimaryRemote;
   const isDetachedHead = gitStatusForActions?.refName === null;
   const isCleanAndBehind =
     gitStatusForActions !== null &&
@@ -1538,7 +1574,8 @@ function CheckoutGitActionsControl({
     menuItems: gitActionMenuItems,
     canWriteSourceControl,
     canPublishRepository,
-    hasNotice: isDetachedHead || isCleanAndBehind || Boolean(gitStatusError),
+    hasNotice:
+      vcsActionsSupported && (isDetachedHead || isCleanAndBehind || Boolean(gitStatusError)),
   });
 
   // A disabled menu cannot refresh on open, and terminal edits or commits publish no status.
@@ -1546,6 +1583,7 @@ function CheckoutGitActionsControl({
     requestVcsStatusRefresh(refreshVcsStatus, activeEnvironmentId, gitCwd);
 
   const initializeGit = () => {
+    if (!vcsActionsSupported) return;
     void (async () => {
       const result = await initAction.run();
       if (result._tag === "Success" || isAtomCommandInterrupted(result)) {
@@ -1620,16 +1658,18 @@ function CheckoutGitActionsControl({
           </MenuItemLabel>
         </MenuItem>
       ) : null}
-      {isDetachedHead && (
+      {isDetachedHead && vcsActionsSupported && (
         <p className="px-2 py-1.5 text-xs text-warning">
-          {gt`Detached HEAD: create and check out a branch to enable push and ${select(
-            { term: changeRequestTermKind(changeRequestTerminology) },
-            {
-              mr: "merge request",
-              cr: "change request",
-              other: "pull request",
-            },
-          )} actions.`}
+          {isJj
+            ? vcsTerminology.noRefActionsNotice(changeRequestTerminology.singular)
+            : gt`Detached HEAD: create and check out a branch to enable push and ${select(
+                { term: changeRequestTermKind(changeRequestTerminology) },
+                {
+                  mr: "merge request",
+                  cr: "change request",
+                  other: "pull request",
+                },
+              )} actions.`}
         </p>
       )}
       {isCleanAndBehind && (
@@ -1645,13 +1685,18 @@ function CheckoutGitActionsControl({
 
   return (
     <>
+      {unsupportedReason !== null && (showActions || showChanges) && (
+        <p role="alert" className="text-sm text-warning">
+          {unsupportedReason}
+        </p>
+      )}
       {!showActions ? null : !isRepo ? (
         <ThreadDetailsControl
           size="xs"
           variant="ghost"
           part="row"
           panel
-          disabled={!canWriteSourceControl || initAction.isPending}
+          disabled={!canWriteSourceControl || !vcsActionsSupported || initAction.isPending}
           onClick={initializeGit}
         >
           <GitBranchPlusIcon className="size-3.5" aria-hidden />
@@ -1662,7 +1707,15 @@ function CheckoutGitActionsControl({
       ) : quietEmptyDraft || (compact && !gitActionProgress && !visibleInlineSuccess) ? null : (
         <div
           role="group"
-          aria-label={target ? gt`Git actions for ${{ name: target.name }}` : gt`Git actions`}
+          aria-label={
+            isJj
+              ? target
+                ? gt`Jujutsu actions for ${{ name: target.name }}`
+                : gt`Jujutsu actions`
+              : target
+                ? gt`Git actions for ${{ name: target.name }}`
+                : gt`Git actions`
+          }
           ref={panelAnchorRef}
           onPointerEnter={hasGitMenuContent ? undefined : refreshStatusForEmptyMenu}
           onFocus={hasGitMenuContent ? undefined : refreshStatusForEmptyMenu}
@@ -1781,7 +1834,7 @@ function CheckoutGitActionsControl({
                     <MenuTrigger
                       render={
                         <ThreadDetailsControl
-                          aria-label={gt`Git action options`}
+                          aria-label={isJj ? gt`Jujutsu action options` : gt`Git action options`}
                           data-toolbar-control=""
                           size="sm"
                           variant="ghost"
@@ -1792,11 +1845,7 @@ function CheckoutGitActionsControl({
                       disabled={isGitActionRunning || !hasGitMenuContent}
                     />
                   }
-                  label={
-                    <>
-                      <T>Git action options</T>
-                    </>
-                  }
+                  label={<>{isJj ? <T>Jujutsu action options</T> : <T>Git action options</T>}</>}
                 >
                   <ChevronDownIcon
                     aria-hidden="true"
@@ -1821,8 +1870,10 @@ function CheckoutGitActionsControl({
                 variant="ghost"
                 size="sm"
                 part="row"
-                disabled={!onOpenChanges}
-                onClick={onOpenChanges}
+                disabled={!onOpenChanges || !vcsActionsSupported}
+                onClick={() => {
+                  if (vcsActionsSupported) onOpenChanges?.();
+                }}
               />
             }
           >
@@ -1911,6 +1962,16 @@ function CheckoutGitActionsControl({
           <DialogHeader>
             <DialogTitle>{messages(COMMIT_DIALOG_TITLE)}</DialogTitle>
             <DialogDescription>{messages(COMMIT_DIALOG_DESCRIPTION)}</DialogDescription>
+            {unsupportedReason !== null && (
+              <p role="alert" className="text-sm text-warning">
+                {unsupportedReason}
+              </p>
+            )}
+            {isJj && (
+              <p className="text-sm text-muted-foreground">
+                <T>Jujutsu does not run Git hooks.</T>
+              </p>
+            )}
           </DialogHeader>
           <DialogPanel>
             <div className="space-y-3 rounded-xl bg-zinc-25 p-3 text-sm ring-1 ring-black/5 dark:bg-white/[0.035] dark:ring-white/5">
@@ -1922,15 +1983,15 @@ function CheckoutGitActionsControl({
                   {target?.name}
                 </span>
                 <span className="text-muted-foreground">
-                  <T context="git branch">Branch</T>
+                  {isJj ? <T>Bookmark</T> : <T context="git branch">Branch</T>}
                 </span>
                 <span className="flex min-w-0 items-center justify-between gap-2">
                   <span className="min-w-0 font-medium wrap-anywhere">
-                    {commitFilesStatus?.refName ?? gt`(detached HEAD)`}
+                    {commitFilesStatus?.refName ?? (isJj ? gt`(no bookmark)` : gt`(detached HEAD)`)}
                   </span>
                   {commitDialogIsDefaultRef && (
                     <span className="text-right text-warning">
-                      <T>Default branch</T>
+                      {isJj ? <T>Default bookmark</T> : <T>Default branch</T>}
                     </span>
                   )}
                 </span>
@@ -2128,14 +2189,14 @@ function CheckoutGitActionsControl({
             <Button
               variant="outline"
               size="sm"
-              disabled={!canCreateFeatureBranch || noneSelected}
+              disabled={!canCreateFeatureBranch || !vcsActionsSupported || noneSelected}
               onClick={() => void runDialogAction(true)}
             >
-              <T>Commit on new branch</T>
+              {isJj ? <T>Commit on new bookmark</T> : <T>Commit on new branch</T>}
             </Button>
             <Button
               size="sm"
-              disabled={!canWriteSourceControl || noneSelected}
+              disabled={!canWriteSourceControl || !vcsActionsSupported || noneSelected}
               onClick={() => void runDialogAction(false)}
             >
               <T context="verb">Commit</T>
@@ -2148,6 +2209,7 @@ function CheckoutGitActionsControl({
       {showActions ? (
         <PublishRepositoryDialog
           open={isPublishDialogOpen}
+          unsupportedReason={unsupportedReason}
           onOpenChange={setIsPublishDialogOpen}
           environmentId={activeEnvironmentId}
           threadRef={activeThreadRef}
@@ -2165,9 +2227,15 @@ function CheckoutGitActionsControl({
         <DialogPopup className="max-w-xl">
           <DialogHeader>
             <DialogTitle>
-              {pendingDefaultBranchActionCopy?.title ?? gt`Run action on default branch?`}
+              {pendingDefaultBranchActionCopy?.title ??
+                (isJj ? gt`Run action on default bookmark?` : gt`Run action on default branch?`)}
             </DialogTitle>
             <DialogDescription>{pendingDefaultBranchActionCopy?.description}</DialogDescription>
+            {unsupportedReason !== null && (
+              <p role="alert" className="text-sm text-warning">
+                {unsupportedReason}
+              </p>
+            )}
             {featureBranchUnavailableReason && (
               <p className="text-xs text-muted-foreground">{featureBranchUnavailableReason}</p>
             )}
@@ -2186,7 +2254,7 @@ function CheckoutGitActionsControl({
               variant="outline"
               size="sm-multiline"
               onClick={() => continuePendingDefaultBranchAction(false)}
-              disabled={!canWriteSourceControl}
+              disabled={!canWriteSourceControl || !vcsActionsSupported}
             >
               {pendingDefaultBranchActionCopy?.continueLabel ?? gt`Continue`}
             </Button>
@@ -2194,9 +2262,17 @@ function CheckoutGitActionsControl({
               className="w-full max-w-full sm:w-auto"
               size="sm-multiline"
               onClick={() => continuePendingDefaultBranchAction(true)}
-              disabled={!canCreateFeatureBranch || featureBranchUnavailableReason !== null}
+              disabled={
+                !canCreateFeatureBranch ||
+                !vcsActionsSupported ||
+                featureBranchUnavailableReason !== null
+              }
             >
-              <T>Check out feature branch & continue</T>
+              {isJj ? (
+                <T>Check out feature bookmark & continue</T>
+              ) : (
+                <T>Check out feature branch & continue</T>
+              )}
             </Button>
           </DialogFooter>
         </DialogPopup>

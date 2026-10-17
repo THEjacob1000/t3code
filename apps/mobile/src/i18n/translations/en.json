@@ -7634,10 +7634,36 @@
   "83297c79d5753217": "This environment is not connected.",
   "e97081b544864b59": "Commit",
   "e7b903477a595cf7": "Push",
-  "f6a09d428343a9b9": ["View ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Create ", ["shortLabel"]],
+  "b329668ee463e6b0": [
+    "View ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "902f8c82a3c77c43": [
+    "Create ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "b15000c0de465232": "Jujutsu action in progress.",
   "cdaf8495788f5c45": "Git action in progress.",
   "0b2a63f4f56a2294": "Git status is unavailable.",
+  "73daafdb087e8eba": "Bookmark is up to date. No action needed.",
   "09afcdf63ff36582": [
     [
       "kind",
@@ -7655,7 +7681,20 @@
     ]
   ],
   "c8d546b7a4352f76": "Commit & push",
-  "8606cf0257c46069": ["Commit, push & ", ["shortLabel"]],
+  "d79e02ebb121954e": [
+    "Commit, push & ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "c81b748d11429657": "Publish repository",
   "f6aa056be674d440": [
     [
       "kind",
@@ -7668,20 +7707,126 @@
       }
     ]
   ],
+  "aa2dd5c6260c6dee": "No local changes to push.",
   "874f580f14f98712": "No local commits to push.",
-  "b13035c4c3e6ccae": ["Push & create ", ["shortLabel"]],
+  "7fafa2cd536434c0": "Sync bookmark",
+  "6078e9c80c32167c": "Sync ref",
   "1c62465168172651": "Sync branch",
+  "33358ecd84844f08": "Bookmark has diverged from upstream. Rebase/merge first.",
   "a4cec41b7334e4c0": "Branch has diverged from upstream. Rebase/merge first.",
   "ffc50cdf55ade72c": "Pull",
+  "4e69fa7ae1b8aaa8": [
+    "Push & create ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "9a867fbbd2446ec7": "The working copy is clean. Make changes before committing.",
+  "12e0c97dee56c7cb": "Workspace is clean. Make changes before committing.",
   "773c05ddfc6e1fd3": "Branch is up to date. No action needed.",
+  "12c28f25fda3cf43": [
+    "No bookmark here: create one before pushing or opening a ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "5760f69f95121c4e": [
+    "Create and checkout a ref before pushing or opening a ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "No bookmark here: create one before pushing or opening a change request.",
+        "mr": "No bookmark here: create one before pushing or opening an MR.",
+        "other": [
+          "No bookmark here: create one before pushing or opening ",
+          ["changeRequest"],
+          "."
+        ],
+        "pr": "No bookmark here: create one before pushing or opening a PR."
+      }
+    ]
+  ],
   "4ff099da295322ea": "Worktree is clean. Make changes before committing.",
   "3185100fcff5e9b5": "Commit is currently unavailable.",
+  "44d9c3aed08dc908": "No bookmark here: create one before pushing.",
+  "fc9af00a3347422a": "Detached HEAD: check out a branch before pushing.",
   "208b09bf47d09af2": "Detached HEAD: checkout a branch before pushing.",
+  "767a8e43033f7de9": "Commit local changes before pushing.",
   "4c0ada2e443d6ec8": "Commit or stash local changes before pushing.",
+  "55f9dfb5073537e7": "Bookmark is behind upstream. Pull/rebase before pushing.",
   "967be4590b4e8cee": "Branch is behind upstream. Pull/rebase before pushing.",
   "2f6451d740159f3f": "Add an \"origin\" remote before pushing.",
   "ab6c5c4ec7614435": "Push is currently unavailable.",
   "e0080dcb2944e8cd": ["View ", ["shortLabel"], " is currently unavailable."],
+  "2a156d66a0912206": [
+    "No bookmark here: create one before creating a ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "a57fdfbc0310f724": [
+    "Detached HEAD: check out a branch before creating a ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "2b682194bb62d2e0": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "No bookmark here: create one before creating a change request.",
+        "mr": "No bookmark here: create one before creating an MR.",
+        "other": ["No bookmark here: create one before creating ", ["changeRequest"], "."],
+        "pr": "No bookmark here: create one before creating a PR."
+      }
+    ]
+  ],
   "c078adba3169f37a": [
     [
       "kind",
@@ -7693,6 +7838,20 @@
         "pr": "Detached HEAD: checkout a branch before creating a PR."
       }
     ]
+  ],
+  "54103404ba692c41": [
+    "Add an \"origin\" remote before creating a ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
   ],
   "4fd533f92a56594a": [
     [
@@ -7706,111 +7865,297 @@
       }
     ]
   ],
-  "9e63c7a3ca9ae59d": [
+  "c10da66bbc5e89f8": [
+    "No local ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "changes",
+        "other": "commits"
+      }
+    ],
+    " to include in a ",
     [
       "kind",
       "select",
       {
-        "generic": "No local commits to include in a change request.",
-        "mr": "No local commits to include in an MR.",
-        "other": ["No local commits to include in ", ["changeRequest"], "."],
-        "pr": "No local commits to include in a PR."
+        "generic": "change request",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
       }
-    ]
+    ],
+    "."
   ],
-  "4fcad24f8b86e331": [
+  "b0a323eda8ceb911": [
+    "No local ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "changes",
+        "other": "commits"
+      }
+    ],
+    " to include in ",
     [
       "kind",
       "select",
       {
-        "generic": "Branch is behind upstream. Pull/rebase before creating a change request.",
-        "mr": "Branch is behind upstream. Pull/rebase before creating an MR.",
-        "other": [
-          "Branch is behind upstream. Pull/rebase before creating ",
-          ["changeRequest"],
-          "."
-        ],
-        "pr": "Branch is behind upstream. Pull/rebase before creating a PR."
+        "generic": "a change request",
+        "mr": "an MR",
+        "other": [["changeRequest"]],
+        "pr": "a PR"
       }
-    ]
+    ],
+    "."
+  ],
+  "7c61b554558428e9": [
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "Bookmark",
+        "other": "Branch"
+      }
+    ],
+    " is behind upstream. Pull/rebase before creating a ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "merge request",
+        "other": [["request"]],
+        "pr": "pull request"
+      }
+    ],
+    "."
+  ],
+  "2dcf16a598378967": [
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "Bookmark",
+        "other": "Branch"
+      }
+    ],
+    " is behind upstream. Pull/rebase before creating ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "a change request",
+        "mr": "an MR",
+        "other": [["changeRequest"]],
+        "pr": "a PR"
+      }
+    ],
+    "."
   ],
   "c81b5fc1ee2bc0e6": ["Create ", ["shortLabel"], " is currently unavailable."],
-  "bc98e8d56c68de29": "Commit & push to default branch?",
-  "7421576012c25066": [
-    "This action will commit and push changes on \"",
+  "afb00218ccdc6984": [
+    "Commit, push & create ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ],
+    " from default ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "bookmark",
+        "other": "branch",
+        "ref": "ref"
+      }
+    ],
+    "?"
+  ],
+  "bf9210c00a6409b5": [
+    "Push & create ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ],
+    " from default ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "bookmark",
+        "other": "branch",
+        "ref": "ref"
+      }
+    ],
+    "?"
+  ],
+  "a3820ced827991ef": [
+    "Commit & push to default ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "bookmark",
+        "other": "branch",
+        "ref": "ref"
+      }
+    ],
+    "?"
+  ],
+  "2e70188d88a2cf1a": [
+    "Push to default ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "bookmark",
+        "other": "branch",
+        "ref": "ref"
+      }
+    ],
+    "?"
+  ],
+  "b4758a5767dd0105": [
+    "This action will commit, push, and create ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          "a ",
+          [
+            "kind",
+            "select",
+            {
+              "generic": "change request",
+              "mr": "merge request",
+              "other": [["requestNoun"]],
+              "pr": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "a change request",
+              "mr": "an MR",
+              "other": [["requestWithArticle"]],
+              "pr": "a PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " on \"",
     ["branch"],
-    "\". You can continue on this branch or create a feature branch and run the same action there."
+    "\"."
+  ],
+  "a2482e9f7a74cc47": [
+    "This action will push local ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "changes",
+        "other": "commits"
+      }
+    ],
+    " and create ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          "a ",
+          [
+            "kind",
+            "select",
+            {
+              "generic": "change request",
+              "mr": "merge request",
+              "other": [["requestNoun"]],
+              "pr": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "a change request",
+              "mr": "an MR",
+              "other": [["requestWithArticle"]],
+              "pr": "a PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " on \"",
+    ["branch"],
+    "\"."
+  ],
+  "d5468b49254a166a": ["This action will commit and push changes on \"", ["branch"], "\"."],
+  "1def5c6cf5c1fef0": ["This action will push local changes on \"", ["branch"], "\"."],
+  "1c7dd615a07f9225": ["This action will push local commits on \"", ["branch"], "\"."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "You can continue on this bookmark or create a feature bookmark and run the same action there.",
+        "other": "You can continue on this branch or create a feature branch and run the same action there.",
+        "ref": "You can continue on this ref or create a feature ref and run the same action there."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": [
+    "Commit, push & create ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "change request",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
   ],
   "cf48122cc0de72b7": ["Commit & push to ", ["branch"]],
-  "c6a62a801b7b9054": "Push to default branch?",
-  "01717a8c21b9b8f8": [
-    "This action will push local commits on \"",
-    ["branch"],
-    "\". You can continue on this branch or create a feature branch and run the same action there."
-  ],
   "3e12875cfcd4c782": ["Push to ", ["branch"]],
-  "f4f6ceda3c10578f": ["Commit, push & create ", ["shortLabel"], " from default branch?"],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "This action will commit, push, and create a change request on \"",
-          ["branch"],
-          "\". You can continue on this branch or create a feature branch and run the same action there."
-        ],
-        "mr": [
-          "This action will commit, push, and create an MR on \"",
-          ["branch"],
-          "\". You can continue on this branch or create a feature branch and run the same action there."
-        ],
-        "other": [
-          "This action will commit, push, and create ",
-          ["changeRequest"],
-          " on \"",
-          ["branch"],
-          "\". You can continue on this branch or create a feature branch and run the same action there."
-        ],
-        "pr": [
-          "This action will commit, push, and create a PR on \"",
-          ["branch"],
-          "\". You can continue on this branch or create a feature branch and run the same action there."
-        ]
-      }
-    ]
+  "e014317329d3cd9a": [
+    "There are no changes to commit, so a feature bookmark can't be named. Create a bookmark yourself or continue on ",
+    ["branch"],
+    "."
   ],
-  "736e4e2ee18a6b47": ["Commit, push & create ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["Push & create ", ["shortLabel"], " from default branch?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "This action will push local commits and create a change request on \"",
-          ["branch"],
-          "\". You can continue on this branch or create a feature branch and run the same action there."
-        ],
-        "mr": [
-          "This action will push local commits and create an MR on \"",
-          ["branch"],
-          "\". You can continue on this branch or create a feature branch and run the same action there."
-        ],
-        "other": [
-          "This action will push local commits and create ",
-          ["changeRequest"],
-          " on \"",
-          ["branch"],
-          "\". You can continue on this branch or create a feature branch and run the same action there."
-        ],
-        "pr": [
-          "This action will push local commits and create a PR on \"",
-          ["branch"],
-          "\". You can continue on this branch or create a feature branch and run the same action there."
-        ]
-      }
-    ]
+  "4baef1042216985d": [
+    "There are no changes to commit, so a feature branch can't be named. Create a branch yourself or continue on ",
+    ["branch"],
+    "."
+  ],
+  "84dcdb4105742ccf": [
+    "This action doesn't commit your changes, so a feature branch can't be named. Create a branch yourself or continue on ",
+    ["branch"],
+    "."
   ],
   "12ebc88b678d7a97": "Issues cannot be browsed for this host yet.",
   "bee6095ec0820dd2": "Not connected. Add your personal API key to list its issues.",
@@ -7963,6 +8308,7 @@
   "6b5f4968cdc321b8": [["count"], " stopped"],
   "b0ae5317e8dcfc58": [["count"], " idle"],
   "c9e7bc311a041f09": "Project",
+  "9017233b3f82122c": "Bookmark",
   "d842d00ea0b81447": "Branch",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Workspace",
@@ -11062,6 +11408,9 @@
   "c10c63f28bc019af": "Could not restore queued messages.",
   "25ea9413fd563724": "Failed to pair with the environment.",
   "ba2b444c4aebc6ec": "This connection cannot update the thread's branch.",
+  "2b9e386444921021": "Switching bookmark",
+  "8e33d4954f95bafe": "Creating bookmark",
+  "bfc92da437152da5": "Creating workspace",
   "9ca21d8f7622f31a": "Attachments are not ready",
   "e8e508394f9ae7ab": "Wait for uploads to finish, or retry failed uploads.",
   "7f900c33fec31cf9": [
@@ -11972,6 +12321,8 @@
   "0bfb32fa43486ac7": "Hide changed files",
   "e8ca66826fa1869f": "Show changed files",
   "2801b4df3a4d8ab8": "Select diff",
+  "cfe42a0870a66989": "Against base bookmark",
+  "3084fd3b8658047f": "Working copy",
   "7a5d1c9379d91c1d": "Latest turn",
   "7e1351b99dc87a64": "Turn",
   "5278f972c1aa05e9": "Repository",
@@ -11998,6 +12349,8 @@
   "ceaff808ba0d18b9": ["PR #", ["number"], " review"],
   "b0de4bd3441de464": "Review",
   "1dfec1c0298657df": "line",
+  "2b362f89b0c7cc02": "Working copy changes",
+  "9bfc203d9ca75f3b": "Base bookmark unavailable",
   "c48d0a86cc82958b": "File preview exceeds the size limit. Counts include all changes.",
   "71ad2e0105adec60": "Could not display file preview.",
   "2c5bf0d0534bc852": "Could not load diff. Select the file to retry.",
@@ -12613,7 +12966,15 @@
   "19074843c7d134dc": "No transcript yet.",
   "49c9b8a07b7e7cf2": ["Hide connection details for ", ["title"]],
   "c13537d20c3ff6a9": ["Show connection details for ", ["title"]],
+  "a5aa8316181a45c8": "Could not switch bookmark",
+  "86ecd602ddfb6da7": "The bookmark could not be switched.",
+  "88cf597b78645bdf": "Bookmark",
+  "c426978fb66c89f9": "Find a bookmark",
+  "65a2b0f9c15ee7eb": "Clear bookmark search",
   "dd4665158847ac53": "Clear branch search",
+  "a87851a6249ac8e0": "Loading bookmarks…",
+  "41bd6135dcf849d6": "No matching bookmarks",
+  "d81e2f41b8395216": "No bookmarks available",
   "7428cee66ea1309a": [
     "Next reconnect at ",
     {
@@ -12636,16 +12997,21 @@
     " or remove it from the draft."
   ],
   "355c1fda8a1cc178": "Could not queue task",
+  "29fdba73f0886653": "Choose a base bookmark before creating a workspace.",
   "5ed58f4bd714f5b2": "The task could not be saved to the outbox.",
   "e5a6480346fec1d3": "Choose a base branch before creating a worktree.",
   "b36dbdd5a03a16ad": "Wait for shared content to finish importing.",
   "e6c73e602ae27cbf": "Opens the project picker",
   "55c1f1fbda09abfe": ["Project: ", ["project"]],
+  "6650848e98b37b95": "Switches to a new workspace",
   "38b8880647a409b9": "Switches to a new worktree",
+  "2e7ee35b72d34aae": "Switches to the current working copy",
   "7c5f3c52380bc996": "Switches to the current checkout",
   "53d01f19a9e8e793": "Chooses the repositories the new worktree holds",
   "720e66619feea1db": ["Repositories in the new worktree: ", ["selection"]],
+  "36929ad72f37498e": ["Base bookmark: ", ["bookmark"]],
   "d9c09b63603efb6d": ["Base branch: ", ["branch"]],
+  "e30db105bfe798d5": ["Bookmark: ", ["bookmark"]],
   "cfda2965d282afc2": ["Branch: ", ["branch"]],
   "64338d507e708bef": "The shared content is no longer in the inbox. You can continue editing this task draft.",
   "c5b11890aa7f406f": "What should we work on?",
@@ -12829,6 +13195,12 @@
   "ded43a280aed9f20": "Open thread",
   "5097fdc4275cdf52": "Automation",
   "7635dd64bbbe10ec": "Open automation",
+  "cccd903e36cbc6b2": "No bookmark",
+  "872428ab749eef57": "Jujutsu unavailable",
+  "edd859b4fe8a5a6a": "Jujutsu controls",
+  "12c1c634d8c79131": "Turn diffs and workspace changes",
+  "a2b645420155fd85": "Commit, bookmarks, repositories",
+  "80603c8403b5792d": "Commit, files, bookmarks",
   "36e611becc48c0fc": "No project scripts",
   "e4cc0c9d2dab4b7a": "This project has no saved scripts yet",
   "ff14af278ec777a8": ["Dismiss message from ", ["guestName"]],
@@ -12949,6 +13321,7 @@
   "6837963e9a802a65": "Current folder",
   "e3c5b4c1821c139f": "Could not copy the request. Try again.",
   "e2dd1df33d37f171": "ChatGPT usage limit reached",
+  "93c8835b6285fb9c": "Dismiss repository fallback notice",
   "10521545b6e92148": "The selected project is unavailable. Reconnect and try again.",
   "d34728de093178e2": "The server did not report whether this project is at the repository root, so this worktree cannot be reused safely. Update the server or choose another branch.",
   "19884bc2089327b0": "This project is a repository subdirectory. Choose another branch or add the repository root as a project to reuse this worktree.",
@@ -12992,7 +13365,12 @@
       }
     ]
   ],
+  "9cdc47e548dd330a": "New workspace",
+  "5a62c0033b61dd88": "Current workspace",
+  "cd11632eaf78e43a": "Current working copy",
   "3156e97be5954f86": "Current worktree",
+  "15d4782af21c102c": "Choose bookmark",
+  "595e34e2fb4687cd": "workspace",
   "f7f2709e6c390635": "Could not switch machine",
   "432b9348e3be0d06": "The server could not prepare triage.",
   "d709f5b9ca38b7d9": "Sending…",
@@ -13154,6 +13532,14 @@
   "c200964be0b383bb": "Stopped before the agent confirmed reading this. It may not have been delivered.",
   "ad7ed8b0d622f0f2": "Steered the active turn",
   "90005ecaf617a07c": "Originally queued, then promoted to steer the active turn",
+  "30189d8a2711dc6a": "Check project and base bookmark",
+  "34eeb172f9757631": "Fetch base bookmark",
+  "cbd1d9c9026f148c": "Setting up workspace…",
+  "8f1c1373dba46605": "Workspace setup cancelled",
+  "e475e9baface1801": "Workspace setup failed",
+  "263179aed256fd5e": "Workspace ready",
+  "fc00391641bc5c6a": "Workspace setup",
+  "e879cb315a562b25": "Workspace setup details",
   "94e2249f07c5618b": "Worktree setup details",
   "f4863adc6ba72b82": "Setup script",
   "573cc24c455d486e": [
@@ -13161,7 +13547,9 @@
     ["scriptName"],
     ". Show setup progress."
   ],
+  "cf769ef68b305a8b": "Workspace ready, setup script failed",
   "6bbcee8617171c8e": [["label"], ". Show setup details."],
+  "b47f52380c0d3cd1": "Cancel workspace setup",
   "daa8d4e15cd5e730": "Cancel worktree setup",
   "7df53f0457a7d8fa": [["label"], ", ", ["status"]],
   "dccefaab6417df17": "Setup script output",
@@ -13401,7 +13789,11 @@
   "8a79c29136eccfc5": "Questions to consider",
   "b626be04f15c5cbd": ["Open ", ["path"], " at line ", ["line"], " in full diff"],
   "a28a72ca7a62c2a7": "Could not start the review guide.",
+  "6a03cecd83a7af25": "Workspace bookmark naming",
+  "52d62fd240a55915": "Add your prefix to the generated bookmark name.",
+  "ddf3a898632f1ae2": "Bookmark prefix",
   "74676ac4a7cd9524": "Branch prefix",
+  "bc7981e855bb22dc": "Bookmark naming instructions",
   "ea59a37d51ad7dd7": "Branch naming instructions",
   "2bc57a197d6e6d26": "Append instructions to the naming prompt.",
   "e476c7992bc7bd3e": "Reclaim database space",
@@ -13431,10 +13823,28 @@
   "0c6a492b49c4667c": ["Manage ", ["provider"]],
   "bd8c6798c25a4b73": ["Source control providers · ", ["environment"]],
   "c73b6841a79e2e6d": ["Offer ", ["provider"], " when adding or publishing a project"],
+  "9994100324bee7a1": "Bookmarks & workspaces",
+  "7c3294e6e02d8f24": "New bookmark",
+  "26d95ea8c2758481": "New bookmark name",
   "7b43c9e41d7bb5eb": "New branch name",
+  "6dace5c5a4649558": "Create & switch",
+  "e6dc15ea696d2600": "Workspace base bookmark",
   "795d309da3ee9571": "Worktree base branch",
+  "7d99c2fe45d9a940": "Workspace bookmark name",
   "f85f86d550f7586e": "Worktree branch name",
+  "953a39483d2b1317": "Create workspace",
+  "b41b9edc8d9c8ce9": "Existing bookmarks",
+  "b696dd3e62b4a8c1": "Loading bookmarks...",
+  "e82590936bd299ce": "No local bookmarks found.",
+  "0c46dc37f3314a7e": "Active in this thread",
+  "ce203198388bce12": "Active in another workspace",
+  "30f982c224ef0702": "Default bookmark",
+  "2cda0bcf00315765": "Local bookmark",
+  "71d4c57bc8ca7c01": "(no bookmark)",
   "cc6d02876c26af67": "Cancel commit",
+  "1201e0a695dc71d1": "Commit on new bookmark",
+  "6b1f64f80b56431a": "Jujutsu does not run Git hooks.",
+  "7c3e178b06179075": "You’re on the default bookmark. You can create a new bookmark when committing.",
   "7842a9e016fbdf50": "You’re on the default branch. You can create a new branch when committing.",
   "2e463c1f880b8d56": "Commit message",
   "9370fdce25dca815": "Leave empty to generate a message automatically.",
@@ -13460,6 +13870,8 @@
     }
   ],
   "3cfe94b56a7f1e0a": "No changed files to commit.",
+  "1b8c003e9de4dffd": "Run action on default bookmark?",
+  "a18948828f1b8b7a": "Switch to feature bookmark & continue",
   "615c79bda1e1db07": [
     [
       "count",
@@ -13471,6 +13883,9 @@
     ]
   ],
   "7fc716a043339639": "Inspect turn diffs",
+  "70f451940289feed": "Inspect workspace changes and turn diffs",
+  "78728278e4eef68d": "Switch bookmark, create bookmark, or move to a workspace",
+  "4c04e791ab206687": "View bookmarks and workspaces",
   "c8bdf26aca4d8003": [
     [
       "term",
@@ -13945,6 +14360,7 @@
   ],
   "172bd168010e1783": "No speech model matches.",
   "15cf1e5f6faf65ee": "No voice matches.",
+  "0206894db6a3e678": "Base bookmark",
   "2a2fa55f8a6965af": "Goal objective",
   "a49ef781dc54ea85": "Copy goal",
   "8a4854e7c82b6069": "Shows the goal objective and usage",

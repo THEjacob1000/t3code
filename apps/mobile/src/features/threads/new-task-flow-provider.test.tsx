@@ -4,12 +4,14 @@ import { EnvironmentRegistry } from "@t3tools/client-runtime/connection";
 import { createEnvironmentSubscriptionAtomFamily } from "@t3tools/client-runtime/state/runtime";
 import {
   AuthFilesystemReadScope,
+  type VcsStatusLocalResult,
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   ProjectId,
   type VcsListRefsResult,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
+import { resolveVcsUnsupportedReason } from "@t3tools/shared/vcs";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
@@ -54,9 +56,33 @@ vi.mock("../../state/entities", () => ({
   useEnvironmentServerConfig: () => mocks.serverConfig() ?? null,
   useServerConfigs: () => new Map(),
 }));
-vi.mock("../../state/vcs", () => ({
-  vcsEnvironment: { status: mocks.status, listRefs: mocks.refs },
-}));
+vi.mock("../../state/vcs", async () => {
+  const { useEnvironmentQuerySelector } = await import("../../state/query");
+  const select = (status: AsyncResult.AsyncResult<VcsStatusLocalResult>) =>
+    resolveVcsUnsupportedReason(AsyncResult.isSuccess(status) ? status.value : null);
+  function readVcsUnsupportedReason(environmentId: EnvironmentId, cwd: string) {
+    return select(
+      mocks.registry().get(mocks.status({ environmentId, input: { cwd, includeRemote: false } })),
+    );
+  }
+  return {
+    vcsEnvironment: { status: mocks.status, listRefs: mocks.refs },
+    readVcsUnsupportedReason,
+    useVcsActionSupport(environmentId: EnvironmentId | null, cwd: string | null) {
+      const unsupportedReason = useEnvironmentQuerySelector(
+        environmentId && cwd
+          ? mocks.status({ environmentId, input: { cwd, includeRemote: false } })
+          : null,
+        select,
+      );
+      return {
+        unsupportedReason,
+        canUseVcsActions: () =>
+          !environmentId || !cwd || readVcsUnsupportedReason(environmentId, cwd) === null,
+      };
+    },
+  };
+});
 vi.mock("../../state/filesystem", () => ({ filesystemEnvironment: {} }));
 vi.mock("../../state/projects", () => ({
   projectEnvironment: { readFile: mocks.readFile, openScratch: {} },
@@ -165,6 +191,7 @@ function setup() {
   let checkout = "main";
   let checkoutIsRepo = true;
   let holdStatus = false;
+  let unsupportedReason: string | undefined;
   const emitters = new Map<string, (branch: string, isRepo?: boolean) => void>();
   const runtime = Atom.runtime(
     Layer.succeed(EnvironmentRegistry.EnvironmentRegistry, {
@@ -175,17 +202,24 @@ function setup() {
     label: "test:new-task-status",
     idleTtlMs: 10_000,
     subscribe: ({ cwd }: { cwd: string }) =>
-      Stream.callback<{ refName: string; isRepo: boolean }>((queue) =>
-        Effect.acquireRelease(
-          Effect.sync(() => {
-            events.push(`start:${cwd}`);
-            const emit = (refName: string, isRepo = true) =>
-              void Queue.offerUnsafe(queue, { refName, isRepo });
-            emitters.set(cwd, emit);
-            if (!holdStatus) emit(checkout, checkoutIsRepo);
-          }),
-          () => Effect.sync(() => void events.push(`stop:${cwd}`)),
-        ),
+      Stream.callback<{ refName: string; isRepo: boolean; vcs?: VcsStatusLocalResult["vcs"] }>(
+        (queue) =>
+          Effect.acquireRelease(
+            Effect.sync(() => {
+              events.push(`start:${cwd}`);
+              const emit = (refName: string, isRepo = true) =>
+                void Queue.offerUnsafe(queue, {
+                  refName,
+                  isRepo,
+                  ...(unsupportedReason === undefined
+                    ? {}
+                    : { vcs: { kind: "jj", unsupportedReason } }),
+                });
+              emitters.set(cwd, emit);
+              if (!holdStatus) emit(checkout, checkoutIsRepo);
+            }),
+            () => Effect.sync(() => void events.push(`stop:${cwd}`)),
+          ),
       ),
   });
   mocks.status.mockImplementation(status);
@@ -252,6 +286,10 @@ function setup() {
     checkout(branch: string, isRepo = true) {
       checkout = branch;
       checkoutIsRepo = isRepo;
+    },
+    async refuseCheckout(cwd: string) {
+      unsupportedReason = "This workspace is unsupported";
+      await act(async () => emitters.get(cwd)!(checkout));
     },
     holdStatus() {
       holdStatus = true;
@@ -508,4 +546,60 @@ it("saves the effort chosen in the picker over the previously remembered effort"
     ...selection,
     options,
   });
+});
+
+it.each(["saved", "default"])(
+  "can leave an unsupported %s worktree choice and build a local task",
+  async (source) => {
+    using screen = setup();
+    mocks.serverConfig.mockReturnValue({
+      settings: DEFAULT_SERVER_SETTINGS,
+      providers: [
+        {
+          instanceId: "codex",
+          driver: "codex",
+          displayName: "Codex",
+          enabled: true,
+          installed: true,
+          auth: { status: "authenticated" },
+          models: [{ slug: "test-model", name: "Test Model", isCustom: false, capabilities: null }],
+        },
+      ],
+      environment: { capabilities: {} },
+    });
+    await screen.render(true);
+    await act(() => {
+      screen.current.setPrompt("Keep chatting");
+      if (source === "saved") screen.current.setWorkspaceMode("worktree");
+    });
+    await screen.refuseCheckout("/a");
+    expect(screen.current.workspaceMode).toBe("worktree");
+    expect(screen.current.vcsUnsupportedReason).toBe("This workspace is unsupported");
+    const metadata = {
+      threadId: "thread",
+      commandId: "command",
+      messageId: "message",
+      createdAt: "2026-07-01T00:00:00.000Z",
+    };
+    expect(screen.current.buildPendingTaskMessage(metadata)).toBeNull();
+    await act(() => screen.current.setWorkspaceMode("local"));
+    expect(screen.current.buildPendingTaskMessage(metadata)).toMatchObject({
+      text: "Keep chatting",
+      creation: { workspaceMode: "local" },
+    });
+    await act(() => screen.current.setWorkspaceMode("worktree"));
+    expect(screen.current.workspaceMode).toBe("local");
+  },
+);
+
+it("checks an existing workspace's support when a branch selection is made", async () => {
+  using screen = setup();
+  await screen.render(true);
+  // The picker calls the guard from its last render, so it must read status at press time.
+  const canUseVcsActions = screen.current.canUseVcsActions;
+  expect(canUseVcsActions(null)).toBe(true);
+  expect(canUseVcsActions("/a/workspace")).toBe(true);
+  await screen.refuseCheckout("/a/workspace");
+  expect(canUseVcsActions("/a/workspace")).toBe(false);
+  expect(canUseVcsActions(null)).toBe(true);
 });

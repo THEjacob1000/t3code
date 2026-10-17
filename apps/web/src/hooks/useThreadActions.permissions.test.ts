@@ -7,6 +7,7 @@ import {
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
+import * as Option from "effect/Option";
 import { AsyncResult } from "effect/reactivity";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -60,6 +61,10 @@ const state = vi.hoisted(() => ({
   onArchivedSnapshotRead: undefined as (() => void) | undefined,
   archivedSnapshotFails: false,
   sessionLookupFails: false,
+  vcsKind: "git" as "git" | "jj",
+  statusPending: false,
+  statusRequests: [] as { environmentId: string; input: { cwd: string; includeRemote: boolean } }[],
+  cleanupFailure: null as "removeWorktree" | "refreshStatus" | null,
 }));
 
 vi.mock("gt-react", async (importOriginal) => {
@@ -97,6 +102,9 @@ vi.mock("../state/use-atom-command", () => ({
         return AsyncResult.failure(Cause.fail(new Error("Server denied the request")));
       }
       state.afterRequest?.(action);
+      if (action === state.cleanupFailure) {
+        return AsyncResult.failure(Cause.fail(new Error("Cleanup failed")));
+      }
       return AsyncResult.success(undefined);
     },
 }));
@@ -159,7 +167,36 @@ vi.mock("../state/threads", () => ({
   ),
 }));
 vi.mock("../state/vcs", () => ({
-  vcsEnvironment: { removeWorktree: "removeWorktree", refreshStatus: "refreshStatus" },
+  vcsEnvironment: {
+    status: (target: (typeof state.statusRequests)[number]) => {
+      state.statusRequests.push(target);
+      return "vcsStatus";
+    },
+    removeWorktree: "removeWorktree",
+    refreshStatus: "refreshStatus",
+  },
+}));
+vi.mock("../rpc/atomRegistry", () => ({
+  appAtomRegistry: {
+    get: () => new Map([["secondary", state.serverConfig]]),
+    getNodes: () =>
+      new Map([
+        [
+          "vcsStatus",
+          {
+            valueOption: () =>
+              Option.some(
+                state.statusPending
+                  ? AsyncResult.initial()
+                  : AsyncResult.success({ vcs: { kind: state.vcsKind } }),
+              ),
+          },
+        ],
+      ]),
+  },
+}));
+vi.mock("../previewStateStore", () => ({
+  clearThreadPreviewState: () => state.localEffects.push("clear-preview"),
 }));
 vi.mock("../state/entities", () => ({
   readEnvironmentServerConfigLoaded: () => true,
@@ -368,6 +405,10 @@ beforeEach(() => {
   state.onArchivedSnapshotRead = undefined;
   state.archivedSnapshotFails = false;
   state.sessionLookupFails = false;
+  state.vcsKind = "git";
+  state.statusPending = false;
+  state.statusRequests = [];
+  state.cleanupFailure = null;
   useRightPanelStore.setState(useRightPanelStore.getInitialState(), true);
   useDiffPanelStore.setState(useDiffPanelStore.getInitialState(), true);
   usePreviewMiniPlayerStore.setState(usePreviewMiniPlayerStore.getInitialState(), true);
@@ -444,6 +485,7 @@ describe("thread action permissions", () => {
       "clear-draft:side-chat",
       "refresh-archive",
       "clear-terminal-ui",
+      "clear-preview",
     ]);
     expect(state.localEffects).not.toContain("clear-draft:fork");
     expect(state.localEffects).not.toContain("clear-draft:other-side-chat");
@@ -515,6 +557,32 @@ describe("thread action permissions", () => {
       ...(expected === "removed" ? ["removeWorktree", "refreshStatus"] : []),
     ]);
   }
+
+  it("uses Jujutsu terminology for workspace cleanup and its errors", async () => {
+    seedWorktreeThread();
+    state.vcsKind = "jj";
+    state.cleanupFailure = "removeWorktree";
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect((await useThreadActions().deleteThread(target))._tag).toBe("Success");
+      expect(state.confirm).toHaveBeenCalledWith(
+        expect.stringContaining("Delete the workspace too?"),
+        { variant: "destructive" },
+      );
+      expect(state.statusRequests).toEqual([
+        { environmentId: secondary, input: { cwd: "/worktrees/thread", includeRemote: false } },
+      ]);
+      expect(state.toasts).toContain("Failed to delete workspace");
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it("does not wait for pending checkout status before deleting a thread", async () => {
+    seedWorktreeThread();
+    state.statusPending = true;
+    await expectWorktreeDelete("removed");
+  });
 
   it("offers to delete the worktree that only its side chats and subagents share", async () => {
     const sideChatId = ThreadId.make("side-chat");

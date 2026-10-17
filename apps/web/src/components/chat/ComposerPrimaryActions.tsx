@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { GIT_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import { msg, useGT, useMessages } from "gt-react";
 import {
   CheckIcon,
@@ -63,6 +64,8 @@ interface ComposerPrimaryActionsProps {
   sendDisabledReason: string | null;
   isEnvironmentUnavailable: boolean;
   isPreparingWorktree: boolean;
+  /** The project's VCS noun for a worktree; Git's is the fallback while status is unknown. */
+  workspaceNoun?: string;
   hasSendableContent: boolean;
   canResume?: boolean;
   preserveComposerFocusOnPointerDown?: boolean;
@@ -287,6 +290,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   sendDisabledReason,
   isEnvironmentUnavailable,
   isPreparingWorktree,
+  workspaceNoun = GIT_VCS_TERMINOLOGY.workspaceNoun,
   hasSendableContent,
   canResume = false,
   preserveComposerFocusOnPointerDown = false,
@@ -481,7 +485,9 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
       ? gt`Sending when ready`
       : (sendDisabledReason ??
         (isPreparingWorktree
-          ? gt`Preparing worktree`
+          ? workspaceNoun === "workspace"
+            ? gt`Preparing workspace`
+            : gt`Preparing worktree`
           : isSendBusy
             ? isEditingQueuedMessage
               ? gt`Updating queued message`

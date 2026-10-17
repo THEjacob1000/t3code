@@ -1,3 +1,4 @@
+import type { VcsTerminology } from "@t3tools/shared/vcs";
 import type { ContextMenuItem, KeybindingCommand, ThreadGroup } from "@t3tools/contracts";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { mSource, msg } from "gt-react";
@@ -47,11 +48,21 @@ export type DraftActionMenuId =
   | "project-settings"
   | "discard";
 
+function copyRefLabel(terminology: VcsTerminology | null | undefined, resolve: MessageResolver) {
+  if (terminology === null) return resolve(msg({ context: "copy the VCS ref name" })`Ref`);
+  return resolve(
+    terminology?.refNoun === "bookmark"
+      ? msg({ context: "copy the jj bookmark name" })`Bookmark`
+      : msg({ context: "copy the git branch name" })`Branch`,
+  );
+}
+
 export function buildDraftActionMenuItems(
   options: {
     readonly hasPath: boolean;
     readonly hasBranch: boolean;
     readonly hasProject: boolean;
+    readonly terminology?: VcsTerminology | null;
   },
   resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<DraftActionMenuId>> {
@@ -75,7 +86,7 @@ export function buildDraftActionMenuItems(
           ? [
               {
                 id: "copy-branch" as const,
-                label: resolve(msg({ context: "copy the git branch name" })`Branch`),
+                label: copyRefLabel(options.terminology, resolve),
                 icon: "git-branch",
               },
             ]
@@ -115,6 +126,7 @@ export interface ThreadActionMenuState {
   /** The groups this thread can join. */
   readonly groups?: ReadonlyArray<ThreadGroup>;
   readonly branch: string | null;
+  readonly terminology?: VcsTerminology | null;
   readonly isPinned: boolean;
   readonly isSettled: boolean;
   readonly autoSettleEnabled: boolean;
@@ -294,6 +306,7 @@ function snoozeChildren(
 /** Thread identifiers first, then workspace details. */
 function copyChildren(
   branch: string | null,
+  terminology: VcsTerminology | null | undefined,
   resolve: MessageResolver,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   return [
@@ -302,7 +315,7 @@ function copyChildren(
       ? [
           {
             id: "copy-branch" as const,
-            label: resolve(msg({ context: "copy the git branch name" })`Branch`),
+            label: copyRefLabel(terminology, resolve),
             icon: "git-branch",
             separatorBefore: true,
           },
@@ -511,7 +524,9 @@ export function buildSidebarThreadMenuItems(
       {
         id: "copy",
         label: resolve(msg({ context: "submenu of other things to copy" })`Copy other`),
-        children: copyChildren(state.branch, resolve).map(({ icon: _icon, ...child }) => child),
+        children: copyChildren(state.branch, state.terminology, resolve).map(
+          ({ icon: _icon, ...child }) => child,
+        ),
       },
     ],
     [
@@ -690,7 +705,7 @@ export function buildThreadActionMenuItems(
       id: "copy",
       label: resolve(msg({ context: "submenu of other things to copy" })`Copy other`),
       icon: "copy",
-      children: copyChildren(state.branch, resolve),
+      children: copyChildren(state.branch, state.terminology, resolve),
     },
     { id: "project-settings", label: resolve(msg("Project settings")), icon: "settings" },
     {

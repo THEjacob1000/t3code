@@ -1,3 +1,4 @@
+import { GIT_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import type {
   GitActionRequestInput,
   RunVcsStackedActionInput,
@@ -142,7 +143,10 @@ vi.mock("../../../state/use-selected-thread-worktree", () => ({
   useSelectedThreadWorktree: () => ({ selectedThreadCwd: state.cwd }),
 }));
 vi.mock("../../../state/use-selected-thread-git-state", () => ({
-  useSelectedThreadGitState: () => ({ gitOperationLabel: null }),
+  useSelectedThreadGitState: () => ({
+    vcsTerminology: GIT_VCS_TERMINOLOGY,
+    gitOperationLabel: null,
+  }),
 }));
 vi.mock("../../../state/use-selected-thread-git-actions", () => ({
   useSelectedThreadGitActions: () => ({

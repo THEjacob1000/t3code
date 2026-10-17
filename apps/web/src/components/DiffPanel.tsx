@@ -135,6 +135,11 @@ import { reviewEnvironment } from "../state/review";
 import { filesystemEnvironment } from "../state/filesystem";
 import { vcsEnvironment } from "../state/vcs";
 import { buildBaseRefChoices, filterBaseRefChoices } from "../lib/baseRefChoices";
+import {
+  resolveVcsTerminology,
+  resolveVcsUnsupportedReason,
+  supportsVcsActions,
+} from "@t3tools/shared/vcs";
 import { createGitDiffFileContentsLoader } from "../lib/diffFileContents";
 
 import { observeIntersection } from "~/lib/observeIntersection";
@@ -447,6 +452,16 @@ export default function DiffPanel({
     savedGitRepository ?? (threadFolderIsRepo ? null : (gitRepositories[0] ?? null));
   const gitCwd = gitRepositoryResolving ? null : (gitRepository?.cwd ?? activeCwd);
   const isGitRepo = threadFolderIsRepo || gitRepository !== null;
+  const selectedRepositoryStatusQuery = useEnvironmentQuery(
+    visible && gitRepository !== null && activeThread && gitCwd
+      ? vcsEnvironment.status({ environmentId: activeThread.environmentId, input: { cwd: gitCwd } })
+      : null,
+  );
+  const checkoutStatus =
+    gitRepository === null ? gitStatusData : selectedRepositoryStatusQuery.data;
+  const vcsUnsupportedReason = resolveVcsUnsupportedReason(checkoutStatus);
+  const canInspectCheckout = isGitRepo && supportsVcsActions(checkoutStatus);
+  const isJj = resolveVcsTerminology(checkoutStatus).refNoun === "bookmark";
   const turnDiffSummaries = useThreadCheckpointSummaries(threadRef);
   const orderedTurnDiffSummaries = turnDiffSummaries.toSorted((left, right) => {
     if (left.checkpointTurnCount !== right.checkpointTurnCount) {
@@ -460,7 +475,7 @@ export default function DiffPanel({
   );
   // A plain folder holding tracked repositories has no branch or working tree of its own; every
   // way into the panel lands on its latest turn.
-  const turnDiffsOnly = !isGitRepo && hasRepositoryChanges;
+  const turnDiffsOnly = !canInspectCheckout && hasRepositoryChanges;
   const rememberedBaseRef = useDiffPanelStore((state) =>
     selectThreadBranchBaseRef(state, panelThreadRef),
   );
@@ -579,11 +594,12 @@ export default function DiffPanel({
           toTurnCount: selectedCheckpointTurnCount,
         }
       : null;
+  const canInspectSelectedTurn =
+    selectedTurn !== undefined && (canInspectCheckout || selectedTurn.repositories !== undefined);
+  const selectedDiffUnsupportedReason =
+    toolCallSelection || (selectedTurn && canInspectSelectedTurn) ? null : vcsUnsupportedReason;
   const checkpointDiffScopeKey =
-    (isGitRepo || hasRepositoryChanges) &&
-    selectedTurn !== undefined &&
-    activeThread &&
-    selectedCheckpointRange
+    canInspectSelectedTurn && selectedTurn !== undefined && activeThread && selectedCheckpointRange
       ? JSON.stringify([
           activeThread.environmentId,
           activeThreadId,
@@ -602,7 +618,7 @@ export default function DiffPanel({
       ignoreWhitespace: diffIgnoreWhitespace,
       cacheScope: selectedTurn ? `turn:${selectedTurn.runId}` : null,
     },
-    { enabled: visible && (isGitRepo || hasRepositoryChanges) && selectedTurn !== undefined },
+    { enabled: visible && canInspectSelectedTurn },
   );
   const checkpointDiffData = useRetainedScopedValue(
     checkpointDiffScopeKey,
@@ -610,7 +626,7 @@ export default function DiffPanel({
     activeCheckpointDiff.error === null,
   );
   const branchDiffPreviewScopeKey =
-    canReadFiles && isGitSelection && activeThread && gitCwd
+    canInspectCheckout && canReadFiles && isGitSelection && activeThread && gitCwd
       ? JSON.stringify([
           activeThread.environmentId,
           panelThreadRef?.threadId ?? null,
@@ -622,7 +638,7 @@ export default function DiffPanel({
         ])
       : null;
   const branchDiffPreviewInput =
-    visible && canReadFiles && isGitSelection && activeThread && gitCwd
+    visible && canInspectCheckout && canReadFiles && isGitSelection && activeThread && gitCwd
       ? {
           cwd: gitCwd,
           ...(selectedBaseRef ? { baseRef: selectedBaseRef } : {}),
@@ -639,20 +655,12 @@ export default function DiffPanel({
             : {}),
         }
       : undefined;
-  const canRefreshGitDiff = isGitRepo && isGitSelection && activeThread != null && gitCwd != null;
-  // The repository the preview reads; the same query as the thread folder's when they match.
-  const gitCwdStatusQuery = useEnvironmentQuery(
-    branchDiffPreviewInput && selectedCommitSha === null && activeThread && gitCwd
-      ? vcsEnvironment.status({
-          environmentId: activeThread.environmentId,
-          input: { cwd: gitCwd },
-        })
-      : null,
-  );
+  const canRefreshGitDiff =
+    canInspectCheckout && isGitSelection && activeThread != null && gitCwd != null;
   const statusRevision =
     selectedGitScope === "unstaged"
-      ? workingTreeStatusRevision(gitCwdStatusQuery.data)
-      : branchChangesStatusRevision(gitCwdStatusQuery.data);
+      ? workingTreeStatusRevision(checkoutStatus)
+      : branchChangesStatusRevision(checkoutStatus);
   // Read under the workspace mutation id so mutations made while hidden still refetch on show.
   const branchDiffPreviewAtom =
     branchDiffPreviewInput && activeThread
@@ -681,7 +689,7 @@ export default function DiffPanel({
   const workerPoolReady = useDiffWorkerPoolReady(useDiffWorkerPool());
   const branchDiffPreviewIsPending = useEnvironmentQueryRefresh(branchDiffPreviewAtom).isPending;
   const branchCommitsQuery = useEnvironmentQuery(
-    visible && scopeMenuOpen && isGitRepo && canReadFiles && activeThread && gitCwd
+    visible && scopeMenuOpen && canInspectCheckout && canReadFiles && activeThread && gitCwd
       ? reviewEnvironment.branchCommits({
           environmentId: activeThread.environmentId,
           input: {
@@ -722,7 +730,9 @@ export default function DiffPanel({
     selectedCommitSha !== null
       ? (selectedCommitSubject ?? gt`Commit ${{ sha: selectedCommitSha.slice(0, 7) }}`)
       : selectedGitScope === "unstaged"
-        ? gt`Uncommitted`
+        ? isJj
+          ? gt`Working copy`
+          : gt`Uncommitted`
         : gt`Changes`;
   const selectedTurnLabel = gt`Turn ${{ count: selectedCheckpointTurnCount ?? "?" }}`;
   const selectedScopeLabel = toolCallSelection
@@ -822,7 +832,9 @@ export default function DiffPanel({
     : selectedTurn
       ? gt`Loading checkpoint diff...`
       : selectedGitScope === "unstaged"
-        ? gt`Loading uncommitted changes...`
+        ? isJj
+          ? gt`Loading working copy changes...`
+          : gt`Loading uncommitted changes...`
         : selectedGitScope === "commit"
           ? gt`Loading commit...`
           : gt`Loading changes...`;
@@ -1279,11 +1291,11 @@ export default function DiffPanel({
     useDiffPanelStore.getState().selectTurn(threadRef, runId);
   };
   const selectGitScope = (scope: "branch" | "unstaged") => {
-    if (!panelThreadRef) return;
+    if (!panelThreadRef || !canInspectCheckout) return;
     useDiffPanelStore.getState().selectGitScope(panelThreadRef, scope);
   };
   const selectBranchBaseRef = (baseRef: string | null) => {
-    if (!panelThreadRef) return;
+    if (!panelThreadRef || !canInspectCheckout) return;
     useDiffPanelStore.getState().selectBranchBaseRef(panelThreadRef, baseRef);
   };
   const selectGitRepository = (value: string) => {
@@ -1291,9 +1303,10 @@ export default function DiffPanel({
     if (nextPath === (gitRepository?.repositoryPath ?? null)) return;
     if (panelThreadRef) useDiffPanelStore.getState().selectGitRepository(panelThreadRef, nextPath);
     // A commit or base ref of the repository being left means nothing in the next one.
-    if (selectedCommitSha === null && rememberedBaseRef === null) return;
-    selectBranchBaseRef(null);
-    if (selectedGitScope === "unstaged") selectGitScope("unstaged");
+    if (!panelThreadRef || (selectedCommitSha === null && rememberedBaseRef === null)) return;
+    const diffStore = useDiffPanelStore.getState();
+    diffStore.selectBranchBaseRef(panelThreadRef, null);
+    if (selectedGitScope === "unstaged") diffStore.selectGitScope(panelThreadRef, "unstaged");
   };
   const selectedTurnValue = selectedTurn ? `turn:${selectedTurn.runId}` : "";
   const selectedCommitValue = selectedCommitSha !== null ? `commit:${selectedCommitSha}` : "";
@@ -1312,12 +1325,13 @@ export default function DiffPanel({
   };
   const selectScopeValue = (value: string) => {
     if (value === "unstaged" || value === "branch") {
+      if (!canInspectCheckout) return;
       selectGitScope(value);
       useDiffPanelStore.getState().setDefaultScope(value);
     } else if (value === selectedCommitValue) {
       selectGitScope("branch");
     } else if (value.startsWith("commit:")) {
-      if (panelThreadRef) {
+      if (panelThreadRef && canInspectCheckout) {
         useDiffPanelStore
           .getState()
           .selectCommit(
@@ -1386,7 +1400,7 @@ export default function DiffPanel({
           ) : null}
           <DropdownMenuContent align="start">
             <DropdownMenuRadioGroup value={selectedScopeValue} onValueChange={selectScopeValue}>
-              {turnDiffsOnly ? null : (
+              {!canInspectCheckout ? null : (
                 <>
                   <DropdownMenuRadioItem value="branch" closeOnClick>
                     <span>
@@ -1394,9 +1408,7 @@ export default function DiffPanel({
                     </span>
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="unstaged" closeOnClick>
-                    <span>
-                      <T>Uncommitted</T>
-                    </span>
+                    <span>{isJj ? <T>Working copy</T> : <T>Uncommitted</T>}</span>
                   </DropdownMenuRadioItem>
                 </>
               )}
@@ -1443,7 +1455,7 @@ export default function DiffPanel({
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             ) : null}
-            {turnDiffsOnly ? null : (
+            {!canInspectCheckout ? null : (
               <DropdownMenuSub
                 onOpenChange={(open) => {
                   setOpenCommitMenu(open ? (branchCommitsQuery.data ?? null) : null);
@@ -1703,23 +1715,21 @@ export default function DiffPanel({
               >
                 <ComboboxSearchInput
                   dir="ltr"
-                  placeholder={gt`Search refs...`}
+                  placeholder={isJj ? gt`Search bookmarks...` : gt`Search refs...`}
                   value={baseRefQuery}
                   onChange={(event) => setBaseRefQuery(event.target.value)}
                 />
                 <div className="grid shrink-0 grid-cols-[1rem_minmax(0,1fr)] items-center gap-2 border-b border-border/70 ps-3 pe-6.5 pt-2 pb-1.5 font-medium text-3xs text-muted-foreground uppercase tracking-wide">
                   <span aria-hidden="true" />
                   <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_2rem] items-center">
-                    <span>
-                      <T context="git branch">Branch</T>
-                    </span>
+                    <span>{isJj ? <T>Bookmark</T> : <T context="git branch">Branch</T>}</span>
                     <span className="text-right">
                       <T context="git remote">Remote</T>
                     </span>
                   </div>
                 </div>
                 <ComboboxEmpty>
-                  <T>No matching refs.</T>
+                  {isJj ? <T>No matching bookmarks.</T> : <T>No matching refs.</T>}
                 </ComboboxEmpty>
                 <ComboboxList className="min-w-0 overflow-x-hidden" scrollAreaClassName="max-h-64">
                   {(item: string) => {
@@ -1950,10 +1960,24 @@ export default function DiffPanel({
   );
 
   return (
-    <DiffPanelShell mode={mode} header={headerRow}>
+    <DiffPanelShell
+      mode={mode}
+      header={
+        selectedDiffUnsupportedReason && gitRepositories.length === 0 && !hasRepositoryChanges
+          ? null
+          : headerRow
+      }
+    >
       {!activeThread ? (
         <div className="flex flex-1 items-center justify-center px-5 text-center text-xs text-muted-foreground/70">
           <T>Select a thread to inspect turn diffs.</T>
+        </div>
+      ) : selectedDiffUnsupportedReason ? (
+        <div
+          role="alert"
+          className="flex flex-1 items-center justify-center px-5 text-center text-xs text-warning"
+        >
+          {selectedDiffUnsupportedReason}
         </div>
       ) : !isGitRepo && !hasRepositoryChanges && !toolCallSelection ? (
         <div className="flex flex-1 items-center justify-center px-5 text-center text-xs text-muted-foreground/70">

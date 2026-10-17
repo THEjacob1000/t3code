@@ -23,7 +23,13 @@ import { AsyncResult } from "effect/reactivity";
 
 import { useBranches } from "./queries";
 import { threadEnvironment } from "./threads";
-import { vcsActionManager, vcsEnvironment } from "./vcs";
+import {
+  readVcsUnsupportedReason,
+  useVcsActionSupport,
+  useVcsTerminology,
+  vcsActionManager,
+  vcsEnvironment,
+} from "./vcs";
 import { uuidv4 } from "../lib/uuid";
 import { appAtomRegistry } from "./atom-registry";
 import { readEnvironmentScope, useEnvironmentScope } from "./session";
@@ -99,6 +105,9 @@ export function useSelectedThreadGitActions(repository?: GitRepositoryTarget) {
   const threadWorktree = useSelectedThreadWorktree();
   const { selectedThreadWorktreePath } = threadWorktree;
   const selectedThreadCwd = repository?.cwd ?? threadWorktree.selectedThreadCwd;
+  const environmentId = selectedThread?.environmentId ?? null;
+  const vcsSupport = useVcsActionSupport(environmentId, selectedThreadCwd, true);
+  const vcsTerminology = useVcsTerminology(environmentId, selectedThreadCwd, true);
   const runStackedAction = useAtomCommand(
     vcsActionManager.runStackedAction({
       environmentId: selectedThread?.environmentId ?? null,
@@ -201,6 +210,14 @@ export function useSelectedThreadGitActions(repository?: GitRepositoryTarget) {
       !selectedThread ||
       !selectedThreadProject ||
       !selectedThreadCwd ||
+      !vcsSupport.canUseVcsActions() ||
+      (operation === "create_worktree" &&
+        selectedThreadProject.workspaceRoot !== selectedThreadCwd &&
+        readVcsUnsupportedReason(
+          selectedThread.environmentId,
+          selectedThreadProject.workspaceRoot,
+          true,
+        ) !== null) ||
       !readEnvironmentScope(selectedThread.environmentId, AuthSourceControlWriteScope) ||
       (options?.changesThreadBranch === true &&
         followsThreadBranch &&
@@ -299,7 +316,9 @@ export function useSelectedThreadGitActions(repository?: GitRepositoryTarget) {
   const onCheckoutSelectedThreadBranch = async (branch: string) => {
     return runSelectedThreadGitMutation(
       "switch_ref",
-      m(msg("Switching branch")),
+      m(
+        vcsTerminology.refNoun === "bookmark" ? msg("Switching bookmark") : msg("Switching branch"),
+      ),
       async ({ thread, cwd }) => {
         const result = await switchRef({
           environmentId: thread.environmentId,
@@ -325,7 +344,7 @@ export function useSelectedThreadGitActions(repository?: GitRepositoryTarget) {
   const onCreateSelectedThreadBranch = async (branch: string) => {
     return runSelectedThreadGitMutation(
       "create_ref",
-      m(msg("Creating branch")),
+      m(vcsTerminology.refNoun === "bookmark" ? msg("Creating bookmark") : msg("Creating branch")),
       async ({ thread, cwd }) => {
         const result = await createRef({
           environmentId: thread.environmentId,
@@ -356,7 +375,11 @@ export function useSelectedThreadGitActions(repository?: GitRepositoryTarget) {
     if (!followsThreadBranch) return null;
     return runSelectedThreadGitMutation(
       "create_worktree",
-      m(msg("Creating worktree")),
+      m(
+        vcsTerminology.refNoun === "bookmark"
+          ? msg("Creating workspace")
+          : msg("Creating worktree"),
+      ),
       async ({ thread, project }) => {
         const result = await createWorktree({
           environmentId: thread.environmentId,
@@ -459,9 +482,11 @@ export function useSelectedThreadGitActions(repository?: GitRepositoryTarget) {
   };
 
   return {
-    canWriteSourceControl,
-    canChangeThreadBranch,
-    canCreateFeatureBranch,
+    canWriteSourceControl: canWriteSourceControl && vcsSupport.supported,
+    canChangeThreadBranch: canChangeThreadBranch && vcsSupport.supported,
+    canCreateFeatureBranch: canCreateFeatureBranch && vcsSupport.supported,
+    vcsActionsSupported: vcsSupport.supported,
+    vcsUnsupportedReason: vcsSupport.unsupportedReason,
     refreshSelectedThreadGitStatus,
     refreshSelectedThreadBranches,
     onCheckoutSelectedThreadBranch,

@@ -1,3 +1,4 @@
+import { GIT_VCS_TERMINOLOGY, JJ_VCS_TERMINOLOGY, type VcsTerminology } from "@t3tools/shared/vcs";
 import { ComposerSelectControl } from "./chat/ComposerControl";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { FolderGit2Icon, FolderGitIcon, FolderIcon } from "lucide-react";
@@ -36,6 +37,8 @@ interface BranchToolbarEnvModeSelectorProps {
   previousWorktreeLabel?: string | null;
   previousWorktreeBranch?: string | null;
   onUsePreviousWorktree?: () => void;
+  terminology?: VcsTerminology;
+  vcsActionsSupported?: boolean;
 }
 
 export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSelector({
@@ -47,6 +50,8 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
   previousWorktreeLabel,
   previousWorktreeBranch = null,
   onUsePreviousWorktree,
+  terminology = GIT_VCS_TERMINOLOGY,
+  vcsActionsSupported = true,
 }: BranchToolbarEnvModeSelectorProps) {
   const gt = useGT();
   const m = useMessages();
@@ -59,9 +64,9 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
   const envModeItems = [
     {
       value: "local",
-      label: resolveCurrentWorkspaceLabel(activeWorktreePath, m),
+      label: resolveCurrentWorkspaceLabel(activeWorktreePath, m, terminology),
     },
-    { value: "worktree", label: resolveEnvModeLabel("worktree", m) },
+    { value: "worktree", label: resolveEnvModeLabel("worktree", m, terminology) },
     ...(showPreviousWorktree && previousWorktreeLabel
       ? [{ value: PREVIOUS_WORKTREE_SELECT_VALUE, label: previousWorktreeLabel }]
       : []),
@@ -89,8 +94,8 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
         <ComposerContextLabel>
           <bdi dir="ltr">
             {forceNewWorktree
-              ? resolveEnvModeLabel("worktree", m)
-              : resolveLockedWorkspaceLabel(activeWorktreePath, effectiveEnvMode, m)}
+              ? resolveEnvModeLabel("worktree", m, terminology)
+              : resolveLockedWorkspaceLabel(activeWorktreePath, effectiveEnvMode, m, terminology)}
           </bdi>
         </ComposerContextLabel>
       </span>
@@ -101,11 +106,15 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
         render={lockedRow}
         label={
           forceNewWorktree ? (
-            gt`Each model starts in its own worktree.`
+            terminology === JJ_VCS_TERMINOLOGY ? (
+              gt`Each model starts in its own workspace.`
+            ) : (
+              gt`Each model starts in its own worktree.`
+            )
           ) : activeWorktreePath ? (
             <bdi dir="ltr">{activeWorktreePath}</bdi>
           ) : (
-            resolveLockedWorkspaceLabel(activeWorktreePath, effectiveEnvMode, m)
+            resolveLockedWorkspaceLabel(activeWorktreePath, effectiveEnvMode, m, terminology)
           )
         }
       />
@@ -117,6 +126,7 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
       modal={false}
       value={effectiveEnvMode}
       onValueChange={(value: string | null) => {
+        if (value !== "local" && !vcsActionsSupported) return;
         if (value === PREVIOUS_WORKTREE_SELECT_VALUE) {
           onUsePreviousWorktree?.();
           return;
@@ -139,8 +149,8 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
         label={
           <>
             {effectiveEnvMode === "worktree"
-              ? resolveEnvModeLabel("worktree", m)
-              : resolveCurrentWorkspaceLabel(activeWorktreePath, m)}
+              ? resolveEnvModeLabel("worktree", m, terminology)
+              : resolveCurrentWorkspaceLabel(activeWorktreePath, m, terminology)}
             {shortcutLabel ? ` · ${shortcutLabel}` : null}
           </>
         }
@@ -172,18 +182,21 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
               ) : (
                 <FolderIcon className="size-3" />
               )}
-              {resolveCurrentWorkspaceLabel(activeWorktreePath, m)}
+              {resolveCurrentWorkspaceLabel(activeWorktreePath, m, terminology)}
             </span>
           </SelectItem>
-          <SelectItem value="worktree">
+          <SelectItem value="worktree" disabled={!vcsActionsSupported}>
             <span className="inline-flex items-center gap-1.5">
               <FolderGit2Icon className="size-3" />
-              {resolveEnvModeLabel("worktree", m)}
+              {resolveEnvModeLabel("worktree", m, terminology)}
             </span>
           </SelectItem>
           {showPreviousWorktree && previousWorktreeLabel ? (
-            <SelectItem value={PREVIOUS_WORKTREE_SELECT_VALUE}>
-              <PreviousWorktreeItemContent branch={previousWorktreeBranch} />
+            <SelectItem value={PREVIOUS_WORKTREE_SELECT_VALUE} disabled={!vcsActionsSupported}>
+              <PreviousWorktreeItemContent
+                branch={previousWorktreeBranch}
+                terminology={terminology}
+              />
             </SelectItem>
           ) : null}
         </SelectGroup>

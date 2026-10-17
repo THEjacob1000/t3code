@@ -1,3 +1,4 @@
+import { GIT_VCS_TERMINOLOGY } from "@t3tools/shared/vcs";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vite-plus/test";
@@ -32,6 +33,7 @@ vi.mock("../../../components/ui/ListChoiceRow", () => ({
     </button>
   ),
 }));
+vi.mock("../../../components/ui/AppText", () => ({ AppText: () => null }));
 vi.mock("./gitSheetComponents", () => ({ SheetActionButton: () => null }));
 vi.mock("../../../state/entities", () => ({}));
 vi.mock("../../../state/threads", () => ({}));
@@ -47,6 +49,7 @@ vi.mock("../../../state/use-thread-detail", () => ({
 vi.mock("../../../state/use-selected-thread-git-state", () => ({
   useSelectedThreadGitState: () => ({
     selectedThreadBranches: checkout.branches,
+    vcsTerminology: GIT_VCS_TERMINOLOGY,
     gitOperationLabel: null,
   }),
 }));

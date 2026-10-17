@@ -1,3 +1,4 @@
+import { GIT_VCS_TERMINOLOGY, JJ_VCS_TERMINOLOGY, type VcsTerminology } from "@t3tools/shared/vcs";
 import { useLegendListRef } from "~/hooks/useLegendListRef";
 import type { VcsRef } from "@t3tools/contracts";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
@@ -40,6 +41,7 @@ export function BranchPicker({
   renderItem,
   getItemType,
   children,
+  terminology = GIT_VCS_TERMINOLOGY,
 }: {
   items: string[];
   filteredItems: string[];
@@ -60,8 +62,10 @@ export function BranchPicker({
   renderItem: (value: string, index: number) => ReactNode;
   getItemType?: ((value: string) => string) | undefined;
   children: ReactNode;
+  terminology?: VcsTerminology;
 }) {
   const gt = useGT();
+  const isJj = terminology === JJ_VCS_TERMINOLOGY;
   const highlightedValueRef = useRef<string | null>(null);
   const startFromOriginSwitchId = useId();
   const handleOpenChange = (nextOpen: boolean) => {
@@ -111,7 +115,7 @@ export function BranchPicker({
         <ComboboxSearchInput
           dir="ltr"
           pending={isLoadingRefs || isFetchingNextPage}
-          placeholder={gt`Search refs...`}
+          placeholder={isJj ? gt`Search bookmarks...` : gt`Search refs...`}
           value={query}
           onChange={(event) => {
             onQueryChange(event.target.value);
@@ -133,7 +137,13 @@ export function BranchPicker({
         />
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <ComboboxEmpty>
-            {isLoadingRefs ? gt`Loading refs...` : <T>No refs found.</T>}
+            {isLoadingRefs
+              ? isJj
+                ? gt`Loading bookmarks...`
+                : gt`Loading refs...`
+              : isJj
+                ? gt`No bookmarks found.`
+                : gt`No refs found.`}
           </ComboboxEmpty>
           <div className="relative flex min-h-0 w-full max-h-56 flex-1 flex-col overflow-hidden">
             <ComboboxListVirtualized className="flex size-full min-h-0 min-w-0 flex-col">
@@ -179,26 +189,38 @@ export function BranchPicker({
                     id={startFromOriginSwitchId}
                     checked={originControl.checked}
                     size="sm"
-                    aria-label={gt`Start worktree from remote`}
+                    aria-label={
+                      isJj ? gt`Start workspace from remote` : gt`Start worktree from remote`
+                    }
                     onCheckedChange={(checked) => originControl.onCheckedChange(Boolean(checked))}
                   />
                 </label>
               }
               label={
-                <>
+                isJj ? (
                   <T>
-                    Uses the latest commit of the base branch’s tracked remote branch, even if its
-                    name differs. Otherwise uses the same-named branch on origin. Uses your local
-                    branch if that remote branch is missing.
+                    Uses the latest change from the base bookmark’s tracked remote bookmark, even if
+                    its name differs. Otherwise uses the same-named bookmark on origin, or your
+                    local bookmark if that remote bookmark is missing.
                   </T>
-                </>
+                ) : (
+                  <>
+                    <T>
+                      Uses the latest commit of the base branch’s tracked remote branch, even if its
+                      name differs. Otherwise uses the same-named branch on origin. Uses your local
+                      branch if that remote branch is missing.
+                    </T>
+                  </>
+                )
               }
               className="max-w-72 whitespace-normal"
             />
           ) : null}
           {notice ? <ComboboxStatus>{notice}</ComboboxStatus> : null}
           {isFetchingNextPage ? (
-            <ComboboxStatus>{gt`Loading more refs...`}</ComboboxStatus>
+            <ComboboxStatus>
+              {isJj ? gt`Loading more bookmarks...` : gt`Loading more refs...`}
+            </ComboboxStatus>
           ) : statusText ? (
             <ComboboxStatus>{statusText}</ComboboxStatus>
           ) : null}
@@ -216,6 +238,7 @@ export function BranchPickerRefItem({
   disabled,
   onClick,
   onContextMenu,
+  terminology = GIT_VCS_TERMINOLOGY,
 }: {
   branch: VcsRef;
   projectCwd: string | null;
@@ -224,15 +247,19 @@ export function BranchPickerRefItem({
   disabled?: boolean;
   onClick: ComponentProps<typeof ComboboxItem>["onClick"];
   onContextMenu?: ComponentProps<typeof ComboboxItem>["onContextMenu"];
+  terminology?: VcsTerminology;
 }) {
   const gt = useGT();
+  const isJj = terminology === JJ_VCS_TERMINOLOGY;
   const itemValue = refName.name;
   const hasSecondaryWorktree =
     refName.worktreePath && activeProjectCwd && refName.worktreePath !== activeProjectCwd;
   const badge = refName.current
     ? gt({ context: "git ref badge, the checked-out branch" })`current`
     : hasSecondaryWorktree
-      ? gt({ context: "git ref badge, checked out in another worktree" })`worktree`
+      ? isJj
+        ? gt`workspace`
+        : gt({ context: "git ref badge, checked out in another worktree" })`worktree`
       : refName.isRemote
         ? gt({ context: "git ref badge, a remote branch" })`remote`
         : refName.isDefault

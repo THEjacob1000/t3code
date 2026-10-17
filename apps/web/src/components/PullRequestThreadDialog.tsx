@@ -1,4 +1,11 @@
 import {
+  resolveVcsTerminology,
+  resolveVcsUnsupportedReason,
+  supportsVcsActions,
+  JJ_VCS_TERMINOLOGY,
+} from "@t3tools/shared/vcs";
+import { vcsOperationErrorMessage } from "@t3tools/client-runtime/errors";
+import {
   AuthOrchestrationOperateScope,
   type EnvironmentId,
   type ThreadId,
@@ -115,6 +122,8 @@ export function PullRequestThreadDialog({
       ? getSourceControlPresentationForKind(referenceForge.definition.kind)
       : getSourceControlPresentation(gitStatus?.sourceControlProvider);
   const terminology = sourceControlPresentation.terminology;
+  const isJj = resolveVcsTerminology(gitStatus) === JJ_VCS_TERMINOLOGY;
+  const vcsActionsSupported = supportsVcsActions(gitStatus);
   const term = changeRequestTermKind(terminology);
   const SourceControlIcon = sourceControlPresentation.Icon;
 
@@ -151,7 +160,7 @@ export function PullRequestThreadDialog({
   const statusTone = pullRequestStatusTone(resolvedPullRequest?.state);
 
   const handleConfirm = async (mode: "local" | "worktree") => {
-    if (!preparePullRequestThreadAction.isAllowed) return;
+    if (!vcsActionsSupported || !preparePullRequestThreadAction.isAllowed) return;
     if (
       mode === "worktree" &&
       !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
@@ -178,16 +187,18 @@ export function PullRequestThreadDialog({
         const error = squashAtomCommandFailure(result);
         setCheckoutError({
           target: checkoutTarget,
-          message:
+          message: vcsOperationErrorMessage(
+            error,
             thrownErrorMessage(error, m) ??
-            gt`Failed to prepare ${select(
-              { term },
-              {
-                mr: "merge request",
-                cr: "change request",
-                other: "pull request",
-              },
-            )} thread.`,
+              gt`Failed to prepare ${select(
+                { term },
+                {
+                  mr: "merge request",
+                  cr: "change request",
+                  other: "pull request",
+                },
+              )} thread.`,
+          ),
         });
       }
       return;
@@ -225,6 +236,7 @@ export function PullRequestThreadDialog({
           )} URL, checkout command, 123, or #123.`
         : null;
   const errorMessage =
+    resolveVcsUnsupportedReason(gitStatus) ??
     validationMessage ??
     (checkoutError?.target === checkoutTarget ? checkoutError.message : null) ??
     (!isResolving && resolvedPullRequest === null ? pullRequestResolution.error : null);
@@ -369,6 +381,7 @@ export function PullRequestThreadDialog({
             variant="outline"
             onClick={() => handleConfirm("local")}
             disabled={
+              !vcsActionsSupported ||
               !preparePullRequestThreadAction.isAllowed ||
               !cwd ||
               !resolvedPullRequest ||
@@ -385,6 +398,7 @@ export function PullRequestThreadDialog({
             size="sm"
             onClick={() => handleConfirm("worktree")}
             disabled={
+              !vcsActionsSupported ||
               !preparePullRequestThreadAction.isAllowed ||
               !canOperateThread ||
               !cwd ||
@@ -393,9 +407,13 @@ export function PullRequestThreadDialog({
               preparePullRequestThreadAction.isPending
             }
           >
-            {preparingMode === "worktree"
-              ? gt`Preparing worktree...`
-              : gt({ context: "checkout in a new git worktree" })`Worktree`}
+            {isJj
+              ? preparingMode === "worktree"
+                ? gt`Preparing workspace...`
+                : gt`Workspace`
+              : preparingMode === "worktree"
+                ? gt`Preparing worktree...`
+                : gt({ context: "checkout in a new git worktree" })`Worktree`}
           </Button>
         </DialogFooter>
       </DialogPopup>

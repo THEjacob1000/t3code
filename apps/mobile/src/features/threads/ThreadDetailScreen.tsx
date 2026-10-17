@@ -1,3 +1,7 @@
+import { AppText as Text } from "../../components/ui/AppText";
+import { VcsFallbackNotice } from "./VcsFallbackNotice";
+import { vcsEnvironment, VcsTerminologyContext } from "../../state/vcs";
+import { useVcsStatusPresentation } from "../../state/vcsStatusPresentation";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
@@ -531,18 +535,33 @@ export function ThreadDetailScreen(props: ThreadDetailScreenProps) {
   const [statusRequests, setStatusRequests] = useState<
     Record<string, BackgroundWorkStopRequest | undefined>
   >({});
+  const cwd = props.threadCwd ?? props.projectWorkspaceRoot;
+  const vcsStatus =
+    cwd === null
+      ? null
+      : vcsEnvironment.status({
+          environmentId: props.environmentId,
+          input: { cwd },
+        });
+  const vcs = useVcsStatusPresentation(vcsStatus);
   return (
-    <ThreadDetailBody
-      key={scopedThreadKey(props.environmentId, props.selectedThread.id)}
-      {...props}
-      statusRequests={statusRequests}
-      setStatusRequests={setStatusRequests}
-    />
+    <VcsTerminologyContext value={vcs.terminology}>
+      <ThreadDetailBody
+        key={scopedThreadKey(props.environmentId, props.selectedThread.id)}
+        {...props}
+        vcsNotice={vcs.notice}
+        vcsUnsupportedReason={vcs.unsupportedReason}
+        statusRequests={statusRequests}
+        setStatusRequests={setStatusRequests}
+      />
+    </VcsTerminologyContext>
   );
 }
 
 function ThreadDetailBody(
   props: ThreadDetailScreenProps & {
+    vcsNotice: string | null;
+    vcsUnsupportedReason: string | null;
     statusRequests: Record<string, BackgroundWorkStopRequest | undefined>;
     setStatusRequests: React.Dispatch<
       React.SetStateAction<Record<string, BackgroundWorkStopRequest | undefined>>
@@ -1867,6 +1886,19 @@ function ThreadDetailBody(
   return (
     <View className="flex-1" onLayout={handleScreenLayout}>
       <ThreadViewEffects threadRef={props.selectedThreadDetailRef} />
+      {!props.draftMode && props.vcsNotice && props.projectWorkspaceRoot ? (
+        <VcsFallbackNotice
+          environmentId={props.environmentId}
+          repository={props.projectWorkspaceRoot}
+          notice={props.vcsNotice}
+          reason={props.vcsUnsupportedReason}
+        />
+      ) : null}
+      {!props.draftMode && props.vcsUnsupportedReason ? (
+        <Text accessibilityRole="alert" className="px-4 py-2 text-sm text-warning-foreground">
+          {props.vcsUnsupportedReason}
+        </Text>
+      ) : null}
       {!usesNativeWorkspaceColumns ? <NativeLayoutObserver onChange={setScreenMetrics} /> : null}
       {props.draftMode ? (
         props.draftMode.content(

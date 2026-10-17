@@ -14,6 +14,8 @@ import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
 import * as Schema from "effect/Schema";
+import { resolveVcsTerminology } from "@t3tools/shared/vcs";
+import { readCachedCheckoutStatus } from "../hooks/cachedCheckoutStatus";
 import {
   DndContext,
   useSensor,
@@ -1017,6 +1019,11 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   return ref === null ? null : scopedThreadKey(ref);
 }
 
+function readCheckoutTerminology(environmentId: EnvironmentId, cwd: string | null | undefined) {
+  const status = cwd ? readCachedCheckoutStatus(environmentId, cwd) : null;
+  return status ? resolveVcsTerminology(status) : null;
+}
+
 export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
@@ -1091,6 +1098,38 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         stackedThreadToast({
           type: "error",
           title: gt`Failed to copy branch`,
+          description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
+        }),
+      );
+    },
+  });
+  const { copyToClipboard: copyBookmarkToClipboard } = useCopyToClipboard<void>({
+    target: {
+      target: "bookmark name",
+      unavailableMessage: msg("Clipboard API is unavailable while copying bookmark name."),
+      failureMessage: msg("Failed to copy bookmark name to the clipboard."),
+    },
+    onError: (error) => {
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Failed to copy bookmark`,
+          description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
+        }),
+      );
+    },
+  });
+  const { copyToClipboard: copyRefToClipboard } = useCopyToClipboard({
+    target: {
+      target: "ref name",
+      unavailableMessage: msg("Clipboard API is unavailable while copying ref name."),
+      failureMessage: msg("Failed to copy ref name to the clipboard."),
+    },
+    onError: (error) => {
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Failed to copy ref`,
           description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
         }),
       );
@@ -3302,6 +3341,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const workspacePath =
           session.worktreePath ??
           projectByKey.get(`${session.environmentId}:${session.projectId}`)?.workspaceRoot;
+        const terminology = readCheckoutTerminology(session.environmentId, workspacePath);
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
             buildDraftActionMenuItems(
@@ -3309,6 +3349,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 hasPath: Boolean(workspacePath),
                 hasBranch: Boolean(session.branch),
                 hasProject: projectGroup != null,
+                terminology,
               },
               messages,
             ),
@@ -3329,7 +3370,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             if (workspacePath) copyPathToClipboard(workspacePath, { path: workspacePath });
             return;
           case "copy-branch":
-            if (session.branch) copyBranchToClipboard(session.branch, { branch: session.branch });
+            if (session.branch) {
+              if (terminology === null) copyRefToClipboard(session.branch);
+              else if (terminology.refNoun === "bookmark") copyBookmarkToClipboard(session.branch);
+              else copyBranchToClipboard(session.branch, { branch: session.branch });
+            }
             return;
           case "discard": {
             // The menu may outlive draft promotion; discarding then would strand the send.
@@ -3372,6 +3417,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           thread.worktreePath ??
           projectByKey.get(`${thread.environmentId}:${thread.projectId}`)?.workspaceRoot ??
           null;
+        const terminology = readCheckoutTerminology(thread.environmentId, threadWorkspacePath);
         const configLoaded = serverConfigs.has(thread.environmentId);
         const isRegeneratingTitle = thread.titleRegeneration != null;
         const isSettled = settledThreadKeysRef.current.has(threadKey);
@@ -3398,6 +3444,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   ? { grouped: !!thread.group }
                   : {}),
                 branch: thread.branch ?? null,
+                terminology,
                 isPinned,
                 isSettled,
                 isSnoozed,
@@ -3546,7 +3593,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "copy-branch":
             if (thread.branch) {
-              copyBranchToClipboard(thread.branch, { branch: thread.branch });
+              if (terminology === null) copyRefToClipboard(thread.branch);
+              else if (terminology.refNoun === "bookmark") copyBookmarkToClipboard(thread.branch);
+              else copyBranchToClipboard(thread.branch, { branch: thread.branch });
             }
             return;
           case "copy-thread":

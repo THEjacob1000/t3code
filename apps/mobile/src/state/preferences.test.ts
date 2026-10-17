@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import { Atom, AtomRegistry } from "effect/reactivity";
 import { vi } from "vite-plus/test";
 import { ProviderInstanceId } from "@t3tools/contracts";
@@ -28,6 +29,8 @@ vi.mock("../lib/runtime", async () => {
 import { createMobilePreferencesState } from "./preferences";
 import { useAtomCommand } from "./use-atom-command";
 import * as MobilePreferences from "../persistence/mobile-preferences";
+import * as MobileDatabase from "../persistence/mobile-database";
+import * as MobileSecureStorage from "../persistence/mobile-secure-storage";
 
 function makePreferencesState(
   service: Omit<MobilePreferences.MobilePreferencesStore["Service"], "update"> &
@@ -53,6 +56,108 @@ function makePreferencesState(
 }
 
 describe("mobile preferences state", () => {
+  it.effect("persists repository fallback dismissals across preference-state remounts", () =>
+    Effect.gen(function* () {
+      const repository = JSON.stringify(["environment", "/repo"]);
+      const fingerprint = JSON.stringify(["Using Git.", null]);
+      let saved: MobileDatabase.StoredPreferencesJson = {
+        payload: JSON.stringify({ baseFontSize: 17 }),
+        updatedAt: 1,
+      };
+      const unexpectedCacheOperation = Effect.die("Unexpected cache operation");
+      const database = MobileDatabase.MobileDatabase.of({
+        loadCache: () => unexpectedCacheOperation,
+        listCache: () => unexpectedCacheOperation,
+        saveCache: () => unexpectedCacheOperation,
+        removeCache: () => unexpectedCacheOperation,
+        clearCacheKind: () => unexpectedCacheOperation,
+        clearEnvironmentCache: () => unexpectedCacheOperation,
+        clearAllCaches: unexpectedCacheOperation,
+        inspectCaches: unexpectedCacheOperation,
+        loadPreferencesJson: Effect.sync(() => Option.some(saved)),
+        savePreferencesJson: (payload, updatedAt) =>
+          Effect.sync(() => {
+            saved = { payload, updatedAt };
+          }),
+      });
+      const secureItems = new Map<string, string>();
+      const secureStorage = MobileSecureStorage.MobileSecureStorage.of({
+        getItem: (key) => Effect.sync(() => secureItems.get(key) ?? null),
+        setItem: (key, value) =>
+          Effect.sync(() => {
+            secureItems.set(key, value);
+          }),
+        removeItem: (key) =>
+          Effect.sync(() => {
+            secureItems.delete(key);
+          }),
+      });
+      // A fresh layer per mount, so the remount reads the saved payload back.
+      const mount = () => {
+        const state = createMobilePreferencesState(
+          Atom.runtime(
+            MobilePreferences.layer.pipe(
+              Layer.provide(Layer.succeed(MobileDatabase.MobileDatabase, database)),
+              Layer.provide(Layer.succeed(MobileSecureStorage.MobileSecureStorage, secureStorage)),
+            ),
+          ),
+        );
+        const registry = AtomRegistry.make();
+        const unmount = registry.mount(state.preferencesAtom);
+        return { state, registry, unmount };
+      };
+
+      const first = mount();
+      try {
+        yield* AtomRegistry.getResult(first.registry, first.state.preferencesAtom, {
+          suspendOnWaiting: true,
+        });
+        function useSavePreferences() {
+          return useAtomCommand(first.state.savePreferences, { reportFailure: false });
+        }
+        const setters: Array<ReturnType<typeof useSavePreferences>> = [];
+        function CaptureSetter() {
+          setters.push(useSavePreferences());
+          return null;
+        }
+        renderToString(
+          createElement(
+            RegistryContext.Provider,
+            { value: first.registry },
+            createElement(CaptureSetter),
+          ),
+        );
+        yield* Effect.promise(() =>
+          setters[0]!({
+            transform: (current) => ({
+              dismissedVcsNotices: { ...current.dismissedVcsNotices, [repository]: fingerprint },
+            }),
+          }),
+        );
+        expect(JSON.parse(saved.payload)).toMatchObject({
+          baseFontSize: 17,
+          dismissedVcsNotices: { [repository]: fingerprint },
+        });
+      } finally {
+        first.unmount();
+        first.registry.dispose();
+      }
+
+      const second = mount();
+      try {
+        const reloaded = yield* AtomRegistry.getResult(
+          second.registry,
+          second.state.preferencesAtom,
+          { suspendOnWaiting: true },
+        );
+        expect(reloaded.dismissedVcsNotices).toEqual({ [repository]: fingerprint });
+      } finally {
+        second.unmount();
+        second.registry.dispose();
+      }
+    }),
+  );
+
   it.effect("keeps both favorites when the React command sends updates before a render", () =>
     Effect.gen(function* () {
       let persisted: MobilePreferences.Preferences = { modelFavorites: [] };

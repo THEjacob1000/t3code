@@ -57,6 +57,8 @@ import {
 import { ViewedImagesTimelineRow } from "./TimelineWorkEntryRow";
 import { thoughtPreviewMarkdown } from "./TimelineWorkEntryRow.logic";
 import { wordsHast } from "~/markdown/wordsHast";
+import { getVcsTerminology } from "@t3tools/shared/vcs";
+import { VcsTerminologyContext } from "../../state/vcs";
 import { TimelineRowCtx } from "./timelineRowContext";
 import { collectThreadFindRanges } from "./threadFindHighlights";
 import { __setClientSettingsForTests } from "../../hooks/useSettings";
@@ -276,6 +278,21 @@ function renderTimeline(entries: ReadonlyArray<Entry>, props: Partial<TimelinePr
   );
 }
 
+describe("MessagesTimeline checkout terminology", () => {
+  it.each([
+    ["git", "worktree"],
+    ["jj", "workspace"],
+  ] as const)("uses %s setup terminology", async (kind, noun) => {
+    setup();
+    await using screen = await renderElement(
+      <VcsTerminologyContext value={getVcsTerminology(kind)}>
+        <MessagesTimeline {...baseProps()} timelineEntries={[]} isWorking isPreparingWorktree />
+      </VcsTerminologyContext>,
+    );
+    expect(screen.text()).toContain(`Setting up ${noun}…`);
+  });
+});
+
 async function click(element: HTMLElement) {
   await act(async () => element.click());
 }
@@ -331,6 +348,7 @@ it("opens Edit on the first destination prompt and only offers a conversation re
         }
       />
       <RevertConfirmHost
+        vcsActionsSupported
         threadKey={props.routeThreadKey}
         environmentId={ENVIRONMENT_ID}
         projection={projection}

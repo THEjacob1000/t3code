@@ -3867,10 +3867,36 @@
   "83297c79d5753217": "To środowisko nie jest połączone.",
   "e97081b544864b59": "Commit",
   "e7b903477a595cf7": "Push",
-  "f6a09d428343a9b9": ["Wyświetl ", ["shortLabel"]],
-  "2143520ca11ac13e": ["Utwórz ", ["shortLabel"]],
+  "b329668ee463e6b0": [
+    "Wyświetl ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenie zmian",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "902f8c82a3c77c43": [
+    "Utwórz ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenie zmian",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "b15000c0de465232": "Trwa akcja Jujutsu.",
   "cdaf8495788f5c45": "Trwa akcja gita.",
   "0b2a63f4f56a2294": "Status gita jest niedostępny.",
+  "73daafdb087e8eba": "Zakładka jest aktualna. Nie trzeba nic robić.",
   "09afcdf63ff36582": [
     [
       "kind",
@@ -3888,7 +3914,19 @@
     ]
   ],
   "c8d546b7a4352f76": "Commit i push",
-  "8606cf0257c46069": ["Commit, push i ", ["shortLabel"]],
+  "d79e02ebb121954e": [
+    "Commit, push i ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenie zmian",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
   "f6aa056be674d440": [
     [
       "kind",
@@ -3905,20 +3943,120 @@
       }
     ]
   ],
+  "aa2dd5c6260c6dee": "Brak lokalnych zmian do wypchnięcia.",
   "874f580f14f98712": "Brak lokalnych commitów do przesłania.",
-  "b13035c4c3e6ccae": ["Push i utwórz ", ["shortLabel"]],
+  "7fafa2cd536434c0": "Synchronizuj zakładkę",
   "1c62465168172651": "Synchronizuj gałąź",
+  "33358ecd84844f08": "Zakładka rozbiegła się z upstream. Najpierw zrób rebase/merge.",
   "a4cec41b7334e4c0": "Gałąź rozbiegła się z upstream. Najpierw zrób rebase/merge.",
   "ffc50cdf55ade72c": "Pull",
+  "4e69fa7ae1b8aaa8": [
+    "Push i utwórz ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenie zmian",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
+  ],
+  "9a867fbbd2446ec7": "Kopia robocza nie ma zmian. Wprowadź zmiany przed commitowaniem.",
+  "12e0c97dee56c7cb": "W workspace nie ma zmian. Wprowadź zmiany przed commitowaniem.",
   "773c05ddfc6e1fd3": "Gałąź jest aktualna. Nie trzeba nic robić.",
+  "12c28f25fda3cf43": [
+    "Brak zakładki: utwórz ją przed pushem lub otwarciem ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "merge requesta",
+        "other": [["request"]],
+        "pr": "pull requesta"
+      }
+    ],
+    "."
+  ],
+  "5760f69f95121c4e": [
+    "Utwórz i checkoutnij refa przed pushem lub otwarciem ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "merge requesta",
+        "other": [["request"]],
+        "pr": "pull requesta"
+      }
+    ],
+    "."
+  ],
+  "7c7506d3a2a63c54": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Brak zakładki: utwórz ją przed pushem lub otwarciem zgłoszenia zmian.",
+        "mr": "Brak zakładki: utwórz ją przed pushem lub otwarciem MR.",
+        "other": ["Brak zakładki: utwórz ją przed pushem lub otwarciem ", ["changeRequest"], "."],
+        "pr": "Brak zakładki: utwórz ją przed pushem lub otwarciem PR."
+      }
+    ]
+  ],
   "4ff099da295322ea": "W worktree nie ma zmian. Wprowadź zmiany przed commitowaniem.",
   "3185100fcff5e9b5": "Commit jest obecnie niedostępny.",
+  "44d9c3aed08dc908": "Brak zakładki: utwórz ją przed pushem.",
   "208b09bf47d09af2": "Detached HEAD: przełącz się na gałąź przed pushem.",
+  "767a8e43033f7de9": "Zcommituj lokalne zmiany przed pushem.",
   "4c0ada2e443d6ec8": "Zrób commit lub stash lokalnych zmian przed pushem.",
+  "55f9dfb5073537e7": "Zakładka jest w tyle za upstream. Zrób pull/rebase przed pushem.",
   "967be4590b4e8cee": "Gałąź jest w tyle za upstream. Zrób pull/rebase przed pushem.",
   "2f6451d740159f3f": "Dodaj zdalne repozytorium \"origin\" przed pushem.",
   "ab6c5c4ec7614435": "Push jest obecnie niedostępny.",
   "e0080dcb2944e8cd": ["Wyświetlanie ", ["shortLabel"], " jest obecnie niedostępne."],
+  "2a156d66a0912206": [
+    "Brak zakładki: utwórz ją przed utworzeniem ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "merge requesta",
+        "other": [["request"]],
+        "pr": "pull requesta"
+      }
+    ],
+    "."
+  ],
+  "a57fdfbc0310f724": [
+    "Odłączony HEAD: przed utworzeniem ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "merge requesta",
+        "other": [["request"]],
+        "pr": "pull requesta"
+      }
+    ],
+    " checkoutnij gałąź."
+  ],
+  "2b682194bb62d2e0": [
+    [
+      "kind",
+      "select",
+      {
+        "generic": "Brak zakładki: utwórz ją przed utworzeniem zgłoszenia zmian.",
+        "mr": "Brak zakładki: utwórz ją przed utworzeniem MR.",
+        "other": ["Brak zakładki: utwórz ją przed utworzeniem ", ["changeRequest"], "."],
+        "pr": "Brak zakładki: utwórz ją przed utworzeniem PR."
+      }
+    ]
+  ],
   "c078adba3169f37a": [
     [
       "kind",
@@ -3934,6 +4072,20 @@
         "pr": "Detached HEAD: przełącz się na gałąź przed utworzeniem PR."
       }
     ]
+  ],
+  "54103404ba692c41": [
+    "Dodaj remote \"origin\" przed utworzeniem ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "merge requesta",
+        "other": [["request"]],
+        "pr": "pull requesta"
+      }
+    ],
+    "."
   ],
   "4fd533f92a56594a": [
     [
@@ -3951,111 +4103,285 @@
       }
     ]
   ],
-  "9e63c7a3ca9ae59d": [
+  "c10da66bbc5e89f8": [
+    "Brak lokalnych ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "zmian",
+        "other": "commitów"
+      }
+    ],
+    " do uwzględnienia w ",
     [
       "kind",
       "select",
       {
-        "generic": "Brak lokalnych commitów do umieszczenia w zgłoszeniu zmian.",
-        "mr": "Brak lokalnych commitów do umieszczenia w MR.",
-        "other": ["Brak lokalnych commitów do umieszczenia w ", ["changeRequest"], "."],
-        "pr": "Brak lokalnych commitów do umieszczenia w PR."
+        "generic": "zgłoszeniu zmian",
+        "mr": "merge requeście",
+        "other": [["request"]],
+        "pr": "pull requeście"
       }
-    ]
+    ],
+    "."
   ],
-  "4fcad24f8b86e331": [
+  "b0a323eda8ceb911": [
+    "Brak lokalnych ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "zmian",
+        "other": "commitów"
+      }
+    ],
+    " do uwzględnienia w ",
     [
       "kind",
       "select",
       {
-        "generic": "Gałąź jest w tyle za upstream. Zrób pull/rebase przed utworzeniem zgłoszenia zmian.",
-        "mr": "Gałąź jest w tyle za upstream. Zrób pull/rebase przed utworzeniem MR.",
-        "other": [
-          "Gałąź jest w tyle za upstream. Zrób pull/rebase przed utworzeniem ",
-          ["changeRequest"],
-          "."
-        ],
-        "pr": "Gałąź jest w tyle za upstream. Zrób pull/rebase przed utworzeniem PR."
+        "generic": "zgłoszeniu zmian",
+        "mr": "MR",
+        "other": [["changeRequest"]],
+        "pr": "PR"
       }
-    ]
+    ],
+    "."
+  ],
+  "7c61b554558428e9": [
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "Zakładka",
+        "other": "Gałąź"
+      }
+    ],
+    " jest w tyle za upstream. Zrób pull/rebase przed utworzeniem ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "merge requesta",
+        "other": [["request"]],
+        "pr": "pull requesta"
+      }
+    ],
+    "."
+  ],
+  "2dcf16a598378967": [
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "Zakładka",
+        "other": "Gałąź"
+      }
+    ],
+    " jest w tyle za upstream. Zrób pull/rebase przed utworzeniem ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "MR",
+        "other": [["changeRequest"]],
+        "pr": "PR"
+      }
+    ],
+    "."
   ],
   "c81b5fc1ee2bc0e6": ["Tworzenie ", ["shortLabel"], " jest obecnie niedostępne."],
-  "bc98e8d56c68de29": "Commit i push na domyślną gałąź?",
-  "7421576012c25066": [
-    "Ta akcja zcommituje i wypchnie zmiany na \"",
+  "afb00218ccdc6984": [
+    "Commit, push i utworzenie ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ],
+    " z domyślnej ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "zakładki",
+        "other": "gałęzi",
+        "ref": "referencji"
+      }
+    ],
+    "?"
+  ],
+  "bf9210c00a6409b5": [
+    "Push i utworzenie ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenia zmian",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ],
+    " z domyślnej ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "zakładki",
+        "other": "gałęzi",
+        "ref": "referencji"
+      }
+    ],
+    "?"
+  ],
+  "a3820ced827991ef": [
+    "Commit i push na domyślną ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "zakładkę",
+        "other": "gałąź",
+        "ref": "referencję"
+      }
+    ],
+    "?"
+  ],
+  "2e70188d88a2cf1a": [
+    "Push na domyślną ",
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "zakładkę",
+        "other": "gałąź",
+        "ref": "referencję"
+      }
+    ],
+    "?"
+  ],
+  "b4758a5767dd0105": [
+    "To działanie zcommituje, wypchnie i utworzy ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "zgłoszenie zmian",
+              "mr": "merge requesta",
+              "other": [["requestNoun"]],
+              "pr": "pull requesta"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "zgłoszenie zmian",
+              "mr": "MR",
+              "other": [["requestWithArticle"]],
+              "pr": "PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " na \"",
     ["branch"],
-    "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
+    "\"."
+  ],
+  "a2482e9f7a74cc47": [
+    "Ta akcja wypchnie lokalne ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "zmiany",
+        "other": "commity"
+      }
+    ],
+    " i utworzy ",
+    [
+      "request",
+      "select",
+      {
+        "long": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "zgłoszenie zmian",
+              "mr": "merge requesta",
+              "other": [["requestNoun"]],
+              "pr": "pull requesta"
+            }
+          ]
+        ],
+        "other": [
+          [
+            "kind",
+            "select",
+            {
+              "generic": "zgłoszenie zmian",
+              "mr": "MR",
+              "other": [["requestWithArticle"]],
+              "pr": "PR"
+            }
+          ]
+        ]
+      }
+    ],
+    " na \"",
+    ["branch"],
+    "\"."
+  ],
+  "d5468b49254a166a": ["Ta akcja zcommituje i wypchnie zmiany na \"", ["branch"], "\"."],
+  "1def5c6cf5c1fef0": ["Ta akcja wypchnie lokalne zmiany na \"", ["branch"], "\"."],
+  "1c7dd615a07f9225": ["Ta akcja wypchnie lokalne commity na \"", ["branch"], "\"."],
+  "4bccfda5156e9c59": [
+    [
+      "refKind",
+      "select",
+      {
+        "bookmark": "Możesz kontynuować na tej zakładce albo utworzyć zakładkę funkcjonalności i wykonać tę samą akcję tam.",
+        "other": "Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam.",
+        "ref": "Możesz kontynuować na tej referencji albo utworzyć referencję funkcjonalności i wykonać tę samą akcję tam."
+      }
+    ]
+  ],
+  "3b14495cb405ba43": [
+    "Commit, push i utwórz ",
+    [
+      "kind",
+      "select",
+      {
+        "generic": "zgłoszenie zmian",
+        "mr": "MR",
+        "other": [["shortLabel"]],
+        "pr": "PR"
+      }
+    ]
   ],
   "cf48122cc0de72b7": ["Commit i push na ", ["branch"]],
-  "c6a62a801b7b9054": "Push na domyślną gałąź?",
-  "01717a8c21b9b8f8": [
-    "Ta akcja wypchnie lokalne commity na \"",
-    ["branch"],
-    "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-  ],
   "3e12875cfcd4c782": ["Push na ", ["branch"]],
-  "f4f6ceda3c10578f": ["Commit, push i utworzenie ", ["shortLabel"], " z domyślnej gałęzi?"],
-  "4680723b6d1db669": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Ta akcja zcommituje, wypchnie i utworzy zgłoszenie zmian na \"",
-          ["branch"],
-          "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-        ],
-        "mr": [
-          "Ta akcja zcommituje, wypchnie i utworzy MR na \"",
-          ["branch"],
-          "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-        ],
-        "other": [
-          "Ta akcja zcommituje, wypchnie i utworzy ",
-          ["changeRequest"],
-          " na \"",
-          ["branch"],
-          "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-        ],
-        "pr": [
-          "Ta akcja zcommituje, wypchnie i utworzy PR na \"",
-          ["branch"],
-          "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-        ]
-      }
-    ]
-  ],
-  "736e4e2ee18a6b47": ["Commit, push i utworzenie ", ["shortLabel"]],
-  "5fa8f1eec56e4cc5": ["Push i utworzenie ", ["shortLabel"], " z domyślnej gałęzi?"],
-  "6d3dd673a2fcb218": [
-    [
-      "kind",
-      "select",
-      {
-        "generic": [
-          "Ta akcja wypchnie lokalne commity i utworzy zgłoszenie zmian na \"",
-          ["branch"],
-          "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-        ],
-        "mr": [
-          "Ta akcja wypchnie lokalne commity i utworzy MR na \"",
-          ["branch"],
-          "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-        ],
-        "other": [
-          "Ta akcja wypchnie lokalne commity i utworzy ",
-          ["changeRequest"],
-          " na \"",
-          ["branch"],
-          "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-        ],
-        "pr": [
-          "Ta akcja wypchnie lokalne commity i utworzy PR na \"",
-          ["branch"],
-          "\". Możesz kontynuować na tej gałęzi albo utworzyć gałąź funkcjonalności i wykonać tę samą akcję tam."
-        ]
-      }
-    ]
+  "e014317329d3cd9a": [
+    "Nie ma zmian do zcommitowania, więc nie można nazwać zakładki funkcjonalności. Utwórz zakładkę samodzielnie lub kontynuuj na ",
+    ["branch"],
+    "."
   ],
   "12ebc88b678d7a97": "Zgłoszeń tego hosta nie można jeszcze przeglądać.",
   "bee6095ec0820dd2": "Nie połączono. Dodaj swój osobisty klucz API, aby wyświetlić jego zgłoszenia.",
@@ -4220,6 +4546,7 @@
   "b0ae5317e8dcfc58": [["count"], " bezczynnych"],
   "0c09a0edd1762e4d": "Brak danych",
   "c9e7bc311a041f09": "Projekt",
+  "9017233b3f82122c": "Zakładka",
   "d842d00ea0b81447": "Gałąź",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Workspace",
@@ -7212,25 +7539,36 @@
   "9cf217639b7829ef": "Przełącz główny pasek boczny",
   "5a5871ff4f304d82": ["Przełącz główny pasek boczny (", ["shortcut"], ")"],
   "3d57efc5e941cd4b": "Wątki",
+  "f6e122a23cfde4c9": "Wyszukaj zakładki...",
   "9ca05b5fe661652d": "Wyszukaj referencje...",
+  "b696dd3e62b4a8c1": "Wczytywanie zakładek...",
   "ed84bc1fcb047d58": "Rozpocznij worktree z remote",
+  "e61105f91dc3c604": "Wczytywanie kolejnych zakładek...",
   "abe09be0859888d6": "bieżąca",
+  "c32b56da0ff8bdc9": "workspace",
   "35305496295eb206": "worktree",
   "741ff4e0a092e805": "remote",
   "1dc0cb0161f8c271": "domyślna",
-  "4a293e5eccd4847d": "Nie znaleziono referencji.",
   "24f207ab3dee1a15": "Rozpocznij z remote",
+  "c28daecb69f902b8": "Używa najnowszej zmiany ze śledzonej zdalnej zakładki zakładki bazowej, nawet jeśli ma inną nazwę. W przeciwnym razie używa zakładki o tej samej nazwie na origin lub Twojej lokalnej zakładki, jeśli tej zdalnej zakładki brakuje.",
   "4cc01e8063a057e9": "Używa najnowszego commita śledzonej gałęzi zdalnej gałęzi bazowej, nawet jeśli jej nazwa się różni. W przeciwnym razie używa gałęzi o tej samej nazwie na origin. Używa Twojej lokalnej gałęzi, jeśli tej gałęzi zdalnej brakuje.",
+  "9cdc47e548dd330a": "Nowy workspace",
+  "cd11632eaf78e43a": "Bieżąca kopia robocza",
   "688481c7d3782a33": "Nowy worktree",
   "83a00a8b00f571db": "Bieżący checkout",
   "a54a9f0d562e75b2": "Rekurencyjnie",
   "6da640c1bb806b85": "Tylko najwyższy poziom",
   "c9b52596d9e065c0": "Pomiń",
+  "5a62c0033b61dd88": "Bieżący workspace",
   "3156e97be5954f86": "Bieżący worktree",
   "cd3933c4d1740135": "Worktree",
+  "9dd12bd4b66467c6": "Lokalna kopia robocza",
   "beb2286a4d9c291d": "Lokalny checkout",
+  "88767bf513fe51bd": ["Poprzedni workspace (", ["branch"], ")"],
+  "28051d13f86562db": "Poprzedni workspace",
   "b1c1e5a7e24221a9": ["Poprzedni worktree (", ["branch"], ")"],
   "f21a2cf51b1d4f5b": "Poprzedni worktree",
+  "67797475817d03a1": "Wybierz zakładkę",
   "08313078e159e90b": "Wybierz referencję",
   "f652df7b3176c9d3": ["Z ", ["branch"], " (remote)"],
   "26219f91e1ed3059": ["Z ", ["branch"]],
@@ -7243,13 +7581,20 @@
   "094778b30d68d027": "Każdy model uruchamia się we własnym worktree.",
   "a1ebe663f55465b5": "Uruchom na",
   "3ee53199085cd423": ["Kontekst uruchomienia: ", ["context"]],
+  "10e855d9b3f29865": "Każdy model uruchamia się we własnym workspace.",
   "e7fa4b36cd271dda": "Automatyczne balansowanie",
   "0835c108d19201de": "Uruchom na",
   "b969a1b480d68ad4": "Workspace",
   "7c2184e604649f63": "Zatrzymaj bieżącą turę, aby przełączyć worktree.",
+  "a21b6d19289b61aa": "Clipboard API jest niedostępne podczas kopiowania nazwy zakładki.",
   "780bf019846f3721": "Clipboard API jest niedostępne podczas kopiowania nazwy gałęzi.",
+  "c71703f56842cde4": "Nie udało się skopiować nazwy zakładki do schowka.",
   "3dad39d8368e9841": "Nie udało się skopiować nazwy gałęzi do schowka.",
+  "cfe91ba703567828": ["Wyświetlono ", ["shown"], " z ", ["total"], " zakładek"],
   "707019ccc7785f68": "Wczytywanie referencji...",
+  "787e925407d92d3b": "Nie znaleziono zakładek.",
+  "b74a326b1d579acb": "Nie znaleziono referencji.",
+  "3815dbd8675c80ed": "Rozpocznij workspace z remote",
   "8dfc8635a4ea9bc3": "Wczytywanie kolejnych referencji...",
   "669c523c18fcea29": [
     [
@@ -7263,11 +7608,16 @@
       }
     ]
   ],
+  "081f8e87de0b2deb": "Nie udało się skopiować nazwy zakładki",
   "476a92fc75aeca50": "Nie udało się skopiować nazwy gałęzi",
+  "9ec503d2e7adc5eb": "Skopiuj nazwę zakładki",
   "620720c79310b6cc": "Skopiuj nazwę gałęzi",
   "9cfd588a0efbbefe": "Akcja niedostępna",
+  "a4aa194f2a2bf82b": "To połączenie nie może zmienić zakładki wątku.",
   "1a50da7907b4246c": "To połączenie nie może zmienić gałęzi wątku.",
+  "2b61b5ff6889a59a": "Nie udało się przełączyć zakładki.",
   "b3b403f3da9bdafa": "Nie udało się przełączyć referencji.",
+  "dd6da00d6a46783e": "Nie udało się utworzyć i przełączyć zakładki.",
   "ea8f9e590847b239": "Nie udało się utworzyć i przełączyć referencji.",
   "a4a93c4de965adfb": [
     "Checkout ",
@@ -7281,7 +7631,16 @@
       }
     ]
   ],
+  "e30db105bfe798d5": ["Zakładka: ", ["bookmark"]],
   "cfda2965d282afc2": ["Gałąź: ", ["branch"]],
+  "a19f118c6f2b089c": [
+    "Utwórz nową zakładkę \"",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "\""
+  ],
   "56e37d3423dd9ed7": [
     "Utwórz nową referencję \"",
     {
@@ -7429,6 +7788,7 @@
   "0d6d366bbbfd7ebe": "Cofanie rozmowy",
   "5fe8a6634a3529f6": "Wysyłanie opinii",
   "67a503b54c93e830": "Wczytywanie wiadomości",
+  "c625f80c556fe02c": "Przygotowywanie workspace",
   "1d71de619ed453a1": "Przygotowywanie worktree",
   "14e47f82040ceff1": "Clipboard API jest niedostępne podczas kopiowania polecenia.",
   "fe23c9028563a843": "Nie udało się skopiować polecenia do schowka.",
@@ -7701,6 +8061,7 @@
   "db284bdce8444503": "Zwiń diff",
   "7dab178ea6843399": "Automatycznie",
   "6e8e98131150825a": ["Commit ", ["sha"]],
+  "3084fd3b8658047f": "Kopia robocza",
   "dd2bf8db8f44ab76": "Niezcommitowane",
   "bdad1a43dd00bd8f": "Zmiany",
   "47e42af053fd291e": ["Tura ", ["count"]],
@@ -7709,6 +8070,7 @@
   "44ef16f15cee8fc2": "Folder projektu",
   "e1672565cc9545a3": "Wczytywanie diff wywołania narzędzia...",
   "fe4b289ff5686116": "Wczytywanie diff punktu kontrolnego...",
+  "c1a286b8060f20ea": "Wczytywanie zmian w kopii roboczej...",
   "8fa199f02cb1cd36": "Wczytywanie niezcommitowanych zmian...",
   "77db329b7ed9ed27": "Wczytywanie commita...",
   "3f0383fb3807f7e0": "Wczytywanie zmian...",
@@ -7793,6 +8155,7 @@
   "5b7b7366f302e12a": "Zmień rozmiar listy plików zmian",
   "9223c987b1aa4fd1": [["section"], ": pliki"],
   "3e9ddb26c2c59bcc": "Zmiany",
+  "d5da364f3ffb7fa7": "Kopia robocza",
   "d293587abc871e7c": "Niezcommitowane",
   "8f3906e1adcda127": "Ostatnia tura",
   "c35ff689e28afdcf": "Tura",
@@ -7808,8 +8171,10 @@
   "847e680908469878": "Brak commitów na tej gałęzi.",
   "fb8a1e48976d91c6": "Wszystkie repozytoria",
   "b05ec52a0eda3bc3": "vs",
+  "b38cd05cd752f331": "Zakładka",
   "9c21691ac8882b97": "Gałąź",
   "b829a31946e29c7d": "Remote",
+  "823188dc52f6bc3a": "Brak pasujących zakładek.",
   "9cc4c84be333328c": "Brak pasujących refów.",
   "98ff214e63fcf542": "Automatycznie",
   "e5463739226a8465": "Tylko remote",
@@ -7829,204 +8194,9 @@
   "e72aa4c8d6e56a06": "Stacja robocza",
   "02f954df6654aca8": "Pobieranie najnowszych zmian...",
   "d200c02e56cb9211": "Rozpoczynanie działania kontroli wersji...",
-  "ee305820609daa52": [
-    "Utwórz ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenie zmian",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "fc9af00a3347422a": "Odłączony HEAD: przed pushem checkoutnij gałąź.",
-  "0e4a55bdfb0b9fb0": [
-    "Odłączony HEAD: przed utworzeniem ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenia zmian",
-        "mr": "merge requesta",
-        "other": "pull requesta"
-      }
-    ],
-    " checkoutnij gałąź."
-  ],
-  "3c4da94a008519d5": [
-    "Dodaj remote \\\"origin\\\" przed utworzeniem ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenia zmian",
-        "mr": "merge requesta",
-        "other": "pull requesta"
-      }
-    ],
-    "."
-  ],
-  "65cef200492b607e": [
-    "Brak lokalnych commitów do umieszczenia w ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszeniu zmian",
-        "mr": "merge requeście",
-        "other": "pull requeście"
-      }
-    ],
-    "."
-  ],
-  "189b1a906df3d964": [
-    "Gałąź jest za upstreamem. Wykonaj pull/rebase przed utworzeniem ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenia zmian",
-        "mr": "merge requesta",
-        "other": "pull requesta"
-      }
-    ],
-    "."
-  ],
-  "0dd8d1a75035a47b": [
-    "Utworzenie ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenia zmian",
-        "mr": "merge requesta",
-        "other": "pull requesta"
-      }
-    ],
-    " jest obecnie niedostępne."
-  ],
-  "b87a3af9ef659e2f": [
-    "Utwórz i checkoutnij refa przed pushem lub otwarciem ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenia zmian",
-        "mr": "merge requesta",
-        "other": "pull requesta"
-      }
-    ],
-    "."
-  ],
-  "3df90f5b06721f36": [
-    "Commit, push i ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenie zmian",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "c81b748d11429657": "Opublikuj repozytorium",
-  "7f15d170cbbd82d3": [
-    "Push i utwórz ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenie zmian",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
   "6078e9c80c32167c": "Synchronizuj ref",
-  "351b04db6c0f7bf3": "Pull",
-  "8d21a36c50817d28": "Commit i push na domyślny ref?",
-  "af57c02fba4796eb": [
-    "To działanie zcommituje i wypchnie zmiany na \\\"",
-    ["branch"],
-    "\\\". Możesz kontynuować na tym refie lub utworzyć ref funkcjonalności i wykonać to samo działanie tam."
-  ],
-  "5f4980dd0a7a9aaf": "Push na domyślny ref?",
-  "732da04597899d56": [
-    "To działanie wypchnie lokalne commity na \\\"",
-    ["branch"],
-    "\\\". Możesz kontynuować na tym refie lub utworzyć ref funkcjonalności i wykonać to samo działanie tam."
-  ],
-  "50530ad975161ce8": [
-    "Commit, push i utworzenie ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenia zmian",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ],
-    " z domyślnego refa?"
-  ],
-  "a4f25ab910bc2f7d": [
-    "To działanie zcommituje, wypchnie i utworzy ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenie zmian",
-        "mr": "merge requesta",
-        "other": "pull requesta"
-      }
-    ],
-    " na \\\"",
-    ["branch"],
-    "\\\". Możesz kontynuować na tym refie lub utworzyć ref funkcjonalności i wykonać to samo działanie tam."
-  ],
-  "18592efd7024bc8e": [
-    "Commit, push i utwórz ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenie zmian",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ]
-  ],
-  "65af7e4aff7b9ddf": [
-    "Push i utworzenie ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenia zmian",
-        "mr": "MR",
-        "other": "PR"
-      }
-    ],
-    " z domyślnego refa?"
-  ],
-  "69977e7278a417ed": [
-    "To działanie wypchnie lokalne commity i utworzy ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "zgłoszenie zmian",
-        "mr": "merge requesta",
-        "other": "pull requesta"
-      }
-    ],
-    " na \\\"",
-    ["branch"],
-    "\\\". Możesz kontynuować na tym refie lub utworzyć ref funkcjonalności i wykonać to samo działanie tam."
-  ],
   "4baef1042216985d": [
     "Nie ma zmian do zcommitowania, więc nie można nazwać gałęzi funkcjonalności. Utwórz gałąź samodzielnie lub kontynuuj na ",
     ["branch"],
@@ -8098,8 +8268,11 @@
     ],
     "."
   ],
+  "b6e89492541f644b": ["Działania Jujutsu dla ", ["name"]],
+  "f2ab5f369a754e72": "Działania Jujutsu",
   "dd0d376a9100cb49": ["Działania git dla ", ["name"]],
   "2baafdd458681dbe": "Działania git",
+  "43d7e36b9d6e8f72": "Opcje działań Jujutsu",
   "ef55448144914e38": "Opcje działań git",
   "8f4547d7366e4b98": "(odłączony HEAD)",
   "3e3cc42a6d8bb601": "Uwzględnij wszystkie pliki",
@@ -8107,6 +8280,7 @@
   "303ee22b55e168c0": ["Uwzględnij ", ["path"]],
   "89a3fea6475d9385": ["Otwórz ", ["path"], " w edytorze"],
   "b8d3d9ed62bb71cf": "Zostaw puste, aby wygenerować automatycznie",
+  "1b8c003e9de4dffd": "Wykonać działanie na domyślnej zakładce?",
   "63a7449d504a9ef5": "Wykonać działanie na domyślnej gałęzi?",
   "2c9f15303f6643dd": "Dostawca",
   "662ee5f0f9e31760": "Widoczność",
@@ -8138,9 +8312,12 @@
   "895e269833827873": "Za upstreamem. Najpierw pull/rebase.",
   "f1f3d81d2a97f0ed": "Inicjalizowanie...",
   "463a465f7da99e88": "Zainicjalizuj git",
+  "13d2cf887fc33d97": "Opcje działań Jujutsu",
   "f138b297bd462725": "Opcje działań git",
+  "6b1f64f80b56431a": "Jujutsu nie uruchamia hooków Git.",
   "2f138fe15b316411": "Wczytywanie sum",
   "52a49c91029053f0": "Folder",
+  "dac42612dc4e6847": "Domyślna zakładka",
   "49ab62abc64e7594": "Domyślna gałąź",
   "105f99a4e5b6c362": "Pliki",
   "72c74536ea4cbbb4": "Gotowe",
@@ -8148,9 +8325,11 @@
   "f780864e3218484a": "brak",
   "df6dad594cd78417": "Wykluczone",
   "983426d3b3735ae3": "Komunikat commita (opcjonalnie)",
+  "e8587e532e4f95c3": "Commit na nowej zakładce",
   "bc8c52fd255ea8d0": "Commit na nowej gałęzi",
   "0bafdf01b3799538": "Commit",
   "2d786f6466f42ba1": "Przerwij",
+  "f41393f892e8a1c6": "Checkoutnij zakładkę funkcjonalności i kontynuuj",
   "809d74fd98dd8b0f": "Checkoutnij gałąź funkcjonalności i kontynuuj",
   "cfb1a85746fe42a4": "Dodawanie gwiazdki…",
   "567b7f461cf778d0": "Dzięki za gwiazdkę!",
@@ -8250,6 +8429,7 @@
   "b811b5f23bd8c714": ["Uprawnienia dla ", ["label"], " uległy zmianie"],
   "84e3d9146dd3e79f": "To połączenie nadal używa starych uprawnień, więc niektóre działania mogą już być niedostępne. Sparuj ponownie, używając nowego linku z potrzebnymi uprawnieniami.",
   "0456cc6a5159b7f9": "Otwórz Udostępnianie i dostęp",
+  "314e15c1bf4ab9b5": "Poprzedni workspace",
   "5f1f54e42cd5b57a": "Poprzedni katalog roboczy",
   "68b22e747355ffc4": ["Klonowanie ", ["name"]],
   "744985ab3a0d1e4e": "Anuluj",
@@ -8506,6 +8686,7 @@
   ],
   "599453e38fabc528": "Przygotowywanie lokalnego...",
   "409d4e3b30b7277b": "Lokalnie",
+  "1140a3745f641757": "Przygotowywanie workspace...",
   "114edde9e2c5b90c": "Przygotowywanie katalogu roboczego...",
   "c9f1f42e42062d68": "Katalog roboczy",
   "342fce3f0f370020": [
@@ -8696,8 +8877,12 @@
   "feb74aaaa671c005": "Ten czas uśpienia już minął. Wybierz inny czas.",
   "9fc9c45ad6a9bd17": "Działanie na wątku niedostępne",
   "c09ae2eda0c0bdb5": "To połączenie nie może zmieniać jednego lub więcej wybranych wątków.",
+  "0ecab3834681f829": "Clipboard API jest niedostępne podczas kopiowania nazwy referencji.",
+  "ec4821d7e1e8e042": "Nie udało się skopiować nazwy referencji do schowka.",
   "b80b9f86f2172c46": "Wszystkie projekty",
   "7f1ecb85ce32596b": "Nie udało się skopiować gałęzi",
+  "a6720546faae15a0": "Nie udało się skopiować zakładki",
+  "780ca41f5b41028b": "Nie udało się skopiować referencji",
   "373e4ba119612e4e": "Nie udało się skopiować identyfikatora wątku",
   "98fc8937fe327596": "Tytuł wątku nie może być pusty",
   "44d341907571bd4f": "Nie udało się zmienić nazwy wątku",
@@ -9334,7 +9519,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9343,7 +9532,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9352,7 +9545,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9361,7 +9558,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -9411,6 +9612,7 @@
   "f438fadd0a448d3c": ["Ukryj terminal (", ["shortcut"], ")"],
   "e78f574e0e98f656": "Ukryj terminal",
   "9b1326a11cfe3308": "Nie ma jeszcze sesji terminala dla tego wątku.",
+  "93c8835b6285fb9c": "Zamknij powiadomienie o zastępczym repozytorium",
   "f49a87f1d9610d58": "Uruchamia się podczas uruchamiania wątku worktree i przy przywracaniu jego folderu",
   "98afc858aabb8604": "Uruchamia się podczas usuwania worktree wątku",
   "7e8476e7306acabe": "Pozwolić temu projektowi uruchamiać jego własne polecenia worktree?",
@@ -9592,8 +9794,10 @@
   "ac049cf1be6726fc": "Polecenie",
   "7de9d2f24736adbc": "Adres URL podglądu (opcjonalnie)",
   "70b6c86afbdf0aad": "Otwiera ten adres URL w podglądzie w aplikacji, gdy to działanie jest uruchamiane.",
+  "a0dcb3109c107bca": "Uruchamiaj automatycznie po utworzeniu workspace",
   "77653142b03d1f67": "Uruchamiaj automatycznie po utworzeniu worktree",
   "14b0d0551eb4b4dc": "Czekaj na zakończenie przed startem agenta",
+  "12e260b7de8d2e31": "Uruchom w workspace wątku, gdy wątek zostanie dokończony",
   "7f8696ec0b38b0db": "Uruchom w worktree wątku, gdy wątek zostanie dokończony",
   "0396d0a4da08cc4f": "Zatrzymaj to działanie, gdy wątek zostanie dokończony",
   "186de0880630db0b": "Otwieraj podgląd automatycznie, gdy to działanie się uruchamia",
@@ -9608,6 +9812,8 @@
     " korzystają z Twojego własnego loginu i jego niższego limitu żądań."
   ],
   "00170ec99e166656": "Zainstaluj",
+  "2fb5af555ebc9fcf": "Referencja",
+  "f809b897dc2a7595": "Zakładka",
   "6a8b89b94e69fc3b": "Kopiuj",
   "c5fc2d75a8e09dbd": "Ścieżka",
   "e33e526a47f7ef55": "Gałąź",
@@ -9959,10 +10165,15 @@
   "705d2c620bd5c963": "Wątek usunięty, ale nawigacja nie powiodła się",
   "4c0c891c91aca1dd": "Nie udało się oznaczyć wątku jako nieprzeczytanego",
   "e7948a6f2bea1555": "Nie udało się cofnąć archiwizacji",
+  "b18c3ad04a6e4627": "Ten wątek jest jedynym powiązanym z tym workspace:",
   "99a1e8b0fadf39c2": "Ten wątek jest jedynym powiązanym z tym worktree:",
+  "88bf2863cbf84144": "Usunąć również workspace?",
   "82c8341b89d7abbf": "Usunąć również worktree?",
+  "7f488f1eb1bfd88a": "To połączenie nie może już usuwać workspace.",
   "0ee960d023f87dd9": "To połączenie nie może już usuwać worktree.",
+  "670fd19296402e1c": "Nie udało się usunąć workspace",
   "e0cbb5c79ac6b295": "Nie udało się usunąć worktree",
+  "05501f85b10b48ac": "Workspace usunięty, ale odświeżenie statusu Jujutsu nie powiodło się",
   "3599d3336a5a308f": "Worktree usunięty, ale odświeżenie statusu Gita nie powiodło się",
   "172d26ad9ab3c6e3": ["Nie udało się usunąć ", ["path"], ". ", ["message"]],
   "397b79de870fa784": "Przypięto 1 wątek",
@@ -10591,7 +10802,9 @@
     },
     "?"
   ],
+  "8a764401800bd388": "Masz zmiany w kopii roboczej. Pozostaną w bieżącej zmianie po przełączeniu zakładki. Przełączenie może zostać odrzucone, jeśli zmiana zostałaby bez zakładki.",
   "2ce5b965862599cc": "Masz niezcommitowane zmiany. Przeniosą się na drugą gałąź albo zablokują przełączenie w razie konfliktu.",
+  "c12739b2ac8d609b": "Przełącz zakładkę",
   "c4280e2f9ff0e319": "Przełącz gałąź",
   "2369e92930d2d529": "Edytować od tego miejsca?",
   "987f9aa263ef7cfd": "Przewiń czat do miejsca przed tą wiadomością. Twój prompt i załączniki wracają do kompozytora. Opcja “Przywróć też repozytoria” cofa również Twoje własne edycje w worktree repozytoriów tego wątku. Pliki w samym folderze projektu pozostają bez zmian.",
@@ -10877,6 +11090,7 @@
   "e8077c880effb48e": "Kliknij, aby ukryć konto",
   "6df4c22a9ae17336": "Zarządzaj użyciem",
   "afdcf9a76edcdcff": [["additions"], " dodanych, ", ["deletions"], " usuniętych"],
+  "71d4c57bc8ca7c01": "(brak zakładki)",
   "4c363d865e9f082e": "Wybierz projekt",
   "348af08b0abfeedd": "Dodaj projekt",
   "1bbfd30a652f7e0f": "albo zacznij bez projektu",
@@ -11498,6 +11712,7 @@
   "2a2fa55f8a6965af": "Cel",
   "80de5b45f1bfe113": "Nie udało się wznowić celu.",
   "7fd704ecd22e0262": "Nie udało się wyczyścić celu.",
+  "c9ea15a499875d55": "Zamknij powiadomienie o zmianie zakładki",
   "ec4a8e73f4673cde": "Zamknij powiadomienie o zmianie gałęzi",
   "c186a804cc67f057": "Otwórz zatwierdzenie",
   "f7a70ef48552c98f": "Otwórz pytanie",
@@ -11539,6 +11754,17 @@
     },
     "."
   ],
+  "47a493a93b6df230": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "Zakładka zmieniona z"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "baec24b57be07732": [
     {
       "t": "span",
@@ -11551,6 +11777,7 @@
     }
   ],
   "67571d84e5950239": "Przywracanie...",
+  "92fafa9130e19712": "Przywróć zakładkę",
   "8dc01c69f37e07bb": "Przywróć gałąź",
   "b2ca78e944d7f42b": "Nie udało się zaktualizować automatyzacji",
   "31e1de387cb2bfdf": "Nie udało się uruchomić automatyzacji",
@@ -12169,6 +12396,7 @@
     ["scriptName"],
     ". Pokaż postęp konfiguracji."
   ],
+  "8472bd032f8eab25": "Konfigurowanie workspace…",
   "ff6edf13509031be": "Konfigurowanie worktree…",
   "eb06160a98c4dd18": [
     "Działa od ",
@@ -12339,14 +12567,22 @@
   "fc1ade45e18cea7e": ["Faza ", ["title"]],
   "44ac2acedecb3119": "Pokaż pełny skrypt",
   "24eea689f67a94a3": "Uruchomiono przepływ pracy",
+  "cbd1d9c9026f148c": "Konfigurowanie workspace…",
   "9ec40be10697b223": "Konfigurowanie worktree…",
+  "cf769ef68b305a8b": "Workspace gotowy, skrypt konfiguracji nie powiódł się",
   "46f608cd8fa95054": "Worktree gotowy, skrypt konfiguracji nie powiódł się",
+  "263179aed256fd5e": "Workspace gotowy",
   "969bb2ebedd0a18d": "Worktree gotowy",
+  "e475e9baface1801": "Konfiguracja workspace nie powiodła się",
   "82be4cf064746ea6": "Konfiguracja worktree nie powiodła się",
+  "8f1c1373dba46605": "Konfiguracja workspace anulowana",
   "c9be494877701d18": "Konfiguracja worktree anulowana",
+  "34eeb172f9757631": "Pobieranie zakładki bazowej",
   "0064c9cb5e658322": "pominięte",
+  "fc00391641bc5c6a": "Konfiguracja workspace",
   "b45e82f739d3d83f": "Konfiguracja worktree",
   "8747248ce40d33be": "Gałąź",
+  "789fa47e843f482d": "Baza",
   "6769d95831ddd2d2": "Baza",
   "8a26eab2f53bfc4e": "Ścieżka",
   "dc60a55261658ce6": "Konfiguracja",
@@ -12625,7 +12861,9 @@
   "ea46833a09cc8dd7": "Usuń załączniki i kontekst, a potem wyślij ponownie.",
   "d55b31cfbd775004": "Nie udało się rozpocząć czatu bocznego.",
   "1bd98f59414358a4": "Zaktualizuj ten serwer przed uruchomieniem wielu modeli.",
+  "98432e843e29e6eb": "Wybierz modele i zakładkę bazową",
   "98ff6ffef110f33d": "Wybierz modele i gałąź bazową",
+  "7977922e3abf7452": "Wiele modeli wymaga nowego wątku w projekcie Jujutsu. Każdy dostanie własny workspace.",
   "7c4076aaba473d60": "Wiele modeli wymaga nowego wątku w projekcie Git. Każdy dostanie własny worktree.",
   "84c79b5ed7054100": "Wiadomość w kolejce nie została zaktualizowana",
   "e18c29458a24c692": "Wiadomość w kolejce nie może przejść do czatu bocznego. Usuń /side lub /btw, aby ją zapisać.",
@@ -14839,7 +15077,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -15356,6 +15604,7 @@
       }
     }
   ],
+  "84261f36df7a589e": "W osobnym workspace",
   "443742ebc45e90e4": "W osobnym worktree",
   "6035b70e92f126e3": "Własny folder i wątek. Nic, co masz otwarte, się nie przesunie.",
   "0611af5c77d01f62": "W tym repozytorium",
@@ -15556,6 +15805,49 @@
   ],
   "22c11a0a71dcce05": "Wykonano checkout tutaj",
   "08fe3f80641d31db": "Wykonano checkout",
+  "4806a1ab03d11578": [
+    "To repozytorium jest na ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "zakładce",
+        "other": "gałęzi"
+      }
+    ],
+    " ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "zgłoszenia zmian",
+        "mr": "merge requesta",
+        "other": "pull requesta"
+      }
+    ],
+    ", z otwartym na niej wątkiem."
+  ],
+  "38e6c67898709650": [
+    [
+      "term",
+      "select",
+      {
+        "cr": "Zgłoszenie zmian",
+        "mr": "Merge request",
+        "other": "Pull request"
+      }
+    ],
+    " jest we własnym ",
+    [
+      "vcs",
+      "select",
+      {
+        "jj": "workspace",
+        "other": "worktree"
+      }
+    ],
+    ", z otwartym na nim wątkiem."
+  ],
   "24d1d792809b5562": [
     "To repozytorium jest na gałęzi tego ",
     [
@@ -16704,7 +16996,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17483,7 +17782,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -17497,16 +17801,24 @@
   "f9808ed6776e5b04": "Prefiks statyczny",
   "902116e86a4329e5": "Prefiks semantyczny",
   "696d4f99ef8a6902": "Niestandardowe instrukcje",
+  "6a03cecd83a7af25": "Nazywanie zakładek workspace",
   "79c878a421ba4f25": "Wybierz, jak nazywane są nowe gałęzie worktreea na podstawie Twojej pierwszej wiadomości.",
   "72d96966cdca1181": "Model wybiera prefiks opisujący zadanie, na przykład feat/add-search, fix/login-timeout albo refactor/auth.",
+  "194c81ebe0de553e": "Przywróć domyślne nazywanie zakładek",
   "5247ed94e26abd56": "Przywróć domyślne nazywanie gałęzi",
+  "ddf3a898632f1ae2": "Prefiks zakładki",
   "9a835a956650e76e": "Nazywanie gałęzi worktreea",
+  "3459872e892c15b3": "Wybierz, jak nazywane są nowe zakładki workspace na podstawie Twojej pierwszej wiadomości.",
   "74676ac4a7cd9524": "Prefiks gałęzi",
   "19d337d9daa26d6c": "Na przykład t3 albo t3/ daje t3/add-search. Zostaw puste, aby nie używać prefiksu.",
+  "520becd274e2acfa": "Przywróć domyślny prefiks zakładki",
   "d6f4fc131b68cf58": "Przywróć domyślny prefiks gałęzi",
   "b61b6fd318d4cd4c": "Bez prefiksu",
+  "bc7981e855bb22dc": "Instrukcje nazywania zakładek",
   "ea59a37d51ad7dd7": "Instrukcje nazywania gałęzi",
+  "c31c52de3aabd00e": "Dołączane do promptu nazywania. Model zwraca pełną nazwę zakładki; nie jest dodawany żaden prefiks ani sufiks.",
   "a8df2967c0a42400": "Dołączane do promptu nazywania. Model zwraca pełną nazwę gałęzi; nie jest dodawany żaden prefiks ani sufiks.",
+  "58699468eeee988f": "Przywróć domyślne instrukcje nazywania zakładek",
   "70f2226cebb3a0b0": "Przywróć domyślne instrukcje nazywania gałęzi",
   "fbda18083a6279a9": "Mieszane. Wprowadź instrukcje, które mają obowiązywać dla wszystkich wybranych celów.",
   "dbbca9164c6ebe4b": "Użyj julius/, po którym następuje identyfikator zgłoszenia i krótki opis.",
@@ -19465,6 +19777,7 @@
   "53504c3ce6a2d7d3": "Domyślne akcje",
   "863dde9b86f04626": "Dziedziczy je każdy projekt w tym środowisku, chyba że je nadpisze.",
   "eafd7a8385a152ce": "Działa w checkoucie lub worktree każdego projektu, z opcjonalnym skrótem.",
+  "8e46b51b1d271d09": "Uruchamia się w tej kopii roboczej lub jej workspace, z opcjonalnym skrótem.",
   "fc15ae821dce55c3": "Działa w tym checkoucie lub jego worktree, z opcjonalnym skrótem.",
   "35d8256c1b3e02ba": "Dodaj",
   "ad1f1aefc728e522": "Różne akcje między checkoutami",
@@ -21869,25 +22182,44 @@
   "658e08b27c9e0eeb": "Ostatnie uruchomienie",
   "4b2f52e1b5de48cb": "Zaktualizuj wybrane środowiska, aby używały czyszczenia pamięci, albo wybierz komputer, który je obsługuje.",
   "322ac4ef68a717f0": "Mieszane na wybranych komputerach",
+  "47a4f995a6d07649": "Zaktualizuj wybrane komputery, aby skonfigurować czyszczenie workspace projektu.",
   "5fbcb53641bf6fa4": "Zaktualizuj wybrane komputery, aby skonfigurować czyszczenie worktree projektu.",
+  "392aa7454410cd23": "Automatyczne czyszczenie workspace",
   "ad35914203cbbcf8": "Automatyczne czyszczenie worktree",
+  "f715ba8d7be57012": "Zachowuj workspace tego projektu, dopóki nie usuniesz ich ręcznie.",
   "a086e2c3cf2cb8b4": "Zachowuj worktree tego projektu, dopóki nie usuniesz ich ręcznie.",
+  "b45220912843497c": "Używaj tych reguł dla tego projektu. Zmiany i commity bez zakładek są zachowywane.",
   "aefb897336d83a00": "Użyj tych reguł dla tego projektu.",
+  "03ed84c98a2818e2": "Używaj ustawień czyszczenia workspace każdego komputera. Zmiany i commity bez zakładek są zachowywane.",
   "4b79ca149209a529": "Użyj ustawień czyszczenia worktree każdego komputera.",
   "7d8ffe2859155d11": "Niestandardowe",
+  "4d055242a866c8a9": "Usuwaj workspace z usuniętymi wątkami",
   "152b32038c047f5d": "Usuwaj worktree z usuniętymi wątkami",
+  "1389e91d3e612e0f": "Usuwaj nieużywane workspace, gdy aktywne lub zarchiwizowane wątki zostaną usunięte. Zmiany w kopii roboczej, konflikty i commity nieosiągalne z zakładki lub zdalnej zakładki są zachowywane. Pliki lokalne podlegają poniższej regule zachowywania.",
   "b56e53355a6f79d5": "Usuwaj nieużywane worktree po usunięciu aktywnych lub zarchiwizowanych wątków. Worktree z lokalnymi zmianami są zachowywane.",
+  "90aa3cf8a395c975": "Usuwaj scalone workspace",
   "cc60f718e80871cf": "Usuwaj scalone worktree",
+  "55d8deeeff8202d8": "Usuwaj workspace, których pull request został scalony, a zmiany są zawarte w domyślnej zakładce.",
   "a13c935d29f2427f": "Usuwaj worktree, których pull request został scalony, a commity weszły do domyślnej gałęzi.",
+  "cde31767ff9bfb77": "Usuwaj nieaktywne workspace",
   "bea353d916b41c16": "Usuwaj nieaktywne worktree",
+  "1d0432ed22d1c90e": "Usuwaj workspace, gdy ich wątki są nieaktywne przez tyle dni. Zmiany i historia wątków są zachowywane.",
   "637c45d691822ab4": "Usuwaj worktree po tylu dniach bezczynności ich wątków. Gałęzie i historia wątków są zachowywane.",
+  "a787cc4c2d33dd2b": "Usuwaj dokończone workspace",
   "7050cd507ede0fab": "Usuwaj dokończone worktree",
   "9ecd713745bf4623": "Komputery offline nie otrzymają tego ustawienia",
+  "73ef358bef4493d3": "Usuwaj workspace po tylu dniach od dokończenia wątku. Ustaw 0 dni, aby usuwać je przy następnym czyszczeniu. Zmiany i historia wątków są zachowywane.",
   "3d0e295b86d9e213": "Usuwaj worktree po tylu dniach od dokończenia ich wątku. Ustaw 0 dni, aby usuwać je przy następnym czyszczeniu. Gałęzie i historia wątków są zachowywane.",
+  "28c04c625c0cb2ec": "Usuwaj niezmienione workspace",
   "4b1741f3c194a123": "Usuwaj niezmienione worktree",
+  "ead0fe3de79404af": "Usuwaj workspace bez zmian poza domyślną zakładką.",
   "c05ccb338ab7c6a5": "Usuwaj worktree bez commitów poza domyślną gałęzią.",
+  "416b1605ceff72e5": "Zachowuj workspace z lokalnymi zmianami",
+  "d021aa6caf3bc28d": "Dowolne pliki lokalne obejmują pliki ignorowane z wyjątkiem node_modules. Nieśledzone pliki, konflikty i zmiany nieosiągalne z zakładek lub zdalnych zakładek są zachowywane.",
   "3a8efe91af5691da": "Uwzględnia pliki ignorowane, poza node_modules.",
+  "bb01977218c775ac": "Usuwa nieśledzone i ignorowane pliki, w tym .env. Edycje śledzonych plików, konflikty i zmiany nieosiągalne z zakładek lub zdalnych zakładek są zachowywane.",
   "57b6da999c6ba69d": "Usuwa pliki nieśledzone i ignorowane, w tym .env.",
+  "35abbd279481fc4c": "Zachowuje edycje i nieśledzone pliki. Usuwa ignorowane pliki, w tym .env. Konflikty i zmiany nieosiągalne z zakładek lub zdalnych zakładek są zachowywane.",
   "1076a32182269155": "Zachowuje edycje i pliki nieśledzone. Usuwa pliki ignorowane, w tym .env.",
   "574584b1cd0a6a88": "Zachowuj worktree z lokalnymi zmianami",
   "4c9d23857ae8ff93": "Artefakty i logi",
@@ -22687,10 +23019,13 @@
   ],
   "625f25278bc683ba": "Wybrane środowisko (niedostępne)",
   "e69e34d4f44d4136": "Wbudowane",
+  "a5cf8c0ae8e3eea9": "Używa najnowszej zmiany ze śledzonej zdalnej zakładki zakładki bazowej, nawet jeśli ma inną nazwę. W przeciwnym razie używa zakładki o tej samej nazwie na origin lub Twojej lokalnej zakładki, jeśli tej zdalnej zakładki brakuje.",
   "cddc988a3dec56bf": "Używa najnowszego commita gałęzi zdalnej śledzonej przez gałąź bazową, nawet gdy jej nazwa się różni. W przeciwnym razie używa gałęzi o tej samej nazwie na origin. Jeśli takiej gałęzi zdalnej nie ma, używa Twojej gałęzi lokalnej.",
   "16c4d5f3c37666d0": "Zresetuj początek nowych worktree od zdalnego repo do domyślnego",
+  "7a7e83c2bab68149": "Domyślnie zaczynaj nowe workspace od zdalnego repo",
   "d013fecdabd3c75f": "Domyślnie zaczynaj nowe worktree od zdalnego repo",
   "f679a90b37c71003": "Tworzenie",
+  "f75948ebb1afa828": "Zakładki",
   "c7dc5fc7033b8b8f": "Gałęzie",
   "91cc78b8513ee55c": [["domains"], " i ", ["last"]],
   "ef7f1a8e77e6e07d": [
@@ -22853,11 +23188,11 @@
   "b35682794f0edef1": "Połączenia",
   "b9ffed6cd6a28aed": ["Konta i token ", ["label"]],
   "867dca6444e71536": ["Dane logowania ", ["label"]],
-  "02c2801b9dccd002": "każde lokalne pliki niezacommitowane zmiany edytowane pliki śledzone pliki ignorowane środowisko wyniki kompilacji czyszczenie",
+  "9c845fe2d0f847b8": "każde lokalne pliki niezacommitowane zmiany edytowane pliki śledzone pliki ignorowane env środowisko wyniki kompilacji workspace czyszczenie node_modules git jujutsu jj t3.json",
   "12c1de79bb31a6e0": "czyszczenie dysku uruchom teraz wyniki raport usunięte zachowane nieudane",
   "97338960aeefa5d8": "Czyszczenie worktree",
-  "28bd74dbcf420b82": "dysk pamięć automatyczne usuwanie usunięte zarchiwizowane wątki stare nieaktywne scalone dokończone niezmienione worktree przechowywanie dni projekt dziedzicz wyłącz własne",
-  "f144f369ccedfeb3": "worktree lokalizacja folder katalog ścieżka napęd zewnętrzny dysk",
+  "3132380bb70d2da3": "dysk pamięć automatyczne usuwanie usunięte zarchiwizowane wątki stare nieaktywne scalone dokończone niezmienione worktree workspace przechowywanie dni projekt dziedzicz wyłącz własne git jujutsu jj t3.json env node_modules",
+  "57d511b98676095b": "worktree workspace lokalizacja folder katalog ścieżka dysk zewnętrzny git jujutsu jj t3.json env node_modules",
   "4bd0a9f2670abf4d": "dysk pamięć usuwanie stare artefakty przeglądarki zrzuty ekranu przechwytywania rotowane logi czyszczenie przechowywanie",
   "86ec9e3898be8799": "Wartości domyślne projektu i nadpisania",
   "f16215f14985b810": "model obszar roboczy środowiska projekty dziedziczenie checkout",
@@ -22957,7 +23292,7 @@
   "bc2c491bd598d957": "Submoduły",
   "8eebb69fcd317398": "git submoduł init rekurencyjny najwyższy poziom brak worktree t3.json",
   "1e665270ce85b8a5": "Zaczynaj od zdalnego",
-  "67470327cb21eb7f": "nowe worktree start zdalne origin najnowsze pobrane gałąź lokalna",
+  "d0f8e8191b662731": "nowe worktree workspace start zdalne remote origin najnowsze pobrane pasująca gałąź zakładka bookmark lokalna git jujutsu jj t3.json env node_modules",
   "00c6864b8b2efc98": "Nowe projekty zaczynają się w",
   "c7b97f0636ba5228": "katalog bazowy folder przeglądarka ścieżka katalog domowy",
   "3328b44c964ef58d": "ghq klon cel host właściciel repozytorium root układ",
@@ -23020,8 +23355,8 @@
   "8741aa00df2aae1a": "linear jira zgłoszenia tracker zespół klucz api połącz powiąż projekt",
   "c3b53d05717c10dd": "Kontrola wersji",
   "21eb8942d936fa12": "Interwał git fetch",
-  "ae890328c0aa7f00": "automatyczne zdalne gałąź odświeżanie w tle poświadczenia bezpieczeństwo klucze sekundy wyłączone",
-  "da27e07cec27dd20": "statyczne semantyczne prefiks własny prompt instrukcje feat fix refactor chore",
+  "dd9198446e72015b": "automatyczne zdalna gałąź zakładka bookmark odświeżanie git jujutsu jj tło poświadczenia bezpieczeństwo klucze sekundy wyłącz t3.json env node_modules",
+  "b77d0437b53ce655": "statyczne semantyczne prefiks własny prompt instrukcje feat fix refactor chore zakładka bookmark workspace jujutsu jj git t3.json env node_modules",
   "52956114bc9bcded": "konwencje repozytorium Conventional Commits własne instrukcje komunikaty commitów change pr pull request merge request tytuły opisy treść styl prompt pisz własne",
   "d94420806147a40b": "repozytorium pr pull request merge request change request opis struktura",
   "415cc4ee0699084f": "nadpisz generowane commit change request pr tytuły opisy gałąź zakładka",
@@ -23029,7 +23364,7 @@
   "6dcb9d27a381bc78": "pull request pr prowadzony przegląd przewodnik oprowadzanie beta eksperymentalne",
   "e8e2f9a0ecbe0493": "pull request pr prowadzony przegląd przewodnik skrót opiekun",
   "2188f8c4a49df39f": "pull request pr prowadzony przegląd przewodnik preferencje gust prompt własne",
-  "461a015c5a76d153": "komendy skrypty konfiguracja uruchom serwer dev checkout worktree t3.json import",
+  "853278529dfe387f": "komendy skrypty konfiguracja uruchom serwer dev checkout worktree jujutsu jj zakładka bookmark workspace zmiana t3.json import git env node_modules",
   "fa837fdbe5649031": "śledzone foldery multi repo obszar roboczy code-workspace przeskanuj ponownie dodaj folder",
   "56530cce23d87a06": "Ikona środowiska",
   "1101a5eddb2993e3": "maszyna glif panel boczny mac mini studio laptop pulpit serwer chmura vm",
@@ -23333,7 +23668,9 @@
   "2e39e8c8279662d7": "Obudź wątek teraz",
   "a8f30f631e2b010e": "Oczekiwanie na synchronizację ze swoim środowiskiem",
   "374dac09151d4578": "Oczekujące",
+  "0f41162f28bd117f": "Obecnie znajdujesz się na innej zakładce.",
   "aca5896600bf173e": "Obecnie znajdujesz się na innej gałęzi.",
+  "e9f410aac665eada": "Bieżący checkout różni się od referencji tego wątku.",
   "f3e8ac2b1320c301": [
     "Przekazany z ",
     {
@@ -25547,8 +25884,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25572,11 +25922,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

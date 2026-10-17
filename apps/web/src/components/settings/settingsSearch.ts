@@ -281,7 +281,7 @@ const SETTINGS_SEARCH_ITEMS = [
     scope: "project-defaults",
     searchTerms: [
       msg(
-        "any local files uncommitted changes edited tracked files ignored env build output cleanup",
+        "any local files uncommitted changes edited tracked files ignored env build output workspace cleanup",
       ),
     ],
   },
@@ -305,7 +305,7 @@ const SETTINGS_SEARCH_ITEMS = [
       msg("Delete settled worktrees"),
       msg("Delete unchanged worktrees"),
       msg(
-        "disk storage automatic delete deleted archived threads old inactive merged settled unchanged worktrees retention days project inherit off custom",
+        "disk storage automatic delete deleted archived threads old inactive merged settled unchanged worktrees workspaces retention days project inherit off custom",
       ),
     ],
   },
@@ -316,7 +316,7 @@ const SETTINGS_SEARCH_ITEMS = [
     scope: "environment-defaults",
     searchTerms: [
       msg({ context: "settings section about creating worktrees" })`Creation`,
-      msg("worktree location folder directory path drive external disk"),
+      msg("worktree workspace location folder directory path drive external disk"),
     ],
   },
   {
@@ -1080,7 +1080,9 @@ const SETTINGS_SEARCH_ITEMS = [
     scope: "project-defaults",
     searchTerms: [
       msg({ context: "settings section about creating worktrees" })`Creation`,
-      msg("new worktrees start remote origin latest fetched branch local"),
+      msg(
+        "new worktrees workspaces start remote origin latest fetched matching branch bookmark local",
+      ),
     ],
   },
   {
@@ -1502,7 +1504,7 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [
       msg("Version Control"),
       msg("Server environment"),
-      `version control git ${SOURCE_CONTROL_HOST_TERMS} hosting integrations credentials scan server environment`,
+      `version control git jujutsu jj bookmark workspace change ${SOURCE_CONTROL_HOST_TERMS} hosting integrations credentials scan server environment`,
     ],
   },
   {
@@ -1511,7 +1513,9 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/maintenance",
     targetId: "background-activity",
     searchTerms: [
-      msg("automatic remote branch refresh background credentials security keys seconds off"),
+      msg(
+        "automatic remote branch bookmark refresh git jujutsu jj background credentials security keys seconds off",
+      ),
     ],
     environmentOnly: true,
     scope: "environment-defaults",
@@ -1522,7 +1526,9 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/worktrees",
     searchTerms: [
       msg("Branches"),
-      msg("static semantic prefix custom prompt instructions feat fix refactor chore"),
+      msg(
+        "static semantic prefix custom prompt instructions feat fix refactor chore bookmark workspace jujutsu jj",
+      ),
     ],
     environmentOnly: true,
     scope: "project-defaults",
@@ -1597,7 +1603,11 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Actions"),
     to: "/settings/projects",
     scope: "project-defaults",
-    searchTerms: [msg("commands scripts setup run dev server checkout worktree t3.json import")],
+    searchTerms: [
+      msg(
+        "commands scripts setup run dev server checkout worktree jujutsu jj bookmark workspace change t3.json import",
+      ),
+    ],
   },
   {
     id: "project-repositories",

@@ -1,6 +1,7 @@
 import { trimAsciiWhitespace } from "@t3tools/contracts";
 import { resolveCheckoutBranch } from "@t3tools/client-runtime/checkout-branch";
 import { sanitizeFeatureBranchName } from "@t3tools/shared/git";
+import { AppText as Text } from "../../../components/ui/AppText";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
@@ -33,7 +34,8 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
   useRefreshBranchesOnFocus(selectedThread?.environmentId, selectedThreadCwd);
   const gitState = useSelectedThreadGitState();
   const gitActions = useSelectedThreadGitActions();
-  const { canChangeThreadBranch } = gitActions;
+  const { canChangeThreadBranch, vcsUnsupportedReason } = gitActions;
+  const usesBookmarks = gitState.vcsTerminology.refNoun === "bookmark";
 
   const gitStatus = useEnvironmentQuery(
     selectedThread !== null && selectedThreadCwd !== null
@@ -85,20 +87,30 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
 
   return (
     <FitSheet
-      header={<SheetHeader title={gt`Branches & worktrees`} onClose={() => navigation.goBack()} />}
+      header={
+        <SheetHeader
+          title={usesBookmarks ? gt`Bookmarks & workspaces` : gt`Branches & worktrees`}
+          onClose={() => navigation.goBack()}
+        />
+      }
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <FormSection title={gt`New branch`}>
+      {vcsUnsupportedReason ? (
+        <Text accessibilityRole="alert" className="text-sm text-warning-foreground">
+          {vcsUnsupportedReason}
+        </Text>
+      ) : null}
+      <FormSection title={usesBookmarks ? gt`New bookmark` : gt`New branch`}>
         <FormField
           value={newBranchName}
           onChangeText={setNewBranchName}
           placeholder="feature/mobile-polish"
-          accessibilityLabel={gt`New branch name`}
+          accessibilityLabel={usesBookmarks ? gt`New bookmark name` : gt`New branch name`}
         />
         <SheetActionButton
           icon="plus"
-          label={gt`Create & checkout`}
+          label={usesBookmarks ? gt`Create & switch` : gt`Create & checkout`}
           tone="primary"
           disabled={!canChangeThreadBranch || busy || newBranchName.trim().length === 0}
           onPress={() => {
@@ -113,24 +125,28 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
         />
       </FormSection>
 
-      <FormSection title={gt`New worktree`}>
+      <FormSection title={usesBookmarks ? gt`New workspace` : gt`New worktree`}>
         <FormField
-          label={gt`Base branch`}
+          label={usesBookmarks ? gt`Base bookmark` : gt`Base branch`}
           value={worktreeBaseBranch}
           onChangeText={setWorktreeBaseBranchOverride}
           placeholder="main"
-          accessibilityLabel={gt`Worktree base branch`}
+          accessibilityLabel={
+            usesBookmarks ? gt`Workspace base bookmark` : gt`Worktree base branch`
+          }
         />
         <FormField
-          label={gt`New branch`}
+          label={usesBookmarks ? gt`New bookmark` : gt`New branch`}
           value={worktreeBranchName}
           onChangeText={setWorktreeBranchName}
           placeholder="feature/mobile-thread"
-          accessibilityLabel={gt`Worktree branch name`}
+          accessibilityLabel={
+            usesBookmarks ? gt`Workspace bookmark name` : gt`Worktree branch name`
+          }
         />
         <SheetActionButton
           icon="square.split.2x1"
-          label={gt`Create worktree`}
+          label={usesBookmarks ? gt`Create workspace` : gt`Create worktree`}
           tone="primary"
           disabled={
             !canChangeThreadBranch ||
@@ -153,12 +169,16 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
       </FormSection>
 
       <ListSection
-        title={gt`Existing branches`}
+        title={usesBookmarks ? gt`Existing bookmarks` : gt`Existing branches`}
         footer={
           branchesLoading
-            ? gt`Loading branches...`
+            ? usesBookmarks
+              ? gt`Loading bookmarks...`
+              : gt`Loading branches...`
             : availableBranches.length === 0
-              ? gt`No local branches found.`
+              ? usesBookmarks
+                ? gt`No local bookmarks found.`
+                : gt`No local branches found.`
               : undefined
         }
       >
@@ -166,11 +186,19 @@ export function GitBranchesSheet(_props: GitBranchesSheetProps) {
           const disabled = disabledExistingBranches.has(branch.name);
           const subtitle = branch.worktreePath
             ? isThisCheckout(branch)
-              ? gt`Checked out in this thread`
-              : gt`Checked out in another worktree`
+              ? usesBookmarks
+                ? gt`Active in this thread`
+                : gt`Checked out in this thread`
+              : usesBookmarks
+                ? gt`Active in another workspace`
+                : gt`Checked out in another worktree`
             : branch.isDefault
-              ? gt`Default branch`
-              : gt`Local branch`;
+              ? usesBookmarks
+                ? gt`Default bookmark`
+                : gt`Default branch`
+              : usesBookmarks
+                ? gt`Local bookmark`
+                : gt`Local branch`;
 
           return (
             <ListChoiceRow

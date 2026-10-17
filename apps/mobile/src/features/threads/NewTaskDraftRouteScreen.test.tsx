@@ -34,6 +34,7 @@ const harness = vi.hoisted(() => {
     route: { key: "thread-route", name: "Thread", params: {} as object },
     reset: () => undefined,
     checkout: vi.fn(),
+    canUseVcsActions: () => true,
     draftProjectRefs: [] as unknown[],
     // Hook results stay stable across renders, as the real hooks' are. Only
     // main's screen reads these (see the main-comparison mocks below).

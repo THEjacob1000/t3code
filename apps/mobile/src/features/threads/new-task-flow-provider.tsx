@@ -27,6 +27,7 @@ import {
 import { threadContextsOutsideEnvironment } from "@t3tools/shared/composerContextReferences";
 import { isTriagePrompt, replaceTriagePlaybookLink } from "@t3tools/shared/triagePrompt";
 import * as Arr from "effect/Array";
+import { resolveVcsTerminology, type VcsTerminology } from "@t3tools/shared/vcs";
 import { pipe } from "effect/Function";
 
 import { useProjects, useServerConfigs, useThreadShells } from "../../state/entities";
@@ -71,7 +72,8 @@ import {
   withRememberedModelOptions,
 } from "../../state/use-model-option-memory";
 import { useBranches, usePaginatedBranches } from "../../state/queries";
-import { vcsEnvironment } from "../../state/vcs";
+import { readVcsUnsupportedReason, useVcsActionSupport, vcsEnvironment } from "../../state/vcs";
+import { localVcsStatusInput } from "../../state/vcsSelectors";
 import { type QueuedThreadMessage } from "../../state/thread-outbox";
 import {
   setPendingConnectionError,
@@ -130,6 +132,7 @@ export function branchBadgeLabel(
   input: {
     readonly branch: VcsRef;
     readonly project: EnvironmentProject | null;
+    readonly terminology?: VcsTerminology;
   },
   resolve: MessageResolver = mSource,
 ): string | null {
@@ -137,7 +140,9 @@ export function branchBadgeLabel(
     return resolve(msg({ context: "branch badge, the checked-out branch" })`current`);
   }
   if (input.branch.worktreePath && input.branch.worktreePath !== input.project?.workspaceRoot) {
-    return resolve(msg({ context: "branch badge, checked out in another worktree" })`worktree`);
+    return input.terminology?.workspaceNoun === "workspace"
+      ? resolve(msg({ context: "bookmark badge, active in another workspace" })`workspace`)
+      : resolve(msg({ context: "branch badge, checked out in another worktree" })`worktree`);
   }
   if (input.branch.isRemote) {
     return resolve(msg({ context: "branch badge, a remote-tracking branch" })`remote`);
@@ -181,6 +186,10 @@ type NewTaskFlowContextValue = {
   readonly branchesLoading: boolean;
   readonly availableBranches: ReadonlyArray<VcsRef>;
   readonly currentCheckoutBranchName: string | null;
+  readonly vcsTerminology: VcsTerminology;
+  readonly vcsActionsSupported: boolean;
+  readonly vcsUnsupportedReason: string | null;
+  readonly canUseVcsActions: (worktreePath?: string | null) => boolean;
   readonly runtimeMode: RuntimeMode;
   readonly expandedProvider: string | null;
   readonly environments: ReadonlyArray<{
@@ -405,11 +414,12 @@ export function NewTaskFlowProvider(
     props.active !== false && selectedProject !== null && selectedProject.workspaceRoot !== ""
       ? vcsEnvironment.status({
           environmentId: selectedProject.environmentId,
-          input: { cwd: selectedProject.workspaceRoot },
+          input: localVcsStatusInput(selectedProject.workspaceRoot),
         })
       : null,
   );
   const currentCheckoutBranchName = projectGitStatus.data?.refName ?? null;
+  const vcsTerminology = resolveVcsTerminology(projectGitStatus.data);
   // The unfiltered ref list also provides repository capability while offline.
   const projectBranches = useBranches({
     environmentId: selectedProject?.environmentId ?? null,
@@ -451,6 +461,22 @@ export function NewTaskFlowProvider(
   const workspaceMode = workspaceSelection.mode;
   const selectedBranchName = workspaceSelection.branch;
   const selectedWorktreePath = workspaceSelection.worktreePath;
+  const selectedEnvironment =
+    props.active === false ? null : (selectedProject?.environmentId ?? null);
+  const projectVcsSupport = useVcsActionSupport(
+    selectedEnvironment,
+    selectedProject?.workspaceRoot || null,
+  );
+  const workspaceVcsSupport = useVcsActionSupport(selectedEnvironment, selectedWorktreePath);
+  const vcsUnsupportedReason =
+    projectVcsSupport.unsupportedReason ?? workspaceVcsSupport.unsupportedReason;
+  const vcsActionsSupported = vcsUnsupportedReason === null;
+  const canUseVcsActions = (worktreePath?: string | null) =>
+    projectVcsSupport.canUseVcsActions() &&
+    workspaceVcsSupport.canUseVcsActions() &&
+    (selectedEnvironment === null ||
+      !worktreePath ||
+      readVcsUnsupportedReason(selectedEnvironment, worktreePath) === null);
   // A new worktree does not exist yet, so the project root stands in for it.
   const workspaceCwd =
     (workspaceMode === "worktree"
@@ -733,7 +759,7 @@ export function NewTaskFlowProvider(
   };
 
   const setWorkspaceMode = (mode: WorkspaceMode) => {
-    if (!selectedProjectDraftKey) {
+    if (!selectedProjectDraftKey || (mode === "worktree" && !canUseVcsActions())) {
       return;
     }
     if (!selectedProject) {
@@ -759,7 +785,11 @@ export function NewTaskFlowProvider(
   };
 
   const selectBranch = (branch: VcsRef) => {
-    if (!selectedProject || !selectedProjectDraftKey) {
+    if (
+      !selectedProject ||
+      !selectedProjectDraftKey ||
+      !canUseVcsActions(workspaceMode === "local" ? branch.worktreePath : null)
+    ) {
       return;
     }
     updateComposerDraftSettings(selectedProjectDraftKey, {
@@ -778,7 +808,7 @@ export function NewTaskFlowProvider(
   };
 
   const setStartFromOrigin = (value: boolean) => {
-    if (!selectedProjectDraftKey) {
+    if (!selectedProjectDraftKey || !canUseVcsActions()) {
       return;
     }
     updateComposerDraftSettings(selectedProjectDraftKey, {
@@ -867,6 +897,11 @@ export function NewTaskFlowProvider(
     }
     const workspaceSelection = resolveWorkspaceSelection(draft.workspaceSelection);
     const mode = workspaceSelection.mode;
+    if (
+      (mode === "worktree" || workspaceSelection.pullRequestReference) &&
+      !canUseVcsActions(mode === "local" ? workspaceSelection.worktreePath : null)
+    )
+      return null;
     return {
       environmentId: selectedProject.environmentId,
       threadId: ThreadId.make(metadata.threadId),
@@ -1021,6 +1056,10 @@ export function NewTaskFlowProvider(
     branchesLoading,
     availableBranches,
     currentCheckoutBranchName,
+    vcsTerminology,
+    vcsActionsSupported,
+    vcsUnsupportedReason,
+    canUseVcsActions,
     runtimeMode,
     expandedProvider,
     environments,

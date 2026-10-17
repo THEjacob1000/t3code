@@ -1,3 +1,6 @@
+import { JJ_VCS_TERMINOLOGY, type VcsTerminology } from "@t3tools/shared/vcs";
+import { selectVcsActionsSupported, selectVcsTerminology, vcsEnvironment } from "../state/vcs";
+import { useEnvironmentQuerySelector } from "../state/query";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import {
@@ -228,6 +231,8 @@ interface RunContextSelectorProps {
   previousWorktreeLabel: string | null;
   previousWorktreeBranch: string | null;
   onUsePreviousWorktree: () => void;
+  terminology: VcsTerminology;
+  vcsActionsSupported: boolean;
   addTargets: readonly AddProjectTarget[];
   onAddToMachine: (environmentId: EnvironmentId) => void;
 }
@@ -253,6 +258,8 @@ const RunContextSelector = memo(function RunContextSelector({
   previousWorktreeLabel,
   previousWorktreeBranch,
   onUsePreviousWorktree,
+  terminology,
+  vcsActionsSupported,
   addTargets,
   onAddToMachine,
 }: RunContextSelectorProps) {
@@ -280,12 +287,12 @@ const RunContextSelector = memo(function RunContextSelector({
         ? FolderGitIcon
         : FolderIcon;
   const workspaceLabel = forceNewWorktree
-    ? resolveEnvModeLabel("worktree", m)
+    ? resolveEnvModeLabel("worktree", m, terminology)
     : envModeLocked
-      ? resolveLockedWorkspaceLabel(activeWorktreePath, effectiveEnvMode, m)
+      ? resolveLockedWorkspaceLabel(activeWorktreePath, effectiveEnvMode, m, terminology)
       : effectiveEnvMode === "worktree"
-        ? resolveEnvModeLabel("worktree", m)
-        : resolveCurrentWorkspaceLabel(activeWorktreePath, m);
+        ? resolveEnvModeLabel("worktree", m, terminology)
+        : resolveCurrentWorkspaceLabel(activeWorktreePath, m, terminology);
   const isPanel = mode !== "toolbar";
   const showMachineMenu = mode !== "workspace" && (showEnvironmentPicker || addTargets.length > 0);
   const showWorkspaceMenu =
@@ -311,7 +318,11 @@ const RunContextSelector = memo(function RunContextSelector({
       label={
         isPanel ? (
           forceNewWorktree ? (
-            gt`Each model starts in its own worktree.`
+            terminology === JJ_VCS_TERMINOLOGY ? (
+              gt`Each model starts in its own workspace.`
+            ) : (
+              gt`Each model starts in its own worktree.`
+            )
           ) : workspacePath ? (
             <bdi dir="ltr">{workspacePath}</bdi>
           ) : (
@@ -534,6 +545,7 @@ const RunContextSelector = memo(function RunContextSelector({
             <MenuRadioGroup
               value={effectiveEnvMode}
               onValueChange={(value) => {
+                if (value !== "local" && !vcsActionsSupported) return;
                 if (value === "previous-worktree") {
                   onUsePreviousWorktree();
                   return;
@@ -552,18 +564,33 @@ const RunContextSelector = memo(function RunContextSelector({
                   ) : (
                     <FolderIcon className="size-3" />
                   )}
-                  <MiddleTruncate value={resolveCurrentWorkspaceLabel(activeWorktreePath, m)} />
+                  <MiddleTruncate
+                    value={resolveCurrentWorkspaceLabel(activeWorktreePath, m, terminology)}
+                  />
                 </span>
               </MenuRadioItem>
-              <MenuRadioItem disabled={envModeLocked} value="worktree" closeOnClick>
+              <MenuRadioItem
+                disabled={envModeLocked || !vcsActionsSupported}
+                value="worktree"
+                closeOnClick
+              >
                 <span className="flex min-w-0 items-center gap-1.5">
                   <FolderGit2Icon className="size-3" />
-                  <span className="min-w-0 truncate">{resolveEnvModeLabel("worktree", m)}</span>
+                  <span className="min-w-0 truncate">
+                    {resolveEnvModeLabel("worktree", m, terminology)}
+                  </span>
                 </span>
               </MenuRadioItem>
               {previousWorktreeLabel ? (
-                <MenuRadioItem disabled={envModeLocked} value="previous-worktree" closeOnClick>
-                  <PreviousWorktreeItemContent branch={previousWorktreeBranch} />
+                <MenuRadioItem
+                  disabled={envModeLocked || !vcsActionsSupported}
+                  value="previous-worktree"
+                  closeOnClick
+                >
+                  <PreviousWorktreeItemContent
+                    branch={previousWorktreeBranch}
+                    terminology={terminology}
+                  />
                 </MenuRadioItem>
               ) : null}
             </MenuRadioGroup>
@@ -778,7 +805,16 @@ export const BranchToolbar = memo(function BranchToolbar({
   const effectiveEnvMode = forceNewWorktree ? "worktree" : envMode;
   const envModeLocked = envLocked || (isServerThread && activeWorktreePath !== null);
 
-  const canUsePreviousWorktree = !isServerThread && !envModeLocked && !forceNewWorktree;
+  const cwd = activeWorktreePath ?? activeProject?.workspaceRoot ?? null;
+  const statusAtom =
+    showGitControls && cwd !== null
+      ? vcsEnvironment.status({ environmentId, input: { cwd } })
+      : null;
+  const terminology = useEnvironmentQuerySelector(statusAtom, selectVcsTerminology);
+  const vcsActionsSupported = useEnvironmentQuerySelector(statusAtom, selectVcsActionsSupported);
+
+  const canUsePreviousWorktree =
+    vcsActionsSupported && !isServerThread && !envModeLocked && !forceNewWorktree;
   const previousWorktreeSeed = useAtomValue(
     canUsePreviousWorktree
       ? previousWorktreeSeedAtomFamily(
@@ -787,10 +823,10 @@ export const BranchToolbar = memo(function BranchToolbar({
       : EMPTY_PREVIOUS_WORKTREE_SEED_ATOM,
   );
   const previousWorktreeLabel = previousWorktreeSeed
-    ? resolvePreviousWorktreeLabel(previousWorktreeSeed, m)
+    ? resolvePreviousWorktreeLabel(previousWorktreeSeed, m, terminology)
     : null;
   const onUsePreviousWorktree = () => {
-    if (!previousWorktreeSeed) return;
+    if (!vcsActionsSupported || !previousWorktreeSeed) return;
     setDraftThreadContext(draftId ?? threadRef, {
       branch: previousWorktreeSeed.branch,
       worktreePath: previousWorktreeSeed.worktreePath,
@@ -840,7 +876,10 @@ export const BranchToolbar = memo(function BranchToolbar({
   if (!activeProject) return null;
 
   const startsNewWorktree =
-    showGitControls && effectiveEnvMode === "worktree" && activeWorktreePath === null;
+    showGitControls &&
+    vcsActionsSupported &&
+    effectiveEnvMode === "worktree" &&
+    activeWorktreePath === null;
   const offersRepositoryChoice =
     startsNewWorktree &&
     !isServerThread &&
@@ -866,6 +905,8 @@ export const BranchToolbar = memo(function BranchToolbar({
     previousWorktreeLabel,
     previousWorktreeBranch: previousWorktreeSeed?.branch ?? null,
     onUsePreviousWorktree,
+    terminology,
+    vcsActionsSupported,
     addTargets,
     onAddToMachine,
   } satisfies RunContextSelectorProps;
@@ -965,6 +1006,8 @@ export const BranchToolbar = memo(function BranchToolbar({
               previousWorktreeLabel={previousWorktreeLabel}
               previousWorktreeBranch={previousWorktreeSeed?.branch ?? null}
               onUsePreviousWorktree={onUsePreviousWorktree}
+              terminology={terminology}
+              vcsActionsSupported={vcsActionsSupported}
             />
           ) : null}
         </div>

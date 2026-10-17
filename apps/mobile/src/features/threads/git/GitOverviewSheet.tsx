@@ -55,6 +55,7 @@ import {
   useLinkedPullRequestLines,
 } from "../LinkedPullRequestList";
 import { useLinkedPullRequestActions } from "../useLinkedPullRequestActions";
+import { VcsFallbackNotice } from "../VcsFallbackNotice";
 
 type GitOverviewSheetProps = StaticScreenProps<
   {
@@ -125,6 +126,12 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
       : null,
   );
 
+  const { vcsActionsSupported, vcsUnsupportedReason } = gitActions;
+  const vcsNotice =
+    gitStatus.data?.vcs?.kind === "git" ? (gitStatus.data.vcs.notice ?? null) : null;
+  const usesBookmarks = gitState.vcsTerminology.refNoun === "bookmark";
+  const noRefLabel = usesBookmarks ? gt`No bookmark` : gt`Detached HEAD`;
+  const noticeRepository = repository?.cwd ?? selectedThreadProject?.workspaceRoot;
   const isRepo = gitStatus.data?.isRepo ?? true;
   // A plain folder that tracks repositories has no branch of its own; its turns still have diffs.
   const projectRepositoryCount = selectedThreadProject?.trackedFolders?.length ?? 0;
@@ -151,12 +158,11 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
           ((taskFolder === null ? null : selectedThread?.branch) ??
           selectedThreadProject?.title ??
           gt`Repositories`)
-        : (resolveCheckoutBranch(gitStatus.data, selectedThread?.branch ?? null) ??
-          gt`Detached HEAD`);
+        : (resolveCheckoutBranch(gitStatus.data, selectedThread?.branch ?? null) ?? noRefLabel);
   const currentStatusSummary =
     repository !== undefined
       ? gitStatus.data?.isRepo
-        ? `${gitStatus.data.refName ?? gt`Detached HEAD`} · ${statusSummary(gitStatus.data, m)}`
+        ? `${gitStatus.data.refName ?? noRefLabel} · ${statusSummary(gitStatus.data, m)}`
         : statusSummary(gitStatus.data, m)
       : taskFolder !== null && trackedRepositoryCount > 0
         ? gt`${plural(
@@ -186,10 +192,14 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
   const sheetMenuItems = menuItems.map((item) => ({
     item: {
       ...item,
-      disabled: item.disabled || (!canWriteSourceControl && item.kind !== "open_pr"),
+      disabled:
+        !vcsActionsSupported ||
+        item.disabled ||
+        (!canWriteSourceControl && item.kind !== "open_pr"),
     },
     disabledReason:
-      !canWriteSourceControl && item.kind !== "open_pr"
+      vcsUnsupportedReason ??
+      (!canWriteSourceControl && item.kind !== "open_pr"
         ? gt`This connection cannot change source control.`
         : getGitActionDisabledReason(
             {
@@ -199,7 +209,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
               hasOriginRemote: hasPrimaryRemote,
             },
             m,
-          ),
+          )),
   }));
 
   const term = changeRequestTermKind(
@@ -207,6 +217,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
   );
 
   const openExistingPr = async () => {
+    if (!vcsActionsSupported) return;
     const prUrl = gitStatus.data?.pr?.state === "open" ? gitStatus.data.pr.url : null;
     if (!prUrl) {
       Dialog.alert(
@@ -252,7 +263,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
   };
 
   const runActionWithPrompt = async (input: GitActionRequestInput) => {
-    if (!canWriteSourceControl) return;
+    if (!vcsActionsSupported || !canWriteSourceControl) return;
     const confirmableAction =
       input.action === "push" ||
       input.action === "create_pr" ||
@@ -285,7 +296,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
   };
 
   const onPressMenuItem = async (item: (typeof menuItems)[number]) => {
-    if (item.disabled) return;
+    if (!vcsActionsSupported || item.disabled) return;
     if (item.kind === "open_pr") {
       await openExistingPr();
       return;
@@ -413,6 +424,19 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
         <RefreshControl refreshing={isRefreshing} onRefresh={() => void handleRefresh()} />
       }
     >
+      {vcsNotice && noticeRepository ? (
+        <VcsFallbackNotice
+          environmentId={environmentId}
+          repository={noticeRepository}
+          notice={vcsNotice}
+          reason={vcsUnsupportedReason}
+        />
+      ) : null}
+      {vcsUnsupportedReason ? (
+        <Text accessibilityRole="alert" className="text-sm text-warning-foreground">
+          {vcsUnsupportedReason}
+        </Text>
+      ) : null}
       {repository === undefined && linkedPrLines.length > 0 ? (
         <ListSection
           title={gt`${select(
@@ -454,7 +478,8 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
               icon="arrow.down.circle"
               label={gt`Pull latest`}
               description={
-                canWriteSourceControl
+                vcsUnsupportedReason ??
+                (canWriteSourceControl
                   ? gt`${plural(
                       { count: behindCount },
                       {
@@ -462,7 +487,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
                         other: part`${{ count: behindCount }} commits behind upstream`,
                       },
                     )}`
-                  : gt`This connection cannot change source control.`
+                  : gt`This connection cannot change source control.`)
               }
               disabled={!canWriteSourceControl || busy || !isRepo}
               onPress={() => void gitActions.onPullSelectedThreadBranch()}
@@ -494,10 +519,13 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
                 description={
                   trackedRepositoryCount > 0
                     ? gt`Inspect turn diffs`
-                    : gt`Inspect changes, uncommitted edits, and turn diffs`
+                    : usesBookmarks
+                      ? gt`Inspect workspace changes and turn diffs`
+                      : gt`Inspect changes, uncommitted edits, and turn diffs`
                 }
-                disabled={busy || !(isRepo || trackedRepositoryCount > 0)}
+                disabled={!vcsActionsSupported || busy || !(isRepo || trackedRepositoryCount > 0)}
                 onPress={() => {
+                  if (!vcsActionsSupported) return;
                   const params = { environmentId, threadId };
                   if (presentation === "sheet") {
                     navigation.dispatch(StackActions.replace("ThreadReview", params));
@@ -510,14 +538,19 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
               />
               <ListRow
                 icon="point.topleft.down.curvedto.point.bottomright.up"
-                label={gt`Branches & worktrees`}
+                label={usesBookmarks ? gt`Bookmarks & workspaces` : gt`Branches & worktrees`}
                 description={
                   canChangeThreadBranch
-                    ? gt`Switch branch, create branch, or move to a worktree`
-                    : gt`View branches and worktrees`
+                    ? usesBookmarks
+                      ? gt`Switch bookmark, create bookmark, or move to a workspace`
+                      : gt`Switch branch, create branch, or move to a worktree`
+                    : usesBookmarks
+                      ? gt`View bookmarks and workspaces`
+                      : gt`View branches and worktrees`
                 }
-                disabled={busy || !isRepo}
+                disabled={!vcsActionsSupported || busy || !isRepo}
                 onPress={() =>
+                  vcsActionsSupported &&
                   presentRoute(() =>
                     navigation.navigate("GitBranches", {
                       environmentId: String(environmentId),
@@ -565,7 +598,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
       ) : null}
 
       {currentWorktreePath ? (
-        <ListSection title={gt`Worktree`}>
+        <ListSection title={usesBookmarks ? gt`Workspace` : gt`Worktree`}>
           <Text selectable textRole="footnote" className="p-4 text-foreground-muted">
             {currentWorktreePath}
           </Text>

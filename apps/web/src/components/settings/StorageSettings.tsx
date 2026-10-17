@@ -1,3 +1,4 @@
+import { GIT_VCS_TERMINOLOGY, JJ_VCS_TERMINOLOGY, type VcsTerminology } from "@t3tools/shared/vcs";
 import type {
   StorageCleanupReport,
   StorageCleanupSettings,
@@ -629,7 +630,10 @@ function StorageCleanupScopeNotice() {
   );
 }
 
-export function WorktreeCleanupSection() {
+export function WorktreeCleanupSection({
+  terminology = GIT_VCS_TERMINOLOGY,
+}: { terminology?: VcsTerminology } = {}) {
+  const isJj = terminology === JJ_VCS_TERMINOLOGY;
   const messages = useMessages();
   const setting = useSearchableSetting();
   const gt = useGT();
@@ -677,7 +681,9 @@ export function WorktreeCleanupSection() {
     return (
       <SettingsSection id="storage-worktrees" title={gt`Cleanup`} variant="plain">
         <SettingsScopeNotice inline target="all">
-          {gt`Update the selected machines to configure project worktree cleanup.`}
+          {isJj
+            ? gt`Update the selected machines to configure project workspace cleanup.`
+            : gt`Update the selected machines to configure project worktree cleanup.`}
         </SettingsScopeNotice>
       </SettingsSection>
     );
@@ -695,13 +701,19 @@ export function WorktreeCleanupSection() {
       <>
         {isProjectScope && (
           <SettingsRow
-            title={gt`Automatic worktree cleanup`}
+            title={isJj ? gt`Automatic workspace cleanup` : gt`Automatic worktree cleanup`}
             description={
               mode === "off"
-                ? gt`Keep this project's worktrees until you delete them manually.`
+                ? isJj
+                  ? gt`Keep this project's workspaces until you delete them manually.`
+                  : gt`Keep this project's worktrees until you delete them manually.`
                 : mode === "custom"
-                  ? gt`Use these rules for this project.`
-                  : gt`Use each machine's worktree cleanup settings.`
+                  ? isJj
+                    ? gt`Use these rules for this project. Changes and unbookmarked commits are kept.`
+                    : gt`Use these rules for this project.`
+                  : isJj
+                    ? gt`Use each machine's workspace cleanup settings. Changes and unbookmarked commits are kept.`
+                    : gt`Use each machine's worktree cleanup settings.`
             }
             serverScoped
             settingKeys={["worktreeCleanup"]}
@@ -716,7 +728,12 @@ export function WorktreeCleanupSection() {
                     updateSettings({ worktreeCleanup: { mode: "custom", rules: {} } });
                 }}
               >
-                <SelectTrigger size="sm" aria-label={gt`Automatic worktree cleanup`}>
+                <SelectTrigger
+                  size="sm"
+                  aria-label={
+                    isJj ? gt`Automatic workspace cleanup` : gt`Automatic worktree cleanup`
+                  }
+                >
                   <SelectValue>
                     {mixedModes
                       ? gt`Mixed`
@@ -745,42 +762,62 @@ export function WorktreeCleanupSection() {
         {(!isProjectScope || (!mixedModes && mode === "custom")) && (
           <>
             <SettingsRow
-              title={gt`Delete worktrees with deleted threads`}
+              title={
+                isJj
+                  ? gt`Delete workspaces with deleted threads`
+                  : gt`Delete worktrees with deleted threads`
+              }
               status={ruleStatus("worktreeOnDelete")}
               managedPaths={lockablePath("worktreeOnDelete")}
-              description={gt`Remove unused worktrees when active or archived threads are deleted. Worktrees with local changes are kept.`}
+              description={
+                isJj
+                  ? gt`Remove unused workspaces when active or archived threads are deleted. Working-copy changes, conflicts, and commits not reachable from a bookmark or remote bookmark are kept. Local files follow the keep rule below.`
+                  : gt`Remove unused worktrees when active or archived threads are deleted. Worktrees with local changes are kept.`
+              }
               serverScoped={!isProjectScope}
               control={
                 <Switch
-                  aria-label={gt`Delete worktrees with deleted threads`}
+                  aria-label={
+                    isJj
+                      ? gt`Delete workspaces with deleted threads`
+                      : gt`Delete worktrees with deleted threads`
+                  }
                   checked={settings.worktreeOnDelete}
                   onCheckedChange={(worktreeOnDelete) => updateWorktree({ worktreeOnDelete })}
                 />
               }
             />
             <SettingsRow
-              title={gt`Delete merged worktrees`}
+              title={isJj ? gt`Delete merged workspaces` : gt`Delete merged worktrees`}
               status={ruleStatus("worktreeOnMerge")}
               managedPaths={lockablePath("worktreeOnMerge")}
-              description={gt`Remove worktrees whose pull request is merged and whose commits are included in the default branch.`}
+              description={
+                isJj
+                  ? gt`Remove workspaces whose pull request is merged and whose changes are included in the default bookmark.`
+                  : gt`Remove worktrees whose pull request is merged and whose commits are included in the default branch.`
+              }
               serverScoped={!isProjectScope}
               control={
                 <Switch
-                  aria-label={gt`Delete merged worktrees`}
+                  aria-label={isJj ? gt`Delete merged workspaces` : gt`Delete merged worktrees`}
                   checked={settings.worktreeOnMerge}
                   onCheckedChange={(worktreeOnMerge) => updateWorktree({ worktreeOnMerge })}
                 />
               }
             />
             <SettingsRow
-              title={gt`Delete inactive worktrees`}
+              title={isJj ? gt`Delete inactive workspaces` : gt`Delete inactive worktrees`}
               status={ruleStatus("worktreeAfterDays")}
               managedPaths={lockablePath("worktreeAfterDays")}
-              description={gt`Remove worktrees after their threads have been inactive for this many days. Branches and thread history are kept.`}
+              description={
+                isJj
+                  ? gt`Remove workspaces after their threads have been inactive for this many days. Changes and thread history are kept.`
+                  : gt`Remove worktrees after their threads have been inactive for this many days. Branches and thread history are kept.`
+              }
               serverScoped={!isProjectScope}
               control={
                 <RetentionControl
-                  label={gt`Delete inactive worktrees`}
+                  label={isJj ? gt`Delete inactive workspaces` : gt`Delete inactive worktrees`}
                   value={settings.worktreeAfterDays}
                   onChange={(worktreeAfterDays, onFailed) =>
                     updateWorktree({ worktreeAfterDays }, { onFailed })
@@ -799,7 +836,7 @@ export function WorktreeCleanupSection() {
                     true,
                 ) && (
                   <SettingsRow
-                    title={gt`Delete settled worktrees`}
+                    title={isJj ? gt`Delete settled workspaces` : gt`Delete settled worktrees`}
                     managedPaths={lockablePath("worktreeSettledAfterDays")}
                     status={[
                       ruleStatus("worktreeSettledAfterDays"),
@@ -809,11 +846,15 @@ export function WorktreeCleanupSection() {
                     ]
                       .filter(Boolean)
                       .join(". ")}
-                    description={gt`Remove worktrees this many days after their thread settles. Set 0 days to remove them at the next cleanup. Branches and thread history are kept.`}
+                    description={
+                      isJj
+                        ? gt`Remove workspaces this many days after their thread settles. Set 0 days to remove them at the next cleanup. Changes and thread history are kept.`
+                        : gt`Remove worktrees this many days after their thread settles. Set 0 days to remove them at the next cleanup. Branches and thread history are kept.`
+                    }
                     serverScoped={!isProjectScope}
                     control={
                       <RetentionControl
-                        label={gt`Delete settled worktrees`}
+                        label={isJj ? gt`Delete settled workspaces` : gt`Delete settled worktrees`}
                         value={settings.worktreeSettledAfterDays}
                         minimum={0}
                         onChange={(worktreeSettledAfterDays, onFailed) =>
@@ -824,14 +865,20 @@ export function WorktreeCleanupSection() {
                   />
                 )}
               <SettingsRow
-                title={gt`Delete unchanged worktrees`}
+                title={isJj ? gt`Delete unchanged workspaces` : gt`Delete unchanged worktrees`}
                 status={ruleStatus("worktreeUnchanged")}
                 managedPaths={lockablePath("worktreeUnchanged")}
-                description={gt`Remove worktrees with no commits beyond the default branch.`}
+                description={
+                  isJj
+                    ? gt`Remove workspaces with no changes beyond the default bookmark.`
+                    : gt`Remove worktrees with no commits beyond the default branch.`
+                }
                 serverScoped={!isProjectScope}
                 control={
                   <Switch
-                    aria-label={gt`Delete unchanged worktrees`}
+                    aria-label={
+                      isJj ? gt`Delete unchanged workspaces` : gt`Delete unchanged worktrees`
+                    }
                     checked={settings.worktreeUnchanged}
                     onCheckedChange={(worktreeUnchanged) => updateWorktree({ worktreeUnchanged })}
                   />
@@ -843,14 +890,25 @@ export function WorktreeCleanupSection() {
               ) && (
                 <SettingsRow
                   {...setting("storage-worktree-keep-when")}
+                  title={
+                    isJj
+                      ? gt`Keep workspaces with local changes`
+                      : setting("storage-worktree-keep-when").title
+                  }
                   status={ruleStatus("worktreeKeepWhen")}
                   managedPaths={lockablePath("worktreeKeepWhen")}
                   description={
                     settings.worktreeKeepWhen === "any-local-files"
-                      ? gt`Includes ignored files, except node_modules.`
+                      ? isJj
+                        ? gt`Any local files includes ignored files except node_modules. Untracked files, conflicts, and changes unreachable from bookmarks or remote bookmarks are kept.`
+                        : gt`Includes ignored files, except node_modules.`
                       : settings.worktreeKeepWhen === "tracked-changes"
-                        ? gt`Deletes untracked and ignored files, including .env.`
-                        : gt`Keeps edits and untracked files. Deletes ignored files, including .env.`
+                        ? isJj
+                          ? gt`Deletes untracked and ignored files, including .env. Tracked edits, conflicts, and changes unreachable from bookmarks or remote bookmarks are kept.`
+                          : gt`Deletes untracked and ignored files, including .env.`
+                        : isJj
+                          ? gt`Keeps edits and untracked files. Deletes ignored files, including .env. Conflicts and changes unreachable from bookmarks or remote bookmarks are kept.`
+                          : gt`Keeps edits and untracked files. Deletes ignored files, including .env.`
                   }
                   serverScoped={!isProjectScope}
                   control={
@@ -865,7 +923,14 @@ export function WorktreeCleanupSection() {
                           updateWorktree({ worktreeKeepWhen: next });
                       }}
                     >
-                      <SelectTrigger size="sm" aria-label={gt`Keep worktrees with local changes`}>
+                      <SelectTrigger
+                        size="sm"
+                        aria-label={
+                          isJj
+                            ? gt`Keep workspaces with local changes`
+                            : gt`Keep worktrees with local changes`
+                        }
+                      >
                         <SelectValue>
                           {ruleStatus("worktreeKeepWhen")
                             ? gt`Mixed`

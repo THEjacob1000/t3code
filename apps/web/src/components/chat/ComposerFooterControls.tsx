@@ -198,6 +198,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
   compact: boolean;
   canOperateThread: boolean;
   isPreparingWorktree: boolean;
+  workspaceNoun: string;
   pendingAction: {
     questionIndex: number;
     isLastQuestion: boolean;
@@ -250,6 +251,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
         sendDisabledReason={props.sendDisabledReason}
         isEnvironmentUnavailable={props.isEnvironmentUnavailable}
         isPreparingWorktree={props.isPreparingWorktree}
+        workspaceNoun={props.workspaceNoun}
         hasSendableContent={props.hasSendableContent}
         canResume={props.canResume}
         preserveComposerFocusOnPointerDown={props.preserveComposerFocusOnPointerDown ?? false}

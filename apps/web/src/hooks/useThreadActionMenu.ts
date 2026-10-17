@@ -43,6 +43,7 @@ import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
 import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
+import { useVcsTerminology } from "../state/vcs";
 import { threadEnvironment } from "../state/threads";
 import { threadTriagePermitted, useOrchestrationCommand } from "../state/use-orchestration-command";
 import { readEnvironmentScope } from "../state/session";
@@ -92,6 +93,10 @@ export function useThreadActionMenu(input: {
   const { threadRef, projectCwd, onStartRename, onFind, canShareWithGuest, shortcutLabel } = input;
   const router = useRouter();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const threadWorkspacePath =
+    threadRef === null ? null : (readThreadShell(threadRef)?.worktreePath ?? projectCwd);
+  const terminology = useVcsTerminology(threadRef?.environmentId ?? null, threadWorkspacePath);
+  const isJj = terminology.refNoun === "bookmark";
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const {
     settleThread,
@@ -119,12 +124,23 @@ export function useThreadActionMenu(input: {
     onError: (error) => failureToast(m(msg("Failed to copy path")), error, m),
   });
   const { copyToClipboard: copyBranchToClipboard } = useCopyToClipboard<{ branch: string }>({
-    target: {
-      target: "branch name",
-      unavailableMessage: msg("Clipboard API is unavailable while copying branch name."),
-      failureMessage: msg("Failed to copy branch name to the clipboard."),
-    },
-    onError: (error) => failureToast(m(msg("Failed to copy branch")), error, m),
+    target: isJj
+      ? {
+          target: "bookmark name",
+          unavailableMessage: msg("Clipboard API is unavailable while copying bookmark name."),
+          failureMessage: msg("Failed to copy bookmark name to the clipboard."),
+        }
+      : {
+          target: "branch name",
+          unavailableMessage: msg("Clipboard API is unavailable while copying branch name."),
+          failureMessage: msg("Failed to copy branch name to the clipboard."),
+        },
+    onError: (error) =>
+      failureToast(
+        m(isJj ? msg("Failed to copy bookmark") : msg("Failed to copy branch")),
+        error,
+        m,
+      ),
   });
   const { copyToClipboard: copyThreadIdToClipboard } = useCopyToClipboard<{ threadId: ThreadId }>({
     onError: (error) => failureToast(m(msg("Failed to copy thread ID")), error, m),
@@ -160,6 +176,7 @@ export function useThreadActionMenu(input: {
         canRename: onStartRename !== undefined,
         ...(groups ? { grouped: !!thread.group, groups } : {}),
         branch: thread.branch ?? null,
+        terminology,
         isPinned: thread.pinnedAt != null,
         isSettled: supports.settlement && thread.settledOverride === "settled",
         autoSettleEnabled: thread.autoSettleDisabledAt == null,

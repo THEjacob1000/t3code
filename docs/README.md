@@ -43,6 +43,7 @@ anything.
 
 ### Internals (in reading order)
 
+- [Jujutsu](./internals/jujutsu.md)
 - [00 · Glossary](./internals/00_glossary.md)
 - [01 · Architecture](./internals/01_architecture.md)
 - [02 · Effect services](./internals/02_effect-services.md)
