@@ -54,6 +54,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { expect } from "vite-plus/test";
 
 import * as DateTime from "effect/DateTime";
+import * as ChangeRequestStep from "../sourceControl/ChangeRequestStep.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import {
   fromRunner,
@@ -1722,7 +1723,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
     ["https://github.example.com/team/repository/issues/42", null],
     ["https://acme.test/bitbucket/projects/WEB/repos/shop/pull-requests/7", "acme.test/web/shop"],
   ] as const)("reads the repository from the returned PR URL %s", (url, expected) => {
-    expect(GitManager.pullRequestRepositoryKey(url)).toBe(expected);
+    expect(ChangeRequestStep.pullRequestRepositoryKey(url)).toBe(expected);
   });
 
   it.effect("distinguishes Enterprise forks with the same head branch", () =>
@@ -3257,7 +3258,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       };
 
       expect(
-        GitManager.matchesBranchHeadContext(
+        ChangeRequestStep.matchesBranchHeadContext(
           {
             number: 41,
             title: "Same-repo PR",
@@ -3275,7 +3276,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       ).toBe(false);
 
       expect(
-        GitManager.matchesBranchHeadContext(
+        ChangeRequestStep.matchesBranchHeadContext(
           {
             number: 142,
             title: "Fork PR",
@@ -3304,7 +3305,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       };
 
       expect(
-        GitManager.matchesBranchHeadContext(
+        ChangeRequestStep.matchesBranchHeadContext(
           {
             number: 2284,
             title: "Improve branch mismatch warnings",
@@ -3322,6 +3323,31 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       ).toBe(true);
     }),
   );
+
+  it("matches a same-repository PR after its repository is renamed", () => {
+    expect(
+      ChangeRequestStep.matchesBranchHeadContext(
+        {
+          number: 1,
+          title: "Renamed repository",
+          url: "https://github.com/octo/new-name/pull/1",
+          baseRefName: "main",
+          headRefName: "feature",
+          state: "open",
+          updatedAt: Option.none(),
+          isCrossRepository: false,
+          headRepositoryNameWithOwner: "octo/new-name",
+          headRepositoryOwnerLogin: "octo",
+        },
+        {
+          headBranch: "feature",
+          headRepositoryNameWithOwner: "octo/old-name",
+          headRepositoryOwnerLogin: "octo",
+          isCrossRepository: false,
+        },
+      ),
+    ).toBe(true);
+  });
 
   it.effect("create_pr sends bounded checks to the model and omits rolled-back runs", () =>
     Effect.gen(function* () {
