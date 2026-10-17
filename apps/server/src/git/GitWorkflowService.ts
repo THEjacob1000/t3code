@@ -53,6 +53,9 @@ export class GitWorkflowService extends Context.Service<
       cwd: string,
     ) => Effect.Effect<ReadonlyArray<string>, GitCommandError>;
     readonly currentRefName: (cwd: string) => Effect.Effect<string | null, GitManagerServiceError>;
+    readonly readNonDefaultBranch: (
+      cwd: string,
+    ) => Effect.Effect<string | null, GitManagerServiceError>;
     readonly validateWorkspace: (
       projectCwd: string,
       workspacePath: string | null,
@@ -408,11 +411,14 @@ export const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManag
     operation: string,
     cwd: string,
     gitRun: (handle: VcsDriverRegistry.VcsDriverHandle) => Effect.Effect<A, E>,
-    jjRun: (workflow: JjWorkflow.JjWorkflow["Service"]) => Effect.Effect<A, E>,
+    jjRun: (
+      workflow: JjWorkflow.JjWorkflow["Service"],
+      handle: VcsDriverRegistry.VcsDriverHandle,
+    ) => Effect.Effect<A, E>,
   ) =>
     ensureGit(operation, cwd).pipe(
       Effect.flatMap((handle) =>
-        handle.kind === "jj" && jjServices ? jjRun(jjServices.workflow) : gitRun(handle),
+        handle.kind === "jj" && jjServices ? jjRun(jjServices.workflow, handle) : gitRun(handle),
       ),
     );
   const invalidate =
@@ -499,6 +505,17 @@ export const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManag
           jj && jjServices
             ? jjServices.workflow.localStatus({ cwd }).pipe(Effect.map((status) => status.refName))
             : git.resolveBranchName(cwd, "HEAD"),
+        ),
+      );
+    }),
+    readNonDefaultBranch: Effect.fn("GitWorkflowService.readNonDefaultBranch")(function (cwd) {
+      return isJj(cwd).pipe(
+        Effect.flatMap((jj) =>
+          jj && jjServices
+            ? jjServices.workflow
+                .localStatus({ cwd })
+                .pipe(Effect.map((status) => (status.isDefaultRef ? null : status.refName)))
+            : git.readNonDefaultBranch(cwd),
         ),
       );
     }),
@@ -650,8 +667,11 @@ export const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManag
         );
     }),
     pullCurrentBranch: Effect.fn("GitWorkflowService.pullCurrentBranch")(function (cwd) {
-      return command("GitWorkflowService.pullCurrentBranch", cwd, ({ repository }) =>
-        withCheckoutLease(repository.rootPath, git.pullCurrentBranch(cwd)),
+      return command(
+        "GitWorkflowService.pullCurrentBranch",
+        cwd,
+        ({ repository }) => withCheckoutLease(repository.rootPath, git.pullCurrentBranch(cwd)),
+        (jj) => jj.pullCurrentBranch(cwd),
       );
     }),
     autoPullDefaultBranch: Effect.fn("GitWorkflowService.autoPullDefaultBranch")(
@@ -696,7 +716,7 @@ export const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManag
               ),
             ),
           ),
-        () => Effect.fail(unavailable("GitWorkflowService.runStackedAction", input.cwd)),
+        (jj) => jj.runStackedAction(input, options),
       );
     }),
     resolvePullRequest: Effect.fn("GitWorkflowService.resolvePullRequest")(function (input) {
@@ -704,7 +724,7 @@ export const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManag
         "GitWorkflowService.resolvePullRequest",
         input.cwd,
         () => gitManager.resolvePullRequest(input),
-        () => Effect.fail(unavailable("GitWorkflowService.resolvePullRequest", input.cwd)),
+        (jj) => jj.resolvePullRequest(input),
       );
     }),
     preparePullRequestThread: Effect.fn("GitWorkflowService.preparePullRequestThread")(
@@ -720,7 +740,10 @@ export const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManag
                   options,
                 )
               : gitManager.preparePullRequestThread(input),
-          () => Effect.fail(unavailable("GitWorkflowService.preparePullRequestThread", input.cwd)),
+          (jj, { repository }) =>
+            input.mode === "local"
+              ? withCheckout(repository.rootPath, jj.preparePullRequestThread(input), options)
+              : jj.preparePullRequestThread(input),
         );
       },
     ),

@@ -18,7 +18,11 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 import * as SourceControlProvider from "@t3tools/source-control-core/server/SourceControlProvider";
+import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
+import * as ProjectStore from "../../orchestration-v2/ProjectStore.ts";
+import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as SourceControlProviderRegistry from "../../sourceControl/SourceControlProviderRegistry.ts";
+import * as TextGeneration from "../../textGeneration/TextGeneration.ts";
 import { isJjVersionSupported, parseJjVersion } from "../JjAvailability.ts";
 import * as JjVcsDriver from "../JjVcsDriver.ts";
 import * as VcsProcess from "../VcsProcess.ts";
@@ -263,3 +267,38 @@ export const makeSourceControlProvidersStub = (
   });
 
 export const stubSourceControlProviders = Effect.sync(() => makeSourceControlProvidersStub());
+
+export const makeTextGenerationStub = (
+  overrides: Partial<TextGeneration.TextGeneration["Service"]> = {},
+): TextGeneration.TextGeneration["Service"] => {
+  const unexpected = (method: string) => Effect.die(`Unexpected text generation call: ${method}`);
+  return {
+    generateCommitMessage: () => unexpected("generateCommitMessage"),
+    generatePrContent: () => unexpected("generatePrContent"),
+    generateBranchName: () => unexpected("generateBranchName"),
+    generateThreadTitle: () => unexpected("generateThreadTitle"),
+    generateReviewGuide: () => unexpected("generateReviewGuide"),
+    generateTranscriptionPostProcessing: () => unexpected("generateTranscriptionPostProcessing"),
+    ...overrides,
+  };
+};
+
+export const ProjectionStoreTestLayer = ProjectionStore.layer.pipe(
+  Layer.provide(SqlitePersistence.layerMemory),
+  Layer.provide(NodeCrypto.layer),
+);
+
+export const makeProjectStoreStub = (
+  overrides: Partial<ProjectStore.ProjectStoreV2["Service"]> = {},
+): ProjectStore.ProjectStoreV2["Service"] => {
+  const unexpected = (method: string) => Effect.die(`Unexpected project store call: ${method}`);
+  return {
+    apply: () => unexpected("apply"),
+    get: () => unexpected("get"),
+    list: () => unexpected("list"),
+    findActiveByWorkspaceRoot: () => unexpected("findActiveByWorkspaceRoot"),
+    getShell: () => unexpected("getShell"),
+    listShells: () => unexpected("listShells"),
+    ...overrides,
+  };
+};
