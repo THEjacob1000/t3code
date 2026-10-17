@@ -24,6 +24,27 @@ const normalizeGitArgs = (args: ReadonlyArray<string>): ReadonlyArray<string> =>
 const DETECT_COMMAND = "rev-parse --is-inside-work-tree --show-toplevel --git-common-dir";
 
 describe("VcsDriverRegistry", () => {
+  it.effect("returns no jj facade handle without filesystem or process work", () => {
+    const unexpected = () => Effect.die("Dormant jj detection must not perform I/O.");
+    const layer = VcsDriverRegistry.layer.pipe(
+      Layer.provide(
+        FileSystem.layerNoop({
+          stat: unexpected,
+          exists: unexpected,
+          realPath: unexpected,
+        }),
+      ),
+      Layer.provide(Layer.succeed(VcsProcess.VcsProcess, { run: unexpected })),
+      Layer.provide(Layer.merge(NodeServices.layer, NodeCrypto.layer)),
+    );
+    return Effect.gen(function* () {
+      const registry = yield* VcsDriverRegistry.VcsDriverRegistry;
+      assert.isNull(yield* registry.detect({ cwd: "/unused", jjOnly: true }));
+      const unavailable = yield* registry.get("jj").pipe(Effect.flip);
+      assert.strictEqual(unavailable._tag, "VcsUnsupportedOperationError");
+    }).pipe(Effect.provide(layer));
+  });
+
   const makeDiskBackedLayer = (rootDir: string, calls: string[]) =>
     VcsDriverRegistry.layer.pipe(
       Layer.provide(
